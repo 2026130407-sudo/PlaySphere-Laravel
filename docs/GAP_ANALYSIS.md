@@ -10,7 +10,7 @@
 | 24 games transferred | True. One had been won; now 18 |
 | 40 characters, 547 pictures | True: 40 characters. The 547 files are 533 pictures and 14 JSON files, all identical to the originals |
 | 150 XP and 75 points for a win | True for 18 games played to the end |
-| Backup of 28 December 2026, 4:28 PM Malaysia time, 2 accounts | True |
+| Backup of 28 December 2026, 4:28 PM Malaysia time, 2 accounts | True, but not the newest state: one saved game and one setting are later |
 | Three roles with fixed rights | True, tested for each role |
 | Reset links only in the log file | True |
 | Contact form is a demonstration | True, and the page says so |

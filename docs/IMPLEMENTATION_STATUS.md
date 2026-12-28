@@ -24,7 +24,7 @@
 | Risk | What was done | What is left |
 |---|---|---|
 | Damage to old data | Backups, read-only sources, own database, limited MySQL user, summary and question before the setup | None known |
-| Newer progress on the old website is missing | Setup accepts a newer backup | Owner makes one if needed |
+| Newer progress on the old website is missing | Setup accepts a newer backup. The log of the old website shows one use after the present backup: a saved game and a setting, no XP or points | Owner decides about a new backup |
 | Games depend on other websites | Hash for scripts with a fixed version; list of the games | A game may fail without internet |
 | Invented scores | Limits and log | Six rewards a day remain possible |
 | Private data gets published | `.gitignore`, search for secrets, warnings in the guides | Old ZIP files must stay private |

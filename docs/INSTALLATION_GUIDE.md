@@ -51,7 +51,13 @@ It asks for the password of the MySQL user `root`. In Laragon it is usually empt
 
 The check shows what the setup would do: the server, the new databases, the MySQL user, the file with the old accounts, and the list of your other databases under **Not touched**. Details: [DATABASE_SETUP_GUIDE.md](DATABASE_SETUP_GUIDE.md).
 
-If somebody has played on the old website since 28 December 2026, make a newer backup there first (`php server/cli.php backup`, changes nothing) and add `-PlayerBackup "path\file.sql"` to the next command.
+**Old accounts:** the present backup is from 28 December 2026, 4:28 PM Malaysia time. The old website was used once after that: at 5:17 PM somebody logged in, changed a setting, opened a game and saved its state. No XP or points were earned. To keep this too, make a new backup first. The command reads the old database and writes one new file into `server/storage/backups` of the old project:
+
+```powershell
+php D:\laragon\www\playspheree\server\cli.php backup
+```
+
+It shows the path of the file. Add it to the next command: `-PlayerBackup "path\file.sql"`.
 
 ### 5. Run the setup
 

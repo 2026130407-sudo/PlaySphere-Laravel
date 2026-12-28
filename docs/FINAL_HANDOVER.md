@@ -88,7 +88,7 @@ The repository is prepared **on this computer only**. It has no connection to Gi
 | Action | Why |
 |---|---|
 | Approve and run the setup | It changes your MySQL and needs its password |
-| Before that: make a newer backup, if somebody played on the old website after 28 December 2026, 4:28 PM Malaysia time | Later progress is not in the present backup |
+| Before that: decide about a new backup of the old accounts, [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), step 4 | The old website was used once after the present backup (28 December 2026, 5:17 PM Malaysia time): one saved game and one setting are missing in it, no XP or points |
 | Create the Super Admin | Only you should know the password |
 | Decide about the upload to GitHub, private or public, and a licence | It publishes your work |
 | Mail account; target of the contact form | They need your account and a decision |
