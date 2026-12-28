@@ -1,0 +1,176 @@
+{
+ "canvas": [
+  864,
+  1152
+ ],
+ "base": [
+  {
+   "id": "base_body",
+   "file": "../../avatars/original/brakk.png",
+   "z": 2
+  }
+ ],
+ "slots": [
+  {
+   "id": "hairdye",
+   "label": "Hair Colour",
+   "z": 9,
+   "items": [
+    {
+     "id": "hair-raven",
+     "name": "Raven Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Brakk's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-raven.png",
+     "files": [
+      "hairdye/raven-v2.png"
+     ]
+    },
+    {
+     "id": "hair-gold",
+     "name": "Golden Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Brakk's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-gold.png",
+     "files": [
+      "hairdye/gold-v2.png"
+     ]
+    },
+    {
+     "id": "hair-silver",
+     "name": "Silver Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Brakk's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-silver.png",
+     "files": [
+      "hairdye/silver-v2.png"
+     ]
+    },
+    {
+     "id": "hair-crimson",
+     "name": "Crimson Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Brakk's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-crimson.png",
+     "files": [
+      "hairdye/crimson-v2.png"
+     ]
+    },
+    {
+     "id": "hair-azure",
+     "name": "Azure Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Brakk's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-azure.png",
+     "files": [
+      "hairdye/azure-v2.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clothdye",
+   "label": "Cloth Dye",
+   "z": 5,
+   "items": [
+    {
+     "id": "cloth-crimson",
+     "name": "Crimson Cloth",
+     "rarity": "uncommon",
+     "desc": "Colourway of Brakk's own cloth, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-crimson.png",
+     "files": [
+      "clothdye/crimson.png"
+     ]
+    },
+    {
+     "id": "cloth-emerald",
+     "name": "Emerald Cloth",
+     "rarity": "uncommon",
+     "desc": "Colourway of Brakk's own cloth, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-emerald.png",
+     "files": [
+      "clothdye/emerald.png"
+     ]
+    },
+    {
+     "id": "cloth-violet",
+     "name": "Violet Cloth",
+     "rarity": "uncommon",
+     "desc": "Colourway of Brakk's own cloth, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-violet.png",
+     "files": [
+      "clothdye/violet.png"
+     ]
+    },
+    {
+     "id": "cloth-amber",
+     "name": "Amber Cloth",
+     "rarity": "uncommon",
+     "desc": "Colourway of Brakk's own cloth, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-amber.png",
+     "files": [
+      "clothdye/amber.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "metaldye",
+   "label": "Armour Finish",
+   "z": 6,
+   "items": [
+    {
+     "id": "metal-gilded",
+     "name": "Gilded Armour",
+     "rarity": "rare",
+     "desc": "Colourway of Brakk's own armour, recoloured directly from the original painting.",
+     "thumb": "thumbs/metaldye-gilded.png",
+     "files": [
+      "metaldye/gilded.png"
+     ]
+    },
+    {
+     "id": "metal-obsidian",
+     "name": "Obsidian Armour",
+     "rarity": "rare",
+     "desc": "Colourway of Brakk's own armour, recoloured directly from the original painting.",
+     "thumb": "thumbs/metaldye-obsidian.png",
+     "files": [
+      "metaldye/obsidian.png"
+     ]
+    },
+    {
+     "id": "metal-rose",
+     "name": "Rose Gold Armour",
+     "rarity": "rare",
+     "desc": "Colourway of Brakk's own armour, recoloured directly from the original painting.",
+     "thumb": "thumbs/metaldye-rose.png",
+     "files": [
+      "metaldye/rose.png"
+     ]
+    },
+    {
+     "id": "metal-verdigris",
+     "name": "Verdigris Armour",
+     "rarity": "rare",
+     "desc": "Colourway of Brakk's own armour, recoloured directly from the original painting.",
+     "thumb": "thumbs/metaldye-verdigris.png",
+     "files": [
+      "metaldye/verdigris.png"
+     ]
+    },
+    {
+     "id": "metal-bronze",
+     "name": "Bronze Armour",
+     "rarity": "rare",
+     "desc": "Colourway of Brakk's own armour, recoloured directly from the original painting.",
+     "thumb": "thumbs/metaldye-bronze.png",
+     "files": [
+      "metaldye/bronze.png"
+     ]
+    }
+   ]
+  }
+ ]
+}

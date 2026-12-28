@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tic-Tac-Toe - Arcade Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0f1117;
+      --bg-panel: #171a23;
+      --bg-card: #1e2330;
+      --bg-hover: #262c3d;
+      --border: #2a3042;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #6c5ce7;
+      --accent-hover: #7d6ff0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg-main); color: var(--text-main); font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-size: 15px; min-height: 100vh; overflow-x: hidden; }
+    .top-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: rgba(23, 26, 35, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: #fff; text-decoration: none; }
+    .brand-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111827; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .breadcrumb { color: var(--text-muted); font-size: 13px; display: none; }
+    @media (min-width: 768px) { .breadcrumb { display: inline-flex; align-items: center; gap: 6px; } }
+    .top-stats-pill { display: flex; align-items: center; gap: 12px; background: var(--bg-card); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--text-muted); }
+    .top-stats-pill strong { color: var(--text-main); }
+    .page-shell { max-width: 1360px; margin: 0 auto; padding: 22px 24px 48px; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr); gap: 24px; align-items: start; }
+    @media (max-width: 1024px) { .page-shell { grid-template-columns: 1fr; padding: 16px; } }
+    .left-column { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .game-stage-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
+    .game-viewport { position: relative; background: radial-gradient(circle at 50% 15%, #1e293b 0%, #0b0f19 80%); padding: 24px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 520px; user-select: none; -webkit-user-select: none; }
+    .game-stage-card:fullscreen { border-radius: 0; border: none; display: flex; flex-direction: column; justify-content: space-between; background: #141720; }
+    .game-stage-card:fullscreen .game-viewport { flex: 1; min-height: 0; }
+    .board-frame { width: 100%; max-width: 390px; background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%); box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14); border: 2px solid rgba(148, 163, 184, 0.25); border-radius: 16px; padding: 12px; }
+    .board-cell { aspect-ratio: 1 / 1; background: var(--bg-card); border: 1px solid var(--border); transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+    .board-cell:hover:not(.occupied):not(.disabled) { background: var(--bg-hover); transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 10px 20px -5px rgba(108, 92, 231, 0.35); }
+    .board-cell:active:not(.occupied):not(.disabled) { transform: scale(0.96); }
+    @keyframes popIn { 0% { transform: scale(0.3) rotate(-10deg); opacity: 0; } 70% { transform: scale(1.1) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+    .piece-animate { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes winPulse { 0%, 100% { background: rgba(16, 185, 129, 0.25); border-color: #10b981; box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); } 50% { background: rgba(16, 185, 129, 0.45); border-color: #34d399; box-shadow: 0 0 30px rgba(16, 185, 129, 0.6); } }
+    .cell-win { animation: winPulse 1.5s infinite ease-in-out; }
+    .x-glow { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6)); }
+    .o-glow { filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.6)); }
+    .game-action-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--bg-panel); border-top: 1px solid var(--border); }
+    .game-title-meta h2 { margin: 0; font-size: 17px; font-weight: 700; }
+    .game-title-meta span { font-size: 12px; color: var(--text-muted); }
+    .action-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tool-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+    .tool-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: #3c4560; }
+    .tool-btn.active { background: rgba(108, 92, 231, 0.2); border-color: var(--accent); color: #c4b5fd; }
+    .info-card, .panel-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .right-column { display: flex; flex-direction: column; gap: 18px; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .panel-header h3 { margin: 0; font-size: 15px; font-weight: 700; }
+    .rank-pill { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-value { font-size: 20px; font-weight: 800; color: #fff; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tag { background: var(--bg-card); border: 1px solid var(--border); color: #cbd5e1; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; }
+
+    /* Standardized Stats Cards & Leaderboard (PlaySphere-aligned) */
+    .std-stats-panel {
+      background: var(--bg-panel, #0f1623);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .std-stats-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .std-stats-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f3f4f6;
+      letter-spacing: -0.01em;
+    }
+    .std-rank-badge {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .std-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .std-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .std-stat-card {
+      background: var(--bg-card, #161f30);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 92px;
+    }
+    .std-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .std-stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+    }
+    .std-stat-icon {
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.9;
+    }
+    .std-stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .std-stat-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.25;
+    }
+    .std-stats-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .std-leaderboard-card {
+      background: var(--bg-panel, #0f1623);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .std-leaderboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .std-leaderboard-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f3f4f6;
+    }
+    .std-leaderboard-meta {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .std-leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .std-lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-card, #161f30);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .std-lb-row.is-you {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: rgba(129, 140, 248, 0.55);
+    }
+    .std-lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .std-lb-pos {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(148, 163, 184, 0.16);
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+    .std-lb-pos.top1 {
+      background: rgba(245, 158, 11, 0.24);
+      color: #fbbf24;
+    }
+    .std-lb-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+    .std-lb-sub {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .std-lb-score {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+  </style>
+</head>
+<body>
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <header class="top-bar">
+    <div class="brand-group">
+      <a class="brand-logo" href="#"><span>ARCADE HUB</span><span class="brand-badge">TIC-TAC-TOE</span></a>
+      <div class="breadcrumb"><span>Games</span><span>/</span><span>Arcade</span><span>/</span><strong style="color:#e5e7eb;">Tic-Tac-Toe Arena</strong></div>
+    </div>
+    <div class="top-stats-pill">
+      <span>Mode: <strong id="header-mode-badge">Arcade Menu</strong></span><span>•</span>
+      <span>Wins: <strong id="topWins">0</strong></span><span>•</span>
+      <span>Draws: <strong id="topDraws">0</strong></span>
+    </div>
+  </header>
+  <main class="page-shell">
+    <section class="left-column">
+      <div class="game-stage-card" id="gameStageCard">
+        <div class="game-viewport">
+          <div id="view-menu" class="w-full max-w-md transition-all duration-300">
+            <div class="text-center mb-6">
+              <h2 class="text-2xl font-extrabold text-white mb-1">Choose Game Mode</h2>
+              <p class="text-sm text-slate-400">Challenge the AI or play live with friends in the lobby.</p>
+            </div>
+            <div class="grid grid-cols-1 gap-3.5">
+              <button id="btn-select-ai" class="group rounded-2xl p-4 bg-[#1e2330]/90 hover:bg-[#262c3d] border border-[#2a3042] hover:border-sky-400/60 transition-all text-left flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">🤖</div>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between"><h3 class="text-base font-bold text-white">1 Player vs Computer</h3><span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300">AI Bot</span></div>
+                  <p class="text-xs text-slate-400 mt-0.5">Easy, Medium, or Unbeatable Minimax difficulty.</p>
+                </div>
+              </button>
+              <button id="btn-select-online" class="group rounded-2xl p-4 bg-[#1e2330]/90 hover:bg-[#262c3d] border border-[#2a3042] hover:border-[#6c5ce7] transition-all text-left flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-[#6c5ce7]/20 border border-[#6c5ce7]/40 flex items-center justify-center text-indigo-300">🌐</div>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between"><h3 class="text-base font-bold text-white">2 Players Online</h3><span class="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live</span></div>
+                  <p class="text-xs text-slate-400 mt-0.5">Host a room code or join open public matches.</p>
+                </div>
+              </button>
+            </div>
+            <div id="ai-setup-drawer" class="hidden mt-5 pt-5 border-t border-[#2a3042]">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Select AI Difficulty</label>
+              <div class="grid grid-cols-3 gap-2 mb-4">
+                <button data-diff="easy" class="diff-btn py-2 px-3 rounded-xl text-xs font-semibold border border-[#2a3042] bg-[#1e2330] text-slate-300 hover:bg-[#262c3d] transition">Easy</button>
+                <button data-diff="medium" class="diff-btn py-2 px-3 rounded-xl text-xs font-semibold border border-sky-500 bg-sky-500/20 text-sky-300 transition">Medium</button>
+                <button data-diff="hard" class="diff-btn py-2 px-3 rounded-xl text-xs font-semibold border border-[#2a3042] bg-[#1e2330] text-slate-300 hover:bg-[#262c3d] transition">Impossible</button>
+              </div>
+              <button id="btn-start-ai" class="w-full py-3 rounded-xl bg-[#6c5ce7] hover:bg-[#7d6ff0] text-white font-bold transition">Start Single Player Match</button>
+            </div>
+          </div>
+          <section id="view-lobby" class="hidden w-full max-w-lg">
+            <div class="flex items-center justify-between mb-4">
+              <div><h2 class="text-lg font-bold text-white">Online Lobby</h2><p class="text-xs text-slate-400">ID: <span id="display-user-id" class="font-mono text-indigo-300">Connecting...</span></p></div>
+              <span id="connection-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">Connecting...</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <div class="p-3.5 rounded-xl bg-[#1e2330] border border-[#2a3042] flex flex-col justify-between">
+                <div><h3 class="text-sm font-bold text-white mb-0.5">Host a New Match</h3><p class="text-xs text-slate-400 mb-3">Generate a room code for the lobby.</p></div>
+                <button id="btn-create-room" class="w-full py-2 px-3 rounded-lg bg-[#6c5ce7] hover:bg-[#7d6ff0] text-white text-xs font-bold transition">Create Room</button>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#1e2330] border border-[#2a3042] flex flex-col justify-between">
+                <div><h3 class="text-sm font-bold text-white mb-0.5">Join with Code</h3><p class="text-xs text-slate-400 mb-2">Enter a 5-character code.</p></div>
+                <div class="flex gap-2">
+                  <input id="input-room-code" type="text" maxlength="6" placeholder="X7K9P" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0c0e14] border border-[#2a3042] text-white font-mono text-xs uppercase focus:outline-none focus:border-[#6c5ce7]">
+                  <button id="btn-join-code" class="px-3 py-1.5 rounded-lg bg-[#262c3d] hover:bg-[#323a50] text-white text-xs font-bold transition">Join</button>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Open Public Rooms</h3>
+              <span id="open-rooms-count" class="text-xs text-slate-400">0 available</span>
+            </div>
+            <div id="open-rooms-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+              <div class="text-center py-6 text-slate-500 text-xs bg-[#0c0e14] rounded-xl border border-[#2a3042]">Searching for open rooms...</div>
+            </div>
+          </section>
+          <section id="view-game" class="hidden w-full max-w-[420px]">
+            <div id="online-room-bar" class="hidden mb-3 p-2.5 rounded-xl bg-[#1e2330] border border-[#6c5ce7]/40 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-indigo-300">Room:</span>
+                <span id="active-room-code" class="font-mono text-sm font-extrabold text-white bg-[#0c0e14] px-2 py-0.5 rounded border border-[#2a3042]">-----</span>
+                <button id="btn-copy-code" title="Copy Room Code" class="p-1 rounded bg-[#262c3d] hover:bg-[#323a50] text-indigo-200 transition">📋</button>
+              </div>
+              <div id="opponent-status-badge" class="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Waiting...</div>
+            </div>
+            <div class="board-frame mx-auto mb-4"><div id="ps-status" class="flex items-center justify-between gap-2 text-xs text-slate-300 mb-3 px-1"><span><span id="label-player-x">You</span> X: <b id="score-x">0</b></span><span class="flex items-center gap-2"><span id="turn-indicator-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span><b id="status-text">X's Turn</b></span><span>O: <b id="score-o">0</b> <span id="label-player-o">AI</span></span><span>Draws: <b id="score-draws">0</b></span></div><div id="game-board" class="grid grid-cols-3 gap-2.5"></div></div>
+            <div class="flex items-center justify-center gap-2.5">
+              <button id="btn-rematch" class="hidden w-full py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition"><span id="btn-rematch-text">Play Again / Rematch</span></button>
+              <button id="btn-reset-local" class="hidden py-2.5 px-4 rounded-xl bg-[#1e2330] hover:bg-[#262c3d] text-slate-300 text-xs font-semibold border border-[#2a3042] transition">Reset Scores</button>
+            </div>
+          </section>
+        </div>
+        <div class="game-action-bar">
+          <div class="game-title-meta"><h2>Tic-Tac-Toe Arena</h2><span>3×3 grid • Minimax AI &amp; real-time lobby sync</span></div>
+          <div class="action-buttons">
+            <button type="button" class="tool-btn hidden" id="btn-home">← Menu</button>
+            <button type="button" class="tool-btn active" id="btn-sound"><span id="icon-sound-on">🔊</span><span id="icon-sound-off" class="hidden">🔇</span><span id="sound-label">Sound On</span></button>
+            <button type="button" class="tool-btn" id="fullscreenBtn"><span>⛶</span><span id="fullscreenLabel">Fullscreen</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="info-card">
+        <h3 style="margin:0 0 8px;font-size:16px;">How to Play</h3>
+        <p style="margin:0;color:var(--text-muted);line-height:1.6;">Align three X or O marks horizontally, vertically, or diagonally to win. Play solo against Easy, Medium, or Impossible AI, or create/join a live multiplayer room.</p>
+        <div class="tag-row"><span class="tag">Arcade</span><span class="tag">Minimax AI</span><span class="tag">Live Lobby</span></div>
+      </div>
+    </section>
+    <aside class="right-column">
+      <!-- Standardized Stats Cards (Exactly 3 Cards) -->
+      <section class="std-stats-panel" id="stdStatsPanel" data-game="tic_tac_toe" aria-label="Player Stats">
+        <div class="std-stats-header">
+          <h3 class="std-stats-title">Your Player Stats</h3>
+          <span class="std-rank-badge" id="stdRankBadge">Rank #3</span>
+        </div>
+        <div class="std-stats-grid">
+          <div class="std-stat-card" id="stdCardBestRecord">
+            <div class="std-stat-top">
+              <span class="std-stat-label">Best Record</span>
+              <span class="std-stat-icon" aria-hidden="true">🏆</span>
+            </div>
+            <div class="std-stat-value" id="stdBestRecordValue">–</div>
+            <div class="std-stat-sub" id="stdBestRecordDesc">Best Match Result • X Wins (Session/Local)</div>
+          </div>
+          <div class="std-stat-card" id="stdCardTotalPoints">
+            <div class="std-stat-top">
+              <span class="std-stat-label">Total Points</span>
+              <span class="std-stat-icon" aria-hidden="true">✦</span>
+            </div>
+            <div class="std-stat-value" id="stdTotalPointsValue">0</div>
+            <div class="std-stat-sub">All games combined</div>
+          </div>
+          <div class="std-stat-card" id="stdCardTodayPoints">
+            <div class="std-stat-top">
+              <span class="std-stat-label">Today’s Points</span>
+              <span class="std-stat-icon" aria-hidden="true">⚡</span>
+            </div>
+            <div class="std-stat-value" id="stdTodayPointsValue">0</div>
+            <div class="std-stat-sub">Platform daily total</div>
+          </div>
+        </div>
+        <div class="std-stats-note" id="stdStatsNote">Temporary frontend values (localStorage) until backend API is connected.</div>
+      </section>
+
+      <!-- Standardized Leaderboard & Ranking -->
+      <section class="std-leaderboard-card" id="stdLeaderboardPanel" aria-label="Leaderboard and Ranking">
+        <div class="std-leaderboard-header">
+          <h3 class="std-leaderboard-title">Leaderboard &amp; Ranking</h3>
+          <span class="std-leaderboard-meta" id="stdLeaderboardMeta">Best Wins (Frontend)</span>
+        </div>
+        <div class="std-leaderboard-list" id="stdLeaderboardList"></div>
+      </section>
+    </aside>
+  </main>
+  <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.3 }
+                }).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!synth) return;
+                if (Tone.context.state !== 'running') Tone.start();
+
+                const now = Tone.now();
+                if (type === 'X') synth.triggerAttackRelease("C5", "16n", now);
+                else if (type === 'O') synth.triggerAttackRelease("E4", "16n", now);
+                else if (type === 'win') synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+                else if (type === 'lose') synth.triggerAttackRelease(["A3", "F3", "D3"], "8n", now);
+                else if (type === 'draw') synth.triggerAttackRelease(["G4", "G4"], "16n", now);
+                else if (type === 'join') synth.triggerAttackRelease(["G4", "B4", "D5"], "16n", now);
+            } catch (e) {}
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-800 border-indigo-500/50 text-white',
+                success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/90 border-rose-500/50 text-rose-200'
+            };
+            toast.className = `px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        const SVG_X = `
+            <svg class="w-12 h-12 sm:w-14 sm:h-14 text-sky-400 x-glow piece-animate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>`;
+        const SVG_O = `
+            <svg class="w-12 h-12 sm:w-14 sm:h-14 text-rose-400 o-glow piece-animate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                <circle cx="12" cy="12" r="7.5"></circle>
+            </svg>`;
+
+        const WIN_COMBOS = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        let state = {
+            mode: null,
+            aiDifficulty: 'medium',
+            board: Array(9).fill(''),
+            currentTurn: 'X',
+            gameOver: false,
+            winningLine: [],
+            scores: { X: 0, O: 0, draws: 0 },
+            aiThinking: false,
+            userId: null,
+            roomCode: null,
+            mySymbol: null,
+            roomData: null,
+            unsubscribeRoom: null,
+            unsubscribeLobby: null
+        };
+
+        function checkWinner(board) {
+            for (const combo of WIN_COMBOS) {
+                const [a, b, c] = combo;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return { winner: board[a], line: combo };
+                }
+            }
+            if (!board.includes('')) return { winner: 'draw', line: [] };
+            return null;
+        }
+
+        function getBestAIMove(board, difficulty) {
+            const available = board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+            if (available.length === 0) return -1;
+            if (difficulty === 'easy') return available[Math.floor(Math.random() * available.length)];
+            if (difficulty === 'medium' && Math.random() < 0.45) return available[Math.floor(Math.random() * available.length)];
+
+            let bestScore = -Infinity;
+            let move = available[0];
+            for (let i of available) {
+                board[i] = 'O';
+                let score = minimax(board, 0, false);
+                board[i] = '';
+                if (score > bestScore) { bestScore = score; move = i; }
+            }
+            return move;
+        }
+
+        function minimax(board, depth, isMaximizing) {
+            const result = checkWinner(board);
+            if (result) {
+                if (result.winner === 'O') return 10 - depth;
+                if (result.winner === 'X') return depth - 10;
+                return 0;
+            }
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === '') {
+                        board[i] = 'O';
+                        bestScore = Math.max(minimax(board, depth + 1, false), bestScore);
+                        board[i] = '';
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === '') {
+                        board[i] = 'X';
+                        bestScore = Math.min(minimax(board, depth + 1, true), bestScore);
+                        board[i] = '';
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'tictactoe-arena-default';
+        let db = null, auth = null, firebaseReady = false;
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') throw new Error("Firebase configuration missing.");
+                const app = initializeApp(JSON.parse(__firebase_config));
+                auth = getAuth(app);
+                db = getFirestore(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        state.userId = user.uid;
+                        firebaseReady = true;
+                        document.getElementById('display-user-id').textContent = user.uid;
+                        const badge = document.getElementById('connection-badge');
+                        badge.textContent = 'Connected';
+                        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                        if (state.mode === 'online' && !state.roomCode) subscribeToLobby();
+                    }
+                });
+            } catch (err) {
+                const badge = document.getElementById('connection-badge');
+                badge.textContent = 'Offline Mode';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+            }
+        }
+
+        const getRoomsCollection = () => collection(db, 'artifacts', appId, 'public', 'data', 'tictactoe_rooms');
+        const getRoomDoc = (code) => doc(db, 'artifacts', appId, 'public', 'data', 'tictactoe_rooms', code);
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            return Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        }
+
+        function subscribeToLobby() {
+            if (!firebaseReady || !state.userId) return;
+            if (state.unsubscribeLobby) state.unsubscribeLobby();
+            state.unsubscribeLobby = onSnapshot(getRoomsCollection(), (snapshot) => {
+                const openRooms = [];
+                const now = Date.now();
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data.status === 'waiting' && data.playerX !== state.userId && (now - (data.createdAt || 0) < 1800000)) {
+                        openRooms.push({ id: docSnap.id, ...data });
+                    }
+                });
+                openRooms.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderLobbyRooms(openRooms);
+            });
+        }
+
+        function renderLobbyRooms(rooms) {
+            const listEl = document.getElementById('open-rooms-list');
+            document.getElementById('open-rooms-count').textContent = `${rooms.length} available`;
+            if (!rooms.length) {
+                listEl.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs bg-[#0c0e14] rounded-xl border border-[#2a3042]">No open rooms right now.</div>`;
+                return;
+            }
+            const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); // PlaySphere: written by other players
+            listEl.innerHTML = rooms.filter(room => /^[A-Z0-9]{1,10}$/.test(room.id)).map(room => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-[#1e2330] border border-[#2a3042]">
+                    <div>
+                        <span class="font-mono font-bold text-white text-xs">#${room.id}</span>
+                        <p class="text-[11px] text-slate-400 truncate max-w-[180px]">Host: ${esc(room.playerX)}</p>
+                    </div>
+                    <button onclick="window.joinOnlineRoom('${room.id}')" class="px-3 py-1.5 rounded-lg bg-[#6c5ce7] hover:bg-[#7d6ff0] text-white text-xs font-bold">Join</button>
+                </div>
+            `).join('');
+        }
+
+        async function createOnlineRoom() {
+            if (!firebaseReady || !state.userId) { showToast("Connecting to online servers...", "error"); return; }
+            const code = generateRoomCode();
+            await setDoc(getRoomDoc(code), {
+                playerX: state.userId, playerO: null, board: Array(9).fill(''), currentTurn: 'X',
+                status: 'waiting', winner: null, winningLine: [], scores: { X: 0, O: 0, draws: 0 },
+                rematchX: false, rematchO: false, createdAt: Date.now()
+            });
+            state.roomCode = code; state.mySymbol = 'X';
+            enterOnlineGame(code);
+            showToast(`Room ${code} created!`, "success");
+        }
+
+        window.joinOnlineRoom = async function(rawCode) {
+            if (!firebaseReady || !state.userId) { showToast("Not connected yet.", "error"); return; }
+            const code = rawCode.trim().toUpperCase();
+            if (!code) { showToast("Enter a room code.", "error"); return; }
+            const snap = await getDoc(getRoomDoc(code));
+            if (!snap.exists()) { showToast("Room not found!", "error"); return; }
+            const data = snap.data();
+            if (data.playerX === state.userId) { state.roomCode = code; state.mySymbol = 'X'; enterOnlineGame(code); return; }
+            if (data.playerO === state.userId) { state.roomCode = code; state.mySymbol = 'O'; enterOnlineGame(code); return; }
+            if (data.status !== 'waiting' || data.playerO) { showToast("Room is full!", "error"); return; }
+            await updateDoc(getRoomDoc(code), { playerO: state.userId, status: 'playing' });
+            state.roomCode = code; state.mySymbol = 'O';
+            playSound('join'); enterOnlineGame(code);
+            showToast(`Joined Room ${code}!`, "success");
+        };
+
+        function enterOnlineGame(code) {
+            if (state.unsubscribeLobby) { state.unsubscribeLobby(); state.unsubscribeLobby = null; }
+            switchView('game');
+            document.getElementById('online-room-bar').classList.remove('hidden');
+            document.getElementById('active-room-code').textContent = code;
+            document.getElementById('btn-reset-local').classList.add('hidden');
+            if (state.unsubscribeRoom) state.unsubscribeRoom();
+            state.unsubscribeRoom = onSnapshot(getRoomDoc(code), (docSnap) => {
+                if (!docSnap.exists()) { leaveCurrentRoom(); switchView('lobby'); subscribeToLobby(); return; }
+                const prevStatus = state.roomData?.status;
+                const prevBoard = state.roomData?.board || [];
+                const data = docSnap.data();
+                state.roomData = data;
+                if (prevStatus === 'waiting' && data.status === 'playing') { playSound('join'); showToast("Opponent joined!", "success"); }
+                if (data.board.filter(Boolean).length > prevBoard.filter(Boolean).length) {
+                    const lastSymbol = data.currentTurn === 'X' ? 'O' : 'X';
+                    if (lastSymbol !== state.mySymbol) playSound(lastSymbol);
+                }
+                if (prevStatus !== 'finished' && data.status === 'finished') {
+                    if (data.winner === 'draw') playSound('draw');
+                    else if (data.winner === state.mySymbol) playSound('win');
+                    else playSound('lose');
+                }
+                state.board = data.board; state.currentTurn = data.currentTurn;
+                state.gameOver = data.status === 'finished'; state.winningLine = data.winningLine || [];
+                state.scores = data.scores || { X: 0, O: 0, draws: 0 };
+                renderGameUI();
+            });
+        }
+
+        async function leaveCurrentRoom() {
+            if (state.unsubscribeRoom) { state.unsubscribeRoom(); state.unsubscribeRoom = null; }
+            if (state.roomCode && firebaseReady && state.roomData && state.mySymbol === 'X' && state.roomData.status === 'waiting') {
+                try { await deleteDoc(getRoomDoc(state.roomCode)); } catch (_) {}
+            }
+            state.roomCode = null; state.mySymbol = null; state.roomData = null;
+        }
+
+        function buildBoardGrid() {
+            const boardEl = document.getElementById('game-board');
+            boardEl.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('button');
+                cell.className = 'board-cell rounded-xl flex items-center justify-center focus:outline-none';
+                cell.dataset.index = i;
+                cell.addEventListener('click', () => handleCellClick(i));
+                boardEl.appendChild(cell);
+            }
+        }
+
+        async function handleCellClick(index) {
+            if (state.gameOver || state.board[index] !== '') return;
+            if (state.mode === 'ai') {
+                if (state.aiThinking || state.currentTurn !== 'X') return;
+                state.board[index] = 'X'; playSound('X');
+                const result = checkWinner(state.board);
+                if (result) { finishLocalGame(result); return; }
+                state.currentTurn = 'O'; state.aiThinking = true; renderGameUI();
+                setTimeout(() => {
+                    const aiMove = getBestAIMove([...state.board], state.aiDifficulty);
+                    if (aiMove !== -1) { state.board[aiMove] = 'O'; playSound('O'); }
+                    state.aiThinking = false;
+                    const aiResult = checkWinner(state.board);
+                    if (aiResult) finishLocalGame(aiResult);
+                    else { state.currentTurn = 'X'; renderGameUI(); }
+                }, 400);
+            } else if (state.mode === 'online') {
+                if (!state.roomData || state.roomData.status !== 'playing' || state.currentTurn !== state.mySymbol) return;
+                const newBoard = [...state.board]; newBoard[index] = state.mySymbol; playSound(state.mySymbol);
+                const result = checkWinner(newBoard);
+                const updates = { board: newBoard, currentTurn: state.mySymbol === 'X' ? 'O' : 'X' };
+                if (result) {
+                    updates.status = 'finished'; updates.winner = result.winner; updates.winningLine = result.line;
+                    const s = { ...state.scores };
+                    if (result.winner === 'draw') s.draws += 1; else s[result.winner] += 1;
+                    updates.scores = s;
+                }
+                await updateDoc(getRoomDoc(state.roomCode), updates);
+            }
+        }
+
+        function finishLocalGame(result) { if(state.mode==='ai'&&result.winner==='X')if(window.PSBridge)PSBridge.complete({score:0});
+            state.gameOver = true; state.winningLine = result.line;
+            if (result.winner === 'draw') { state.scores.draws += 1; playSound('draw'); }
+            else { state.scores[result.winner] += 1; playSound(result.winner === 'X' ? 'win' : 'lose'); }
+            renderGameUI();
+        }
+
+        async function handleRematch() {
+            if (state.mode === 'ai') {
+                state.board = Array(9).fill(''); state.currentTurn = 'X'; state.gameOver = false; state.winningLine = []; state.aiThinking = false;
+                renderGameUI();
+            } else if (state.mode === 'online' && state.roomCode && state.roomData) {
+                const roomRef = getRoomDoc(state.roomCode);
+                const field = state.mySymbol === 'X' ? 'rematchX' : 'rematchO';
+                const otherReady = state.mySymbol === 'X' ? state.roomData.rematchO : state.roomData.rematchX;
+                if (otherReady) await updateDoc(roomRef, { board: Array(9).fill(''), currentTurn: 'X', status: 'playing', winner: null, winningLine: [], rematchX: false, rematchO: false });
+                else await updateDoc(roomRef, { [field]: true });
+            }
+        }
+
+        function renderGameUI() {
+            const labelX = document.getElementById('label-player-x') || document.createElement('span'), labelO = document.getElementById('label-player-o') || document.createElement('span'), oppBadge = document.getElementById('opponent-status-badge') || document.createElement('span');
+            if (state.mode === 'ai') {
+                labelX.textContent = 'You';
+                labelO.textContent = { easy: 'AI (Easy)', medium: 'AI (Med)', hard: 'AI (Max)' }[state.aiDifficulty];
+            } else if (state.mode === 'online' && state.roomData) {
+                labelX.textContent = state.mySymbol === 'X' ? 'You' : 'Opponent';
+                labelO.textContent = state.mySymbol === 'O' ? 'You' : (state.roomData.playerO ? 'Opponent' : 'Waiting...');
+                oppBadge.className = state.roomData.playerO
+                    ? 'flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300'
+                    : 'flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+                oppBadge.textContent = state.roomData.playerO ? 'Connected' : 'Waiting...';
+            }
+            document.getElementById('score-x').textContent = state.scores.X;
+            document.getElementById('score-o').textContent = state.scores.O;
+            document.getElementById('score-draws').textContent = state.scores.draws;
+
+            const statusText = document.getElementById('status-text'), dot = document.getElementById('turn-indicator-dot');
+            if (state.mode === 'online' && state.roomData?.status === 'waiting') {
+                statusText.textContent = 'Waiting'; dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+            } else if (state.gameOver) {
+                const winner = state.mode === 'online' ? state.roomData.winner : checkWinner(state.board)?.winner;
+                statusText.textContent = winner === 'draw' ? 'Draw' : (winner === 'X' ? 'X Wins!' : 'O Wins!');
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            } else {
+                statusText.textContent = state.aiThinking ? 'AI Thinking' : `${state.currentTurn}'s Turn`;
+                dot.className = `w-2.5 h-2.5 rounded-full ${state.currentTurn === 'X' ? 'bg-sky-400' : 'bg-rose-400'}`;
+            }
+
+            const locked = state.gameOver || (state.mode === 'ai' && state.aiThinking) || (state.mode === 'online' && (state.roomData?.status !== 'playing' || state.currentTurn !== state.mySymbol));
+            document.querySelectorAll('.board-cell').forEach((cell, idx) => {
+                const val = state.board[idx];
+                if (val === 'X' && cell.dataset.val !== 'X') { cell.innerHTML = SVG_X; cell.dataset.val = 'X'; }
+                else if (val === 'O' && cell.dataset.val !== 'O') { cell.innerHTML = SVG_O; cell.dataset.val = 'O'; }
+                else if (val === '' && cell.dataset.val !== '') { cell.innerHTML = ''; cell.dataset.val = ''; }
+                cell.classList.toggle('occupied', val !== '');
+                cell.classList.toggle('disabled', locked);
+                cell.classList.toggle('cell-win', state.winningLine.includes(idx));
+            });
+
+            const rematchBtn = document.getElementById('btn-rematch'), rematchText = document.getElementById('btn-rematch-text');
+            if (state.gameOver) {
+                rematchBtn.classList.remove('hidden');
+                if (state.mode === 'online' && state.roomData) {
+                    const iReady = state.mySymbol === 'X' ? state.roomData.rematchX : state.roomData.rematchO;
+                    const oReady = state.mySymbol === 'X' ? state.roomData.rematchO : state.roomData.rematchX;
+                    rematchText.textContent = iReady ? 'Waiting for opponent...' : (oReady ? 'Accept Rematch!' : 'Play Again / Rematch');
+                } else rematchText.textContent = 'Play Again';
+            } else rematchBtn.classList.add('hidden');
+        }
+
+        function switchView(viewName) {
+            ['menu', 'lobby', 'game'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+            document.getElementById('btn-home').classList.toggle('hidden', viewName === 'menu');
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+        }
+
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+            if (soundEnabled) playSound('X');
+        });
+        document.getElementById('btn-home').addEventListener('click', async () => {
+            if (state.mode === 'online') { await leaveCurrentRoom(); if (state.unsubscribeLobby) { state.unsubscribeLobby(); state.unsubscribeLobby = null; } }
+            state.mode = null; switchView('menu');
+        });
+        document.getElementById('btn-select-ai').addEventListener('click', () => document.getElementById('ai-setup-drawer').classList.toggle('hidden'));
+        document.querySelectorAll('.diff-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('.diff-btn').forEach(b => b.className = 'diff-btn py-2 px-3 rounded-xl text-xs font-semibold border border-[#2a3042] bg-[#1e2330] text-slate-300 hover:bg-[#262c3d] transition');
+            btn.className = 'diff-btn py-2 px-3 rounded-xl text-xs font-semibold border border-sky-500 bg-sky-500/20 text-sky-300 transition';
+            state.aiDifficulty = btn.dataset.diff;
+        }));
+        document.getElementById('btn-start-ai').addEventListener('click', () => {
+            state.mode = 'ai'; state.board = Array(9).fill(''); state.currentTurn = 'X'; state.gameOver = false; state.winningLine = [];
+            state.scores = { X: 0, O: 0, draws: 0 }; state.aiThinking = false;
+            document.getElementById('online-room-bar').classList.add('hidden');
+            document.getElementById('btn-reset-local').classList.remove('hidden');
+            switchView('game'); renderGameUI();
+        });
+        document.getElementById('btn-reset-local').addEventListener('click', () => {
+            state.scores = { X: 0, O: 0, draws: 0 }; state.board = Array(9).fill(''); state.currentTurn = 'X'; state.gameOver = false; state.winningLine = [];
+            renderGameUI(); showToast("Scores reset!", "info");
+        });
+        document.getElementById('btn-select-online').addEventListener('click', () => { state.mode = 'online'; switchView('lobby'); if (firebaseReady) subscribeToLobby(); });
+        document.getElementById('btn-create-room').addEventListener('click', createOnlineRoom);
+        document.getElementById('btn-join-code').addEventListener('click', () => window.joinOnlineRoom(document.getElementById('input-room-code').value));
+        document.getElementById('input-room-code').addEventListener('keyup', (e) => { if (e.key === 'Enter') window.joinOnlineRoom(e.target.value); });
+        document.getElementById('btn-copy-code').addEventListener('click', () => {
+            if (!state.roomCode) return;
+            const t = document.createElement('input'); t.value = state.roomCode; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+            showToast(`Copied: ${state.roomCode}`, "success");
+        });
+        document.getElementById('btn-rematch').addEventListener('click', handleRematch);
+        window.addEventListener('DOMContentLoaded', () => { buildBoardGrid(); initFirebase(); });
+    </script>
+  <script>
+    (() => {
+      const card = document.getElementById('gameStageCard'), fsBtn = document.getElementById('fullscreenBtn');
+      if (fsBtn && card) {
+        fsBtn.addEventListener('click', () => { if (!document.fullscreenElement) card.requestFullscreen && card.requestFullscreen().catch(() => {}); else document.exitFullscreen && document.exitFullscreen().catch(() => {}); });
+        document.addEventListener('fullscreenchange', () => { const on = document.fullscreenElement === card; fsBtn.classList.toggle('active', on); document.getElementById('fullscreenLabel').textContent = on ? 'Exit Fullscreen' : 'Fullscreen'; });
+      }
+      const sBtn = document.getElementById('btn-sound'), sLabel = document.getElementById('sound-label');
+      if (sBtn && sLabel) sBtn.addEventListener('click', () => { const muted = !document.getElementById('icon-sound-off').classList.contains('hidden'); sLabel.textContent = muted ? 'Muted' : 'Sound On'; sBtn.classList.toggle('active', !muted); });
+      const statusEl = document.getElementById('status-text'), subEl = document.getElementById('sidebar-status-sub'), modeBadge = document.getElementById('header-mode-badge'), topWins = document.getElementById('topWins'), topDraws = document.getElementById('topDraws');
+      if (statusEl && subEl) {
+        const sync = () => {
+          subEl.textContent = statusEl.textContent || 'Ready';
+          const sx = Number(document.getElementById('score-x')?.textContent || 0), so = Number(document.getElementById('score-o')?.textContent || 0), sd = Number(document.getElementById('score-draws')?.textContent || 0);
+          if (topWins) topWins.textContent = String(sx + so);
+          if (topDraws) topDraws.textContent = String(sd);
+          const menuOpen = !document.getElementById('view-menu')?.classList.contains('hidden'), lobbyOpen = !document.getElementById('view-lobby')?.classList.contains('hidden');
+          if (modeBadge) modeBadge.textContent = menuOpen ? 'Arcade Menu' : (lobbyOpen ? 'Online Lobby' : 'Match Active');
+        };
+        new MutationObserver(sync).observe(statusEl, { childList: true, characterData: true, subtree: true });
+        setInterval(sync, 400);
+      }
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const KEYS = {
+        totalPoints: 'arcade_hub_total_points_v1',
+        todayPoints: 'arcade_hub_today_points_v1',
+        todayDate: 'arcade_hub_today_date_v1',
+        bestWins: 'arcade_hub_ttt_best_wins_v1',
+      };
+      function todayStr() {
+        const n = new Date();
+        return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+      }
+      function readPlatform() {
+        const t = todayStr();
+        if (localStorage.getItem(KEYS.todayDate) !== t) {
+          localStorage.setItem(KEYS.todayDate, t);
+          localStorage.setItem(KEYS.todayPoints, '0');
+        }
+        return {
+          total: parseInt(localStorage.getItem(KEYS.totalPoints) || '0', 10) || 0,
+          today: parseInt(localStorage.getItem(KEYS.todayPoints) || '0', 10) || 0,
+        };
+      }
+      let prevX = 0;
+      function syncStandardized() {
+        const sx = Number(document.getElementById('score-x')?.textContent || 0);
+        let bestWins = parseInt(localStorage.getItem(KEYS.bestWins) || '0', 10) || 0;
+        const plat = readPlatform();
+        if (sx > prevX) {
+          const delta = sx - prevX;
+          bestWins = Math.max(bestWins, sx);
+          localStorage.setItem(KEYS.bestWins, String(bestWins));
+          const nextTotal = plat.total + delta;
+          const nextToday = plat.today + delta;
+          localStorage.setItem(KEYS.totalPoints, String(nextTotal));
+          localStorage.setItem(KEYS.todayPoints, String(nextToday));
+          plat.total = nextTotal;
+          plat.today = nextToday;
+        }
+        prevX = sx;
+        const bestEl = document.getElementById('stdBestRecordValue');
+        const totEl = document.getElementById('stdTotalPointsValue');
+        const todEl = document.getElementById('stdTodayPointsValue');
+        const rankBadge = document.getElementById('stdRankBadge');
+        if (bestEl) bestEl.textContent = bestWins > 0 ? `${bestWins} W` : '0';
+        if (totEl) totEl.textContent = plat.total.toLocaleString();
+        if (todEl) todEl.textContent = plat.today.toLocaleString();
+
+        const entries = [
+          { name: 'NovaRunner', score: 18, sub: 'Best Wins', isYou: false },
+          { name: 'PixelAce', score: 9, sub: 'Best Wins', isYou: false },
+          { name: 'You (Player)', score: bestWins, sub: `Total Pts: ${plat.total}`, isYou: true },
+          { name: 'ZedArcade', score: 4, sub: 'Best Wins', isYou: false },
+        ].sort((a, b) => b.score - a.score);
+        const myPos = entries.findIndex(e => e.isYou) + 1;
+        if (rankBadge) rankBadge.textContent = `Rank #${myPos}`;
+        const list = document.getElementById('stdLeaderboardList');
+        if (list) {
+          list.innerHTML = entries.map((e, i) => `
+            <div class="std-lb-row ${e.isYou ? 'is-you' : ''}">
+              <div class="std-lb-left">
+                <span class="std-lb-pos ${i === 0 ? 'top1' : ''}">${i + 1}</span>
+                <div><div class="std-lb-name">${e.name}</div><div class="std-lb-sub">${e.sub}</div></div>
+              </div>
+              <div class="std-lb-score">${e.score.toLocaleString()}</div>
+            </div>
+          `).join('');
+        }
+      }
+      setInterval(syncStandardized, 450);
+      window.addEventListener('DOMContentLoaded', syncStandardized);
+    })();
+  </script>
+
+<script src="ps-bridge.js" data-game="tic-tac-toe"></script></body>
+</html>

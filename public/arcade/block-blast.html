@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlaySphere — Block Blast</title>
+  <style>
+    :root {
+      --bg-page: #070b14;
+      --bg-panel: #0e1525;
+      --bg-card: #141d33;
+      --bg-card-hover: #1a2642;
+      --border: #23304d;
+      --border-strong: #32456e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --gold: #f59e0b;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    /* Top Navigation (Preserved reference structure) */
+    .top-nav {
+      height: 56px;
+      background: #0b111e;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .brand-logo {
+      font-weight: 800;
+      color: #fff;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #11192b;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .nav-right strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .nav-sep {
+      opacity: 0.4;
+    }
+
+    /* Main Layout */
+    .page-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 22px 24px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    /* Left Column */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Fullscreen-capable Game Stage */
+    .game-stage-wrapper {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .game-stage-wrapper:fullscreen,
+    .game-stage-wrapper:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #060a12;
+      padding: 24px;
+    }
+
+    .game-canvas-frame {
+      background: linear-gradient(180deg, #0b1326 0%, #091020 100%);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+      width: 100%;
+    }
+
+    .game-stage-wrapper:fullscreen .game-canvas-frame,
+    .game-stage-wrapper:-webkit-full-screen .game-canvas-frame {
+      max-width: 780px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .hud-bar {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hud-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .combo-badge {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: all 0.2s ease;
+    }
+
+    .combo-badge.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 8x8 Board */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      background: #060a14;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid #1e2d4a;
+      user-select: none;
+      touch-action: none;
+      position: relative;
+    }
+
+    .cell {
+      border-radius: 6px;
+      background: #10192d;
+      border: 1px solid rgba(148, 163, 184, 0.08);
+      transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .cell.filled {
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -3px 0 rgba(0, 0, 0, 0.28);
+    }
+
+    .cell.preview-valid {
+      outline: 2px solid rgba(56, 189, 248, 0.85);
+      filter: brightness(1.25);
+    }
+
+    .cell.preview-invalid {
+      outline: 2px solid rgba(239, 68, 68, 0.75);
+      background: rgba(239, 68, 68, 0.22) !important;
+    }
+
+    .cell.clearing {
+      animation: clearPulse 0.32s ease forwards;
+    }
+
+    @keyframes clearPulse {
+      0% { transform: scale(1); filter: brightness(1.9); }
+      50% { transform: scale(1.12); background: #ffffff; }
+      100% { transform: scale(0.1); opacity: 0; }
+    }
+
+    /* Piece Tray */
+    .tray-area {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      min-height: 108px;
+    }
+
+    .piece-slot {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+      min-height: 104px;
+      touch-action: none;
+    }
+
+    .piece-slot:hover:not(.empty):not(.unplaceable) {
+      border-color: var(--accent);
+      background: rgba(30, 41, 75, 0.85);
+      transform: translateY(-2px);
+    }
+
+    .piece-slot.selected {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .piece-slot.empty {
+      opacity: 0.28;
+      cursor: default;
+      border-style: dashed;
+    }
+
+    .piece-slot.unplaceable {
+      opacity: 0.45;
+    }
+
+    .mini-piece {
+      display: grid;
+      gap: 3px;
+      pointer-events: none;
+    }
+
+    .mini-cell {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+    }
+
+    /* Floating Drag Ghost */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      display: grid;
+      gap: 4px;
+      transform: translate(-50%, -65%);
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.55));
+    }
+
+    .drag-ghost .mini-cell {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+    }
+
+    /* Game Over Overlay */
+    .game-over-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 10, 20, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 20;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .game-over-overlay.show {
+      display: flex;
+    }
+
+    .game-over-overlay h2 {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .game-over-overlay p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    /* Control Bar (2nd image layout) */
+    .controls-bar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .game-title-group h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .game-title-group p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .ctrl-btn.sound-on {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: #6366f1;
+      color: #e0e7ff;
+    }
+
+    /* Info Cards Below Game */
+    .info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+
+    .info-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .info-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* Right Column */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .panel-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .rank-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Mandatory 3 Stats Cards */
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 104px;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .stat-desc {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .data-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Leaderboard */
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lb-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lb-row.is-user {
+      border-color: rgba(99, 102, 241, 0.7);
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lb-rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .lb-rank.r1 { background: #d97706; color: #fff; }
+    .lb-rank.r2 { background: #475569; color: #fff; }
+    .lb-rank.r3 { background: #9a3412; color: #fff; }
+
+    .lb-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .lb-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .lb-score {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1020px) {
+      .page-container {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .nav-right {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Preserved Top Navigation -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <span class="brand-logo">PlaySphere</span>
+      <span class="brand-badge">BLOCK BLAST</span>
+      <span>Games / Arcade / Block Blast</span>
+    </div>
+    <div class="nav-right">
+      <span>PlaySphere Pts: <strong id="navTotalPts">0</strong></span>
+      <span class="nav-sep">•</span>
+      <span>Today: <strong id="navTodayPts">0</strong></span>
+      <span class="nav-sep">•</span>
+      <span>Played: <strong id="navPlayed">0</strong></span>
+      <span class="nav-sep">•</span>
+      <span>Rank: <strong id="navRank">#4</strong></span>
+      <span class="nav-sep">•</span>
+      <span>Best: <strong id="navBest">0</strong></span>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- Left Column: Game Stage + Controls + How to Play -->
+    <section class="left-column">
+      <div class="game-stage-wrapper" id="gameStage">
+        <div class="game-canvas-frame">
+          <div class="hud-bar">
+            <div class="hud-pill">
+              <span class="hud-label">Score</span>
+              <span class="hud-value" id="currentScore">0</span>
+            </div>
+            <div class="combo-badge" id="comboBadge">COMBO x1</div>
+            <div class="hud-pill">
+              <span class="hud-label">Lines</span>
+              <span class="hud-value" id="linesCleared">0</span>
+            </div>
+          </div>
+
+          <div class="board-grid" id="boardGrid" aria-label="8 by 8 Block Blast Board"></div>
+
+          <div class="tray-area" id="pieceTray" aria-label="Available Block Pieces"></div>
+
+          <div class="game-over-overlay" id="gameOverOverlay">
+            <h2>No Moves Left</h2>
+            <p>Final Score: <strong id="finalScoreText">0</strong></p>
+            <button class="btn-primary" id="restartBtn" type="button">Play Again</button>
+          </div>
+        </div>
+
+        <!-- Controls Bar matching 2nd image position -->
+        <div class="controls-bar">
+          <div class="game-title-group">
+            <h1>Block Blast Classic Edition</h1>
+            <p>Drag &amp; drop blocks onto the 8×8 grid • Clear full rows or columns • R to restart</p>
+          </div>
+          <div class="action-buttons">
+            <button class="ctrl-btn sound-on" id="soundBtn" type="button" aria-pressed="true">
+              <span id="soundIcon">🔊</span>
+              <span id="soundLabel">Sound On</span>
+            </button>
+            <button class="ctrl-btn" id="shareBtn" type="button">
+              <span>🔗</span>
+              <span>Share</span>
+            </button>
+            <button class="ctrl-btn" id="fullscreenBtn" type="button">
+              <span>⛶</span>
+              <span id="fullscreenLabel">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>How to Play</h3>
+        <p>
+          Drag any of the three block shapes from the tray onto the 8×8 board (or click a piece and click a target cell).
+          Completing a full row or column clears those tiles and awards bonus points. Consecutive clears build a combo streak.
+        </p>
+        <div class="chip-row">
+          <span class="chip">Puzzle</span>
+          <span class="chip">8×8 Grid</span>
+          <span class="chip">Drag &amp; Touch</span>
+          <span class="chip">Combo Multiplier</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Stats Card (Top) + Leaderboard (Below) -->
+    <aside class="right-column">
+      <!-- Standardized Stats Section: EXACTLY 3 Cards in exact order -->
+      <section class="panel-card" aria-label="Your Player Stats">
+        <div class="panel-header">
+          <h2>Your Player Stats</h2>
+          <span class="rank-pill" id="statsRankBadge">Rank #4</span>
+        </div>
+
+        <div class="stats-grid-3" id="statsCardsSection">
+          <!-- Card 1: Best Record -->
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Best Record</span>
+              <span aria-hidden="true">🏆</span>
+            </div>
+            <div class="stat-value" id="bestRecordValue">0</div>
+            <div class="stat-desc" id="bestRecordDesc">Highest Score (Block Blast)</div>
+          </article>
+
+          <!-- Card 2: Total Points (Platform-wide) -->
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Total Points</span>
+              <span aria-hidden="true">⭐</span>
+            </div>
+            <div class="stat-value" id="totalPointsValue">0</div>
+            <div class="stat-desc">Platform-wide cumulative total</div>
+          </article>
+
+          <!-- Card 3: Today's Points (Platform-wide daily) -->
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Today’s Points</span>
+              <span aria-hidden="true">📅</span>
+            </div>
+            <div class="stat-value" id="todayPointsValue">0</div>
+            <div class="stat-desc">Daily platform total (UTC day)</div>
+          </article>
+        </div>
+
+        <p class="data-note">
+          Local frontend storage demo (no backend API connected). Session game stats: <span id="sessionMeta">0 moves • 0 clears</span>.
+        </p>
+      </section>
+
+      <!-- Leaderboard / Ranking -->
+      <section class="panel-card" aria-label="Leaderboard and Ranking">
+        <div class="panel-header">
+          <h2>Leaderboard &amp; Ranking</h2>
+          <span class="panel-sub">Live Best Score</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const GRID_SIZE = 8;
+      const STORAGE_KEYS = {
+        bestRecord: 'playsphere_blockblast_best_record',
+        gamesPlayed: 'playsphere_blockblast_games_played',
+        totalPoints: 'playsphere_platform_total_points',
+        todayPoints: 'playsphere_platform_today_points',
+        todayDate: 'playsphere_platform_today_date',
+        soundEnabled: 'playsphere_sound_enabled'
+      };
+
+      const COLORS = [
+        '#3b82f6', // blue
+        '#8b5cf6', // violet
+        '#ec4899', // pink
+        '#f59e0b', // amber
+        '#10b981', // emerald
+        '#06b6d4'  // cyan
+      ];
+
+      const SHAPES = [
+        [[1]],
+        [[1, 1]],
+        [[1], [1]],
+        [[1, 1, 1]],
+        [[1], [1], [1]],
+        [[1, 1], [1, 1]],
+        [[1, 1, 1], [0, 1, 0]],
+        [[1, 0], [1, 0], [1, 1]],
+        [[0, 1], [0, 1], [1, 1]],
+        [[1, 1, 0], [0, 1, 1]],
+        [[0, 1, 1], [1, 1, 0]],
+        [[1, 1, 1, 1]],
+        [[1], [1], [1], [1]]
+      ];
+
+      const BASE_LEADERBOARD = [
+        { name: 'GridMaster', score: 1840, clears: 34 },
+        { name: 'NeonStacker', score: 1290, clears: 24 },
+        { name: 'LineBreaker', score: 760, clears: 15 }
+      ];
+
+      function getTodayKey() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function loadPlatformPoints() {
+        const today = getTodayKey();
+        const savedDate = localStorage.getItem(STORAGE_KEYS.todayDate);
+        let total = parseInt(localStorage.getItem(STORAGE_KEYS.totalPoints) || '0', 10) || 0;
+        let todayPts = parseInt(localStorage.getItem(STORAGE_KEYS.todayPoints) || '0', 10) || 0;
+        if (savedDate !== today) {
+          todayPts = 0;
+          localStorage.setItem(STORAGE_KEYS.todayDate, today);
+          localStorage.setItem(STORAGE_KEYS.todayPoints, '0');
+        }
+        return { total, todayPts };
+      }
+
+      const platformPts = loadPlatformPoints();
+
+      const state = {
+        board: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null)),
+        tray: [null, null, null],
+        selectedPieceIndex: null,
+        score: 0,
+        linesCleared: 0,
+        combo: 0,
+        moves: 0,
+        bestRecord: parseInt(localStorage.getItem(STORAGE_KEYS.bestRecord) || '0', 10) || 0,
+        gamesPlayed: parseInt(localStorage.getItem(STORAGE_KEYS.gamesPlayed) || '0', 10) || 0,
+        totalPoints: platformPts.total,
+        todayPoints: platformPts.todayPts,
+        soundOn: localStorage.getItem(STORAGE_KEYS.soundEnabled) !== 'false',
+        gameOver: false,
+        dragging: null
+      };
+
+      // Audio synthesizer (Web Audio API, no external files)
+      let audioCtx = null;
+      function playTone(freq, duration = 0.11, type = 'triangle', gainVal = 0.08) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      const els = {
+        boardGrid: document.getElementById('boardGrid'),
+        pieceTray: document.getElementById('pieceTray'),
+        currentScore: document.getElementById('currentScore'),
+        linesCleared: document.getElementById('linesCleared'),
+        comboBadge: document.getElementById('comboBadge'),
+        gameOverOverlay: document.getElementById('gameOverOverlay'),
+        finalScoreText: document.getElementById('finalScoreText'),
+        restartBtn: document.getElementById('restartBtn'),
+        soundBtn: document.getElementById('soundBtn'),
+        soundIcon: document.getElementById('soundIcon'),
+        soundLabel: document.getElementById('soundLabel'),
+        shareBtn: document.getElementById('shareBtn'),
+        fullscreenBtn: document.getElementById('fullscreenBtn'),
+        fullscreenLabel: document.getElementById('fullscreenLabel'),
+        gameStage: document.getElementById('gameStage'),
+        bestRecordValue: document.getElementById('bestRecordValue'),
+        totalPointsValue: document.getElementById('totalPointsValue'),
+        todayPointsValue: document.getElementById('todayPointsValue'),
+        statsRankBadge: document.getElementById('statsRankBadge'),
+        sessionMeta: document.getElementById('sessionMeta'),
+        leaderboardList: document.getElementById('leaderboardList'),
+        navTotalPts: document.getElementById('navTotalPts'),
+        navTodayPts: document.getElementById('navTodayPts'),
+        navPlayed: document.getElementById('navPlayed'),
+        navRank: document.getElementById('navRank'),
+        navBest: document.getElementById('navBest'),
+        toast: document.getElementById('toast')
+      };
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => els.toast.classList.remove('show'), 2200);
+      }
+
+      function randomPiece() {
+        const matrix = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+        const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        return { matrix, color };
+      }
+
+      function refillTrayIfNeeded() {
+        if (state.tray.every(p => p === null)) {
+          state.tray = [randomPiece(), randomPiece(), randomPiece()];
+        }
+      }
+
+      function canPlace(matrix, r0, c0) {
+        for (let r = 0; r < matrix.length; r++) {
+          for (let c = 0; c < matrix[r].length; c++) {
+            if (!matrix[r][c]) continue;
+            const br = r0 + r;
+            const bc = c0 + c;
+            if (br < 0 || br >= GRID_SIZE || bc < 0 || bc >= GRID_SIZE) return false;
+            if (state.board[br][bc] !== null) return false;
+          }
+        }
+        return true;
+      }
+
+      function hasAnyMove() {
+        const pieces = state.tray.filter(Boolean);
+        if (!pieces.length) return true;
+        for (const piece of pieces) {
+          for (let r = 0; r < GRID_SIZE; r++) {
+            for (let c = 0; c < GRID_SIZE; c++) {
+              if (canPlace(piece.matrix, r, c)) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function awardPlatformPoints(pts) {
+        const today = getTodayKey();
+        localStorage.setItem(STORAGE_KEYS.todayDate, today);
+        state.totalPoints += pts;
+        state.todayPoints += pts;
+        localStorage.setItem(STORAGE_KEYS.totalPoints, String(state.totalPoints));
+        localStorage.setItem(STORAGE_KEYS.todayPoints, String(state.todayPoints));
+      }
+
+      function placePiece(pieceIndex, r0, c0) {
+        const piece = state.tray[pieceIndex];
+        if (!piece || !canPlace(piece.matrix, r0, c0)) return false;
+
+        let placedCells = 0;
+        for (let r = 0; r < piece.matrix.length; r++) {
+          for (let c = 0; c < piece.matrix[r].length; c++) {
+            if (piece.matrix[r][c]) {
+              state.board[r0 + r][c0 + c] = piece.color;
+              placedCells++;
+            }
+          }
+        }
+
+        state.tray[pieceIndex] = null;
+        state.selectedPieceIndex = null;
+        state.moves++;
+        playTone(360, 0.08, 'sine', 0.07);
+
+        // Check full rows & columns
+        const fullRows = [];
+        const fullCols = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          if (state.board[r].every(cell => cell !== null)) fullRows.push(r);
+        }
+        for (let c = 0; c < GRID_SIZE; c++) {
+          let full = true;
+          for (let r = 0; r < GRID_SIZE; r++) {
+            if (state.board[r][c] === null) { full = false; break; }
+          }
+          if (full) fullCols.push(c);
+        }
+
+        const clearedLines = fullRows.length + fullCols.length;
+        let lineBonus = 0;
+        if (clearedLines > 0) {
+          state.combo++;
+          state.linesCleared += clearedLines;
+          const toClear = new Set();
+          fullRows.forEach(r => {
+            for (let c = 0; c < GRID_SIZE; c++) toClear.add(`${r},${c}`);
+          });
+          fullCols.forEach(c => {
+            for (let r = 0; r < GRID_SIZE; r++) toClear.add(`${r},${c}`);
+          });
+
+          // Animate before clearing
+          toClear.forEach(key => {
+            const [r, c] = key.split(',').map(Number);
+            const idx = r * GRID_SIZE + c;
+            const cellEl = els.boardGrid.children[idx];
+            if (cellEl) cellEl.classList.add('clearing');
+          });
+
+          setTimeout(() => {
+            toClear.forEach(key => {
+              const [r, c] = key.split(',').map(Number);
+              state.board[r][c] = null;
+            });
+            renderBoard();
+          }, 260);
+
+          lineBonus = clearedLines * 100 * state.combo;
+          playTone(580 + state.combo * 90, 0.18, 'triangle', 0.1);
+        } else {
+          state.combo = 0;
+        }
+
+        const gainedScore = placedCells * 10 + lineBonus;
+        state.score += gainedScore;
+        awardPlatformPoints(Math.max(1, Math.round(gainedScore / 10)));
+
+        if (state.score > state.bestRecord) {
+          state.bestRecord = state.score;
+          localStorage.setItem(STORAGE_KEYS.bestRecord, String(state.bestRecord));
+        }
+
+        refillTrayIfNeeded();
+        renderBoard();
+        renderTray();
+        updateStatsAndLeaderboard();
+
+        if (!hasAnyMove()) {
+          state.gameOver = true; if(state.score>=500)if(window.PSBridge)PSBridge.complete({score:state.score});
+          state.gamesPlayed++;
+          localStorage.setItem(STORAGE_KEYS.gamesPlayed, String(state.gamesPlayed));
+          els.finalScoreText.textContent = String(state.score);
+          els.gameOverOverlay.classList.add('show');
+          playTone(190, 0.32, 'sawtooth', 0.06);
+          updateStatsAndLeaderboard();
+        }
+
+        return true;
+      }
+
+      function clearPreview() {
+        Array.from(els.boardGrid.children).forEach(el => {
+          el.classList.remove('preview-valid', 'preview-invalid');
+        });
+      }
+
+      function showPreview(piece, r0, c0) {
+        clearPreview();
+        if (!piece) return;
+        const valid = canPlace(piece.matrix, r0, c0);
+        for (let r = 0; r < piece.matrix.length; r++) {
+          for (let c = 0; c < piece.matrix[r].length; c++) {
+            if (!piece.matrix[r][c]) continue;
+            const br = r0 + r;
+            const bc = c0 + c;
+            if (br >= 0 && br < GRID_SIZE && bc >= 0 && bc < GRID_SIZE) {
+              const cellEl = els.boardGrid.children[br * GRID_SIZE + bc];
+              cellEl.classList.add(valid ? 'preview-valid' : 'preview-invalid');
+            }
+          }
+        }
+      }
+
+      function renderBoard() {
+        els.boardGrid.innerHTML = '';
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.r = r;
+            cell.dataset.c = c;
+            const color = state.board[r][c];
+            if (color) {
+              cell.classList.add('filled');
+              cell.style.background = color;
+            }
+            cell.addEventListener('click', () => {
+              if (state.gameOver || state.selectedPieceIndex === null) return;
+              placePiece(state.selectedPieceIndex, r, c);
+            });
+            els.boardGrid.appendChild(cell);
+          }
+        }
+      }
+
+      function renderTray() {
+        els.pieceTray.innerHTML = '';
+        state.tray.forEach((piece, idx) => {
+          const slot = document.createElement('div');
+          slot.className = 'piece-slot';
+          if (!piece) {
+            slot.classList.add('empty');
+            els.pieceTray.appendChild(slot);
+            return;
+          }
+
+          if (state.selectedPieceIndex === idx) slot.classList.add('selected');
+
+          const rows = piece.matrix.length;
+          const cols = piece.matrix[0].length;
+          const mini = document.createElement('div');
+          mini.className = 'mini-piece';
+          mini.style.gridTemplateColumns = `repeat(${cols}, 18px)`;
+
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const mc = document.createElement('div');
+              mc.className = 'mini-cell';
+              if (piece.matrix[r][c]) {
+                mc.style.background = piece.color;
+              } else {
+                mc.style.background = 'transparent';
+              }
+              mini.appendChild(mc);
+            }
+          }
+          slot.appendChild(mini);
+
+          slot.addEventListener('click', () => {
+            if (state.gameOver) return;
+            state.selectedPieceIndex = state.selectedPieceIndex === idx ? null : idx;
+            renderTray();
+          });
+
+          slot.addEventListener('pointerdown', (e) => {
+            if (state.gameOver) return;
+            e.preventDefault();
+            startDrag(idx, e.clientX, e.clientY);
+          });
+
+          els.pieceTray.appendChild(slot);
+        });
+      }
+
+      function startDrag(pieceIndex, x, y) {
+        const piece = state.tray[pieceIndex];
+        if (!piece) return;
+
+        const ghost = document.createElement('div');
+        ghost.className = 'drag-ghost';
+        const rows = piece.matrix.length;
+        const cols = piece.matrix[0].length;
+        ghost.style.gridTemplateColumns = `repeat(${cols}, 30px)`;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const mc = document.createElement('div');
+            mc.className = 'mini-cell';
+            if (piece.matrix[r][c]) mc.style.background = piece.color;
+            ghost.appendChild(mc);
+          }
+        }
+        document.body.appendChild(ghost);
+        state.dragging = { pieceIndex, piece, ghost };
+        moveDrag(x, y);
+      }
+
+      function getBoardCellFromPoint(x, y) {
+        const rect = els.boardGrid.getBoundingClientRect();
+        if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null;
+        const cellW = rect.width / GRID_SIZE;
+        const cellH = rect.height / GRID_SIZE;
+        const c = Math.floor((x - rect.left) / cellW);
+        const r = Math.floor((y - rect.top) / cellH);
+        if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) return null;
+        return { r, c };
+      }
+
+      function moveDrag(x, y) {
+        if (!state.dragging) return;
+        const { ghost, piece } = state.dragging;
+        ghost.style.left = `${x}px`;
+        ghost.style.top = `${y}px`;
+
+        const target = getBoardCellFromPoint(x, y - 28);
+        if (target) {
+          const r0 = target.r - Math.floor(piece.matrix.length / 2);
+          const c0 = target.c - Math.floor(piece.matrix[0].length / 2);
+          showPreview(piece, r0, c0);
+        } else {
+          clearPreview();
+        }
+      }
+
+      function endDrag(x, y) {
+        if (!state.dragging) return;
+        const { pieceIndex, piece, ghost } = state.dragging;
+        clearPreview();
+        ghost.remove();
+        state.dragging = null;
+
+        const target = getBoardCellFromPoint(x, y - 28);
+        if (target) {
+          const r0 = target.r - Math.floor(piece.matrix.length / 2);
+          const c0 = target.c - Math.floor(piece.matrix[0].length / 2);
+          placePiece(pieceIndex, r0, c0);
+        }
+      }
+
+      window.addEventListener('pointermove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('pointerup', (e) => endDrag(e.clientX, e.clientY));
+
+      function updateStatsAndLeaderboard() {
+        els.currentScore.textContent = String(state.score);
+        els.linesCleared.textContent = String(state.linesCleared);
+        els.comboBadge.textContent = `COMBO x${Math.max(1, state.combo)}`;
+        els.comboBadge.classList.toggle('active', state.combo > 1);
+
+        // Mandatory 3 Stats Cards
+        els.bestRecordValue.textContent = String(state.bestRecord);
+        els.totalPointsValue.textContent = String(state.totalPoints);
+        els.todayPointsValue.textContent = String(state.todayPoints);
+        els.sessionMeta.textContent = `${state.moves} moves • ${state.linesCleared} clears`;
+
+        // Leaderboard
+        const combined = [
+          ...BASE_LEADERBOARD,
+          { name: 'You (Player)', score: Math.max(state.score, state.bestRecord), clears: state.linesCleared, isUser: true }
+        ].sort((a, b) => b.score - a.score);
+
+        const userRank = combined.findIndex(item => item.isUser) + 1;
+        els.statsRankBadge.textContent = `Rank #${userRank}`;
+
+        els.navTotalPts.textContent = String(state.totalPoints);
+        els.navTodayPts.textContent = String(state.todayPoints);
+        els.navPlayed.textContent = String(state.gamesPlayed);
+        els.navRank.textContent = `#${userRank}`;
+        els.navBest.textContent = String(state.bestRecord);
+
+        els.leaderboardList.innerHTML = '';
+        combined.forEach((entry, idx) => {
+          const row = document.createElement('div');
+          row.className = 'lb-row' + (entry.isUser ? ' is-user' : '');
+          const rankClass = idx === 0 ? 'r1' : idx === 1 ? 'r2' : idx === 2 ? 'r3' : '';
+          row.innerHTML = `
+            <div class="lb-left">
+              <div class="lb-rank ${rankClass}">${idx + 1}</div>
+              <div>
+                <div class="lb-name">${entry.name}</div>
+                <div class="lb-meta">${entry.clears} lines cleared</div>
+              </div>
+            </div>
+            <div class="lb-score">${entry.score} pts</div>
+          `;
+          els.leaderboardList.appendChild(row);
+        });
+      }
+
+      function updateSoundButton() {
+        els.soundBtn.classList.toggle('sound-on', state.soundOn);
+        els.soundBtn.setAttribute('aria-pressed', String(state.soundOn));
+        els.soundIcon.textContent = state.soundOn ? '🔊' : '🔇';
+        els.soundLabel.textContent = state.soundOn ? 'Sound On' : 'Sound Off';
+      }
+
+      els.soundBtn.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        localStorage.setItem(STORAGE_KEYS.soundEnabled, String(state.soundOn));
+        updateSoundButton();
+        showToast(state.soundOn ? 'Sound enabled' : 'Sound muted');
+      });
+
+      els.shareBtn.addEventListener('click', async () => {
+        const text = `I scored ${state.score} pts (Best: ${state.bestRecord}) in PlaySphere Block Blast!`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast('Score copied to clipboard!');
+          } else {
+            showToast(text);
+          }
+        } catch (_) {
+          showToast(text);
+        }
+      });
+
+      els.fullscreenBtn.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await els.gameStage.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (_) {
+          showToast('Fullscreen not supported in this context');
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = Boolean(document.fullscreenElement);
+        els.fullscreenLabel.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      });
+
+      function restartGame() {
+        state.board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+        state.tray = [randomPiece(), randomPiece(), randomPiece()];
+        state.selectedPieceIndex = null;
+        state.score = 0;
+        state.linesCleared = 0;
+        state.combo = 0;
+        state.moves = 0;
+        state.gameOver = false;
+        els.gameOverOverlay.classList.remove('show');
+        renderBoard();
+        renderTray();
+        updateStatsAndLeaderboard();
+      }
+
+      els.restartBtn.addEventListener('click', restartGame);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'r' || e.key === 'R') restartGame();
+      });
+
+      // Init
+      updateSoundButton();
+      refillTrayIfNeeded();
+      renderBoard();
+      renderTray();
+      updateStatsAndLeaderboard();
+    })();
+  </script>
+<script src="ps-bridge.js" data-game="block-blast"></script></body>
+</html>

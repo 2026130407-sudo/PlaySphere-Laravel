@@ -1,0 +1,119 @@
+{
+ "canvas": [
+  864,
+  1152
+ ],
+ "base": [
+  {
+   "id": "base_body",
+   "file": "../../avatars/original/zerox.png",
+   "z": 2
+  }
+ ],
+ "slots": [
+  {
+   "id": "hairdye",
+   "label": "Hair Colour",
+   "z": 9,
+   "items": [
+    {
+     "id": "hair-gold",
+     "name": "Golden Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Zero-X's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-gold.png",
+     "files": [
+      "hairdye/gold.png"
+     ]
+    },
+    {
+     "id": "hair-silver",
+     "name": "Silver Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Zero-X's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-silver.png",
+     "files": [
+      "hairdye/silver.png"
+     ]
+    },
+    {
+     "id": "hair-crimson",
+     "name": "Crimson Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Zero-X's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-crimson.png",
+     "files": [
+      "hairdye/crimson.png"
+     ]
+    },
+    {
+     "id": "hair-azure",
+     "name": "Azure Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Zero-X's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-azure.png",
+     "files": [
+      "hairdye/azure.png"
+     ]
+    },
+    {
+     "id": "hair-chestnut",
+     "name": "Chestnut Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Zero-X's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-chestnut.png",
+     "files": [
+      "hairdye/chestnut.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "accentdye",
+   "label": "Accent Dye",
+   "z": 5,
+   "items": [
+    {
+     "id": "accent-crimson",
+     "name": "Crimson Accent",
+     "rarity": "uncommon",
+     "desc": "Colourway of Zero-X's own accent, recoloured directly from the original painting.",
+     "thumb": "thumbs/accentdye-crimson.png",
+     "files": [
+      "accentdye/crimson.png"
+     ]
+    },
+    {
+     "id": "accent-azure",
+     "name": "Azure Accent",
+     "rarity": "uncommon",
+     "desc": "Colourway of Zero-X's own accent, recoloured directly from the original painting.",
+     "thumb": "thumbs/accentdye-azure.png",
+     "files": [
+      "accentdye/azure.png"
+     ]
+    },
+    {
+     "id": "accent-emerald",
+     "name": "Emerald Accent",
+     "rarity": "uncommon",
+     "desc": "Colourway of Zero-X's own accent, recoloured directly from the original painting.",
+     "thumb": "thumbs/accentdye-emerald.png",
+     "files": [
+      "accentdye/emerald.png"
+     ]
+    },
+    {
+     "id": "accent-amber",
+     "name": "Amber Accent",
+     "rarity": "uncommon",
+     "desc": "Colourway of Zero-X's own accent, recoloured directly from the original painting.",
+     "thumb": "thumbs/accentdye-amber.png",
+     "files": [
+      "accentdye/amber.png"
+     ]
+    }
+   ]
+  }
+ ]
+}

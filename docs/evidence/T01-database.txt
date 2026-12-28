@@ -1,0 +1,64 @@
+Read from the test installation (MySQL 8.4.3) on 29 December 2026, after the demonstration with made-up accounts.
+
+Tables of playsphere_laravel:
++------------------------------+---------+--------------+---------+--------+
+| Table                        | Columns | Foreign keys | Indexes | Engine |
++------------------------------+---------+--------------+---------+--------+
+| achievements                 |       5 |            0 |       1 | InnoDB |
+| activity_days                |       4 |            1 |       2 | InnoDB |
+| activity_log                 |       5 |            1 |       2 | InnoDB |
+| admin_activity_logs          |       7 |            1 |       4 | InnoDB |
+| admin_notifications          |       7 |            2 |       3 | InnoDB |
+| admin_roles                  |       5 |            0 |       2 | InnoDB |
+| admins                       |      10 |            1 |       3 | InnoDB |
+| article_categories           |       5 |            0 |       3 | InnoDB |
+| article_sources              |       7 |            1 |       2 | InnoDB |
+| article_submission_histories |       6 |            2 |       4 | InnoDB |
+| articles                     |      18 |            4 |       8 | InnoDB |
+| avatar_selections            |       7 |            2 |       4 | InnoDB |
+| avatars                      |       6 |            0 |       2 | InnoDB |
+| challenges                   |       7 |            0 |       1 | InnoDB |
+| community_comments           |       5 |            2 |       3 | InnoDB |
+| community_likes              |       4 |            2 |       3 | InnoDB |
+| community_posts              |       5 |            1 |       2 | InnoDB |
+| game_completions             |      11 |            3 |       5 | InnoDB |
+| game_plays                   |       7 |            2 |       4 | InnoDB |
+| games                        |      12 |            0 |       2 | InnoDB |
+| guest_imports                |       4 |            1 |       2 | InnoDB |
+| migrations                   |       3 |            0 |       1 | InnoDB |
+| mood_entries                 |       6 |            1 |       2 | InnoDB |
+| password_reset_tokens        |       3 |            0 |       1 | InnoDB |
+| reward_transactions          |      11 |            2 |       5 | InnoDB |
+| sessions                     |       6 |            0 |       3 | InnoDB |
+| user_achievements            |       5 |            2 |       3 | InnoDB |
+| user_game_saves              |       6 |            1 |       2 | InnoDB |
+| user_profiles                |       9 |            1 |       1 | InnoDB |
+| user_progress                |       6 |            1 |       1 | InnoDB |
+| users                        |       9 |            0 |       4 | InnoDB |
+| vault_items                  |       3 |            0 |       1 | InnoDB |
++------------------------------+---------+--------------+---------+--------+
+
+Rights of the limited MySQL user:
+GRANT USAGE ON *.* TO `playsphere_app`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON `playsphere\\_laravel`.* TO `playsphere_app`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `playsphere\\_laravel\\_test`.* TO `playsphere_app`@`127.0.0.1`
+
+php artisan migrate:status
+
+ Migration name  ..  Batch / Status 
+ 2026_12_28_000001_create_sessions_table  ..  [1] Ran 
+ 2026_12_28_000002_create_admin_roles_table  ..  [1] Ran 
+ 2026_12_28_000003_create_admins_table  ..  [1] Ran 
+ 2026_12_28_000004_create_article_categories_table  ..  [1] Ran 
+ 2026_12_28_000005_create_articles_table  ..  [1] Ran 
+ 2026_12_28_000006_create_article_sources_table  ..  [1] Ran 
+ 2026_12_28_000007_create_admin_activity_logs_table  ..  [1] Ran 
+ 2026_12_28_000008_add_review_process_to_articles_table  ..  [1] Ran 
+ 2026_12_28_000009_create_article_submission_histories_table  ..  [1] Ran 
+ 2026_12_28_000010_create_admin_notifications_table  ..  [1] Ran 
+ 2026_12_29_000001_create_player_account_tables  ..  [1] Ran 
+ 2026_12_29_000002_create_catalogue_tables  ..  [1] Ran 
+ 2026_12_29_000003_create_player_progress_tables  ..  [1] Ran 
+ 2026_12_29_000004_create_community_tables  ..  [1] Ran 
+ 2026_12_29_000005_add_image_to_articles_table  ..  [1] Ran 
+

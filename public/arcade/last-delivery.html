@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Last Delivery - Arcade Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-main: #0f1117;
+      --bg-panel: #171a23;
+      --bg-card: #1e2330;
+      --bg-hover: #262c3d;
+      --border: #2a3042;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #6c5ce7;
+      --accent-hover: #7d6ff0;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(23, 26, 35, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #ff8a35, #ff5e4e);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .breadcrumb {
+      color: var(--text-muted);
+      font-size: 13px;
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .breadcrumb { display: inline-flex; align-items: center; gap: 6px; }
+    }
+
+    .top-stats-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .top-stats-pill strong { color: var(--text-main); }
+
+    /* Main Workspace Layout */
+    .page-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .page-shell { grid-template-columns: 1fr; padding: 16px; }
+    }
+
+    /* Left Column */
+    .left-column { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+    .game-stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-viewport {
+      position: relative;
+      background: #251b32;
+      width: 100%;
+      height: 620px;
+      overflow: hidden;
+    }
+
+    .game-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .game-stage-card:fullscreen {
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      background: #141720;
+    }
+
+    .game-stage-card:fullscreen .game-viewport {
+      flex: 1;
+      height: auto;
+    }
+
+    @media (max-width: 560px) {
+      .game-viewport { height: 500px; }
+    }
+
+    /* Action Bar Below Game Stage */
+    .game-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+    }
+
+    .game-title-meta h2 { margin: 0; font-size: 17px; font-weight: 700; }
+    .game-title-meta span { font-size: 12px; color: var(--text-muted); }
+
+    .action-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover { background: var(--bg-hover); border-color: #3c4560; }
+
+    .tool-btn.active {
+      background: rgba(108, 92, 231, 0.2);
+      border-color: var(--accent);
+      color: #c4b5fd;
+    }
+
+    /* Controls Card */
+    .dpad-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(2, 36px);
+      gap: 5px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .dpad-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dpad-btn:hover { background: var(--accent); border-color: var(--accent); }
+    .dpad-spacer { width: 38px; height: 36px; }
+
+    /* Info Card */
+    .info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .info-card h3 { margin: 0 0 10px; font-size: 16px; }
+    .info-card p { margin: 0 0 10px; color: var(--text-muted); line-height: 1.6; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .tag {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    /* Right Column: Scoreboard, Stats & Leaderboard */
+    .right-column { display: flex; flex-direction: column; gap: 18px; }
+
+    .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .panel-header h3 { margin: 0; font-size: 15px; font-weight: 700; }
+
+    .rank-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value { font-size: 20px; font-weight: 800; color: #fff; }
+
+    .leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .lb-row.is-you { border-color: var(--accent); background: rgba(108, 92, 231, 0.14); }
+    .lb-left { display: flex; align-items: center; gap: 10px; }
+
+    .lb-pos {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      background: #2b3246;
+      color: #e5e7eb;
+    }
+
+    .lb-row:nth-child(1) .lb-pos { background: #f59e0b; color: #111827; }
+    .lb-row:nth-child(2) .lb-pos { background: #9ca3af; color: #111827; }
+    .lb-row:nth-child(3) .lb-pos { background: #b45309; color: #fff; }
+
+    .lb-name { font-weight: 600; }
+    .lb-sub { font-size: 11px; color: var(--text-muted); }
+    .lb-score { font-weight: 800; color: #fff; font-size: 14px; }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand-group">
+      <a class="brand-logo" href="#">
+        <span>ARCADE HUB</span>
+        <span class="brand-badge">RUN RUN</span>
+      </a>
+      <div class="breadcrumb">
+        <span>Games</span>
+        <span>/</span>
+        <span>Runner</span>
+        <span>/</span>
+        <strong style="color:#e5e7eb;">Last Delivery</strong>
+      </div>
+    </div>
+
+    <div class="top-stats-pill">
+      <span>Best: <strong id="topBest">0</strong></span>
+      <span>•</span>
+      <span>Total Pts: <strong id="topTotalPoints">0</strong></span>
+      <span>•</span>
+      <span>Today: <strong id="topTodayPoints">0</strong></span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- LEFT COLUMN: Last Delivery Game + Toolbar + How-to-Play -->
+    <section class="left-column">
+      <div class="game-stage-card" id="gameStageCard">
+        <div class="game-viewport">
+          <iframe
+            id="gameFrame"
+            class="game-frame"
+            title="Last Delivery"
+            allow="autoplay; fullscreen"
+          ></iframe>
+        </div>
+
+        <div class="game-action-bar">
+          <div class="game-title-meta">
+            <h2>Last Delivery (RUN RUN)</h2>
+            <span>Arrow keys / Swipe • ← → Lanes • ↑ / Space Jump • ↓ Slide</span>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" class="tool-btn" id="shareBtn" title="Share Score & Link">
+              <span>🔗</span>
+              <span>Share</span>
+            </button>
+            <button type="button" class="tool-btn" id="fullscreenBtn" title="Toggle Fullscreen">
+              <span>⛶</span>
+              <span id="fullscreenLabel">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- On-screen Arrow Pad -->
+      <div class="dpad-card">
+        <div>
+          <strong style="font-size:14px;">Arrow Controls</strong>
+          <div style="font-size:12px; color:var(--text-muted);">
+            Use keyboard Arrow keys, swipe inside the game, or tap the buttons.
+          </div>
+        </div>
+        <div class="dpad-grid" aria-label="Directional pad">
+          <div class="dpad-spacer"></div>
+          <button type="button" class="dpad-btn" data-key="ArrowUp" title="Jump">↑</button>
+          <div class="dpad-spacer"></div>
+          <button type="button" class="dpad-btn" data-key="ArrowLeft" title="Left">←</button>
+          <button type="button" class="dpad-btn" data-key="ArrowDown" title="Slide">↓</button>
+          <button type="button" class="dpad-btn" data-key="ArrowRight" title="Right">→</button>
+        </div>
+      </div>
+
+      <!-- Game Info -->
+      <div class="info-card">
+        <h3>How to Play</h3>
+        <p>
+          The sun is setting and the clock tower is waiting. Use <strong>← / →</strong> to change lanes,
+          <strong>↑</strong> (or <strong>Space</strong>) to jump over vents and gaps, and <strong>↓</strong> to slide under laundry lines.
+          Collect as many <strong>parcels</strong> as you can before sunset to beat your best score!
+        </p>
+        <div class="tag-row">
+          <span class="tag">3D Runner</span>
+          <span class="tag">Endless Dash</span>
+          <span class="tag">Keyboard & Touch</span>
+          <span class="tag">Laravel Ready</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Scoreboard & Leaderboard -->
+    <aside class="right-column">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>Your Player Stats</h3>
+          <span class="rank-pill" id="bestRewardBadge">Rank #4</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-label">Best Score</div>
+            <div class="stat-value" id="bestScoreStat">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Total Points</div>
+            <div class="stat-value" id="totalPointsStat">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Today's Points</div>
+            <div class="stat-value" id="todayPointsStat">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Last Run</div>
+            <div class="stat-value" id="bestResultStat">0</div>
+          </div>
+        </div>
+        <div style="margin-top:10px; font-size:12px; color:var(--text-muted);" id="pointStatusNote">
+          Finish a run with a new Best Score to earn +1 Total Point.
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>Leaderboard & Ranking</h3>
+          <span style="font-size:12px; color:var(--text-muted);">Live Best Score</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <!-- Untouched Last Delivery Game Source -->
+  <template id="runRunSource">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Last Delivery</title>
+<style>
+:root{--cream:#fff0d6;--orange:#ff8a35;--ink:#351f36}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#251b32;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--cream);touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 14px 14px;display:none}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:680px;margin:0 auto}
+.pill{background:#2c203bd9;border:1px solid #ffffff26;border-radius:16px;padding:9px 12px;box-shadow:0 6px 20px #1a102633;backdrop-filter:blur(8px);font-size:12px;letter-spacing:.08em}
+.pill strong{display:block;font-size:18px;letter-spacing:0;color:#fff3dd;margin-top:2px}
+.progress-wrap{max-width:680px;margin:12px auto 0;height:9px;background:#ffffff45;border-radius:20px;overflow:hidden;border:1px solid #ffffff30}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#ffb65e,#ff784e);border-radius:20px;transition:width .1s linear}
+#towerMark{position:absolute;top:48px;left:calc(50% - 11px);font-size:18px;filter:drop-shadow(0 2px 4px #4a2635)}
+#centerToast{position:absolute;top:18%;left:50%;transform:translateX(-50%);font-weight:900;letter-spacing:.12em;color:#fff0ce;text-shadow:0 3px 16px #6d334b;opacity:0;transition:opacity .2s}
+#speedLines{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(105deg,transparent 0 9%,#fff4df16 9.1% 9.25%,transparent 9.35% 18%);mix-blend-mode:screen}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#25182c55,#21162dcc);text-align:center}
+.panel{width:min(100%,440px);padding:30px 24px 26px;border:1px solid #ffffff40;border-radius:28px;background:linear-gradient(145deg,#4b2d47ed,#241d35f2);box-shadow:0 24px 90px #120d20aa;backdrop-filter:blur(14px)}
+.eyebrow{font-size:11px;letter-spacing:.24em;color:#ffc17c;font-weight:800}
+h1{font-size:clamp(42px,11vw,66px);line-height:.9;letter-spacing:-.07em;margin:14px 0 10px;color:#fff0d8;text-shadow:0 5px 0 #8c493e}
+.subtitle{color:#f4c9b5;line-height:1.55;font-size:14px;margin:12px auto 22px;max-width:330px}
+button{pointer-events:auto;border:0;border-radius:999px;background:linear-gradient(90deg,#ffb45c,#ff754e);color:#351e31;font-size:14px;font-weight:900;letter-spacing:.12em;padding:16px 26px;min-width:210px;box-shadow:0 8px 24px #ff85454d;cursor:pointer}
+button:active{transform:translateY(2px)}
+.hint{font-size:11px;line-height:1.7;color:#f1cdbb;margin-top:17px}
+.hidden{display:none!important}
+#mobileHint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.12em;color:#fff0d4a8;pointer-events:none;display:none}
+#soundToggle{position:fixed;right:14px;bottom:14px;pointer-events:auto;min-width:0;padding:10px 13px;font-size:11px;background:#2c203bd9;color:#fff0d6;border:1px solid #ffffff30;box-shadow:none}
+@media (min-width:800px){#hud{padding:18px 24px}.pill{font-size:13px}.pill strong{font-size:20px}}
+</style>
+</head>
+<body>
+<div id="speedLines"></div>
+<div id="hud">
+  <div class="topline">
+    <div class="pill">STRETCH <strong id="stretch">01 / 03</strong></div>
+    <div class="pill">📦 PARCELS <strong id="parcels">00</strong></div>
+    <div class="pill">🌇 SUNSET <strong id="timer">01:15</strong></div>
+  </div>
+  <div class="progress-wrap"><div id="progress"></div></div>
+  <div id="towerMark">🕰️</div>
+  <div id="centerToast">PARCEL +1</div>
+</div>
+<div id="mobileHint">← SWIPE TO MOVE · ↑ JUMP · ↓ SLIDE →</div>
+<button id="soundToggle" class="hidden">♫ SOUND ON</button>
+<div id="start" class="overlay">
+  <div class="panel">
+    <div class="eyebrow">ONE PACKAGE. ONE LAST RUN.</div>
+    <h1>LAST<br>DELIVERY</h1>
+    <p class="subtitle">The sun is setting. The clock tower is waiting. Make this delivery count.</p>
+    <button id="startBtn">SWIPE TO RUN</button>
+    <div class="hint">← → CHANGE LANES &nbsp; · &nbsp; ↑ JUMP &nbsp; · &nbsp; ↓ SLIDE<br>DESKTOP: USE THE ARROW KEYS</div>
+  </div>
+</div>
+<div id="end" class="overlay hidden">
+  <div class="panel">
+    <div class="eyebrow" id="endEyebrow">DELIVERY COMPLETE</div>
+    <h1 id="endTitle">RIGHT<br>ON TIME</h1>
+    <p class="subtitle" id="endText">The bells ring over the rooftops. One last delivery, made.</p>
+    <div class="pill" style="display:inline-block;margin:0 auto 20px">PARCELS COLLECTED <strong id="finalScore">00</strong></div><br>
+    <button id="retryBtn">RUN IT AGAIN</button>
+  </div>
+</div>
+<script type="importmap">{"integrity":{"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js":"sha384-61S/Nu32S3E5+n+KpCOTb2eRYps6fVKm+9Gz1QBvSePFthb46f063Aa/qe/lykFZ"}}</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xf59b83);
+scene.fog=new THREE.FogExp2(0xf3a08a,.012);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,260);
+camera.position.set(0,5.4,10.5);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffd9bc,0x53394b,2.0));
+const sunLight=new THREE.DirectionalLight(0xffc18b,3.2);sunLight.position.set(-18,28,-24);sunLight.castShadow=true;sunLight.shadow.mapSize.set(1024,1024);scene.add(sunLight);
+const sun=new THREE.Mesh(new THREE.SphereGeometry(5,32,24),new THREE.MeshBasicMaterial({color:0xffb16e}));sun.position.set(-19,22,-112);scene.add(sun);
+const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(8,24,18),new THREE.MeshBasicMaterial({color:0xff9b78,transparent:true,opacity:.17,depthWrite:false}));sunGlow.position.copy(sun.position);scene.add(sunGlow);
+
+const mat=(color,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const mats={roof:mat(0x754c4a),roof2:mat(0x925d50),brick:mat(0x9c5548),dark:mat(0x40313d),cream:mat(0xffd6a1),metal:mat(0x788087,.45,.55),green:mat(0x55745b),orange:mat(0xff762e),orange2:mat(0xd94f2f),blue:mat(0x324b61),shoe:mat(0xeee0c9),skin:mat(0xb97856),parcel:mat(0xc68a55),black:mat(0x342d39)};
+const laneX=[-2.35,0,2.35], playerZ=2.5;
+const world=new THREE.Group();scene.add(world);
+const obstacleGroup=new THREE.Group();world.add(obstacleGroup);
+const parcelGroup=new THREE.Group();world.add(parcelGroup);
+const decorGroup=new THREE.Group();world.add(decorGroup);
+const skyline=new THREE.Group();scene.add(skyline);
+
+function box(parent,w,h,d,material,x=0,y=0,z=0,cast=true){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m;
+}
+function cyl(parent,r1,r2,h,material,x,y,z,seg=12){
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+
+const decks=[];
+for(let i=0;i<12;i++){
+ const g=new THREE.Group();g.position.z=-i*22;world.add(g);decks.push(g);
+ box(g,8.2,.65,22,mats.roof,0,-.34,0,false);
+ for(const x of [-4.05,4.05])box(g,.22,.85,22,mats.brick,x,.35,0,false);
+ for(let j=0;j<4;j++)box(g,8.18,.035,.07,mats.roof2,0,.015,-9+j*6,false);
+}
+
+for(let i=0;i<34;i++){
+ const side=i%2?1:-1, z=-28-Math.random()*155, x=side*(9+Math.random()*24), h=7+Math.random()*23, w=5+Math.random()*9;
+ const b=box(skyline,w,h,w*.8,mat([0x714a55,0x8c5660,0x5c4558,0xb36a62][i%4]),x,h/2-1,z,false);
+ for(let y=2;y<h-1;y+=2.8)for(let xx=-w/2+1;xx<w/2-1;xx+=2)box(skyline,.55,.8,.04,mat(0xffbd83,.5),x+xx,y,z-w*.405,false);
+}
+
+const tower=new THREE.Group();scene.add(tower);tower.position.set(0,0,-112);
+box(tower,8,21,7,mat(0xb66c58),0,10,0);
+box(tower,10,1.1,9,mat(0x75464a),0,20.6,0);
+const roofGeo=new THREE.ConeGeometry(6.6,8,4);const roof=new THREE.Mesh(roofGeo,mat(0x4d3547));roof.position.set(0,25,0);roof.rotation.y=Math.PI/4;tower.add(roof);
+box(tower,1.2,6,1.2,mat(0xffd39b),0,30,0);
+const clockFace=new THREE.Mesh(new THREE.CircleGeometry(2.6,32),mat(0xffe2b5));clockFace.position.set(0,14,3.56);tower.add(clockFace);
+const ring=new THREE.Mesh(new THREE.RingGeometry(2.55,2.78,32),mat(0x5a3b43));ring.position.set(0,14,3.58);tower.add(ring);
+for(let a=0;a<12;a++){const ang=a*Math.PI/6;box(tower,.12,.45,.12,mat(0x5a3b43),Math.sin(ang)*2.1,14+Math.cos(ang)*2.1,3.68,false)}
+box(tower,.12,1.6,.1,mat(0x5a3b43),0,14.6,3.72,false);box(tower,1.1,.12,.1,mat(0x5a3b43),.45,14,3.72,false);
+
+const player=new THREE.Group();scene.add(player);player.position.set(0,0,playerZ);
+const body=new THREE.Group();player.add(body);
+box(body,.92,1.05,.48,mats.orange,0,1.45,0);
+box(body,.78,.22,.52,mats.orange2,0,1.94,-.02);
+box(body,.48,.46,.42,mats.skin,0,2.22,0);
+box(body,.5,.16,.48,mats.orange,0,2.48,0);
+box(body,.7,.78,.34,mats.blue,0,.73,0);
+box(body,.35,.72,.38,mats.orange,0,.83,-.26);
+box(body,.7,.12,.45,mats.parcel,0,1.45,-.39);
+box(body,.62,.58,.42,mats.parcel,0,1.6,-.58);
+box(body,.68,.08,.44,mats.orange2,0,1.28,-.58);
+const arms=[],legs=[];
+for(const s of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(s*.57,1.82,0);body.add(arm);box(arm,.23,.72,.24,mats.orange,0,-.28,0);box(arm,.2,.2,.2,mats.skin,0,-.66,.02);arms.push(arm);
+ const leg=new THREE.Group();leg.position.set(s*.23,.48,0);body.add(leg);box(leg,.25,.62,.27,mats.blue,0,-.25,0);box(leg,.32,.18,.48,mats.shoe,0,-.59,.1);legs.push(leg);
+}
+const headFront=box(body,.34,.09,.04,mats.black,0,2.28,.218,false);
+
+function addDecor(z){
+ const g=new THREE.Group();g.position.z=z;decorGroup.add(g);
+ const tx=-3.15; cyl(g,.85,.85,1.7,mats.metal,tx,1.5,-4,16);cyl(g,.88,.88,.18,mats.dark,tx,2.38,-4,16);
+ for(const dx of [-.55,.55])for(const dz of [-.5,.5])box(g,.12,1.4,.12,mats.dark,tx+dx,.65,-4+dz);
+ box(g,.75,2.2,.75,mats.brick,3.15,1.1,-8);box(g,.9,.18,.9,mats.dark,3.15,2.25,-8);
+ for(const x of [-3.35,3.35]){cyl(g,.35,.45,.55,mat(0x9a6250),x,.28,5,12);for(let k=0;k<4;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.18,.8,5),mats.green);leaf.position.set(x+(Math.random()-.5)*.35,.85,5+(Math.random()-.5)*.3);leaf.rotation.z=(Math.random()-.5)*.8;g.add(leaf)}}
+ const wire=new THREE.Mesh(new THREE.CatmullRomCurve3([new THREE.Vector3(-3.8,4,-1),new THREE.Vector3(0,3.2,-2),new THREE.Vector3(3.8,4,-1)]).getPoints(24).length?new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-3.8,4,-1),new THREE.Vector3(0,3.2,-2),new THREE.Vector3(3.8,4,-1)]),24,.025,5,false):new THREE.BoxGeometry(),mats.dark);g.add(wire);
+ for(let i=0;i<7;i++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xffd48d}));bulb.position.set(-3.5+i*1.16,3.7+Math.abs(i-3)*-.16,-1.3);g.add(bulb)}
+}
+for(let i=0;i<10;i++)addDecor(-i*24-4);
+
+function makeLaundry(parent,x,z){
+ const line=box(parent,5.8,.045,.045,mats.dark,x,3.25,z,false);
+ for(let i=0;i<4;i++){const cloth=box(parent,.82,.95,.06,mat([0xf3d3b1,0xd97866,0x6c8290,0xf0b85f][i]),x-2.1+i*1.35,2.72,z,false);cloth.rotation.z=(i%2?-.04:.04)}
+ return line;
+}
+
+const obstacles=[];
+function spawnObstacle(lane,z,type){
+ const g=new THREE.Group();g.position.set(laneX[lane],0,z);obstacleGroup.add(g);
+ if(type==='vent'||type==='ac'){
+  box(g,1.25,.78,1.1,type==='vent'?mats.metal:mat(0x8b9699),0,.39,0);
+  for(let i=-2;i<=2;i++)box(g,.08,.52,.08,mats.dark,i*.2,.4,.57,false);
+ }else if(type==='slide'){
+  box(g,5.5,.12,.12,mats.dark,0,3.05,0);
+  for(let i=-1;i<=1;i++){const cloth=box(g,.75,.95,.08,mat(i===1?0xd97b66:0xe8c6a0),i*1.35,2.52,0,false);cloth.rotation.z=.05}
+ }else{
+  box(g,2.2,.12,.16,mat(0xffc16c),0,.04,0,false);
+  box(g,2.2,.12,.16,mat(0x51313e),0,.04,-3.6,false);
+  g.userData.gap=true;
+ }
+ obstacles.push({mesh:g,lane,type,passed:false});
+}
+const parcels=[];
+function spawnParcel(lane,z){
+ const g=new THREE.Group();g.position.set(laneX[lane],1.25,z);parcelGroup.add(g);
+ const core=box(g,.62,.55,.48,mats.parcel,0,0,0);core.material=mat(0xffc46c,.45,.1);
+ const ribbon=box(g,.12,.58,.5,mat(0xffe6a7),0,0,0);
+ const glow=new THREE.PointLight(0xffb65e,1.3,5);g.add(glow);
+ const halo=new THREE.Mesh(new THREE.SphereGeometry(.65,12,12),new THREE.MeshBasicMaterial({color:0xffc36e,transparent:true,opacity:.13,depthWrite:false}));g.add(halo);
+ parcels.push({mesh:g,lane,collected:false,baseY:1.25});
+}
+let patternIndex=0;
+function spawnRow(z){
+ const stretch=progressDistance<480?0:progressDistance<1050?1:2;
+ const choices=stretch===0?['vent','ac','slide']:stretch===1?['vent','ac','slide','gap']:['vent','ac','slide','gap'];
+ const r=patternIndex++;
+ let lanes=[0,1,2].sort(()=>Math.random()-.5);
+ const count=stretch===0?1:stretch===1?(Math.random()<.55?2:1):(Math.random()<.78?2:3);
+ for(let i=0;i<count;i++){
+  const lane=lanes[i], type=choices[Math.floor(Math.random()*choices.length)];
+  spawnObstacle(lane,z-(i%2)*1.4,type);
+ }
+ const safe=lanes[count]??Math.floor(Math.random()*3);
+ spawnParcel(safe,z-5);
+ if(Math.random()<.35)spawnParcel((safe+1)%3,z-9);
+}
+
+const gapTiles=[];
+function addGapVisual(lane,z){
+ const g=new THREE.Group();g.position.set(laneX[lane],.005,z);world.add(g);
+ box(g,2.55,.08,5.1,mat(0x201b2b),0,0,0,false);
+ box(g,2.55,.16,.18,mats.roof2,0,.08,-2.55,false);
+ gapTiles.push(g);
+}
+for(let i=0;i<8;i++){
+ const lane=(i*7+1)%3;const z=-95-i*23;addGapVisual(lane,z);
+ spawnObstacle(lane,z+2.5,'gap');
+}
+
+for(let i=0;i<18;i++){
+ const z=-15-i*12;
+ for(const side of [-1,1]){
+  const x=side*(7+Math.random()*3);
+  box(world,5,2+Math.random()*5,7,mat([0x80545a,0x9a5c54,0x604655][i%3]),x,1,z,false);
+  if(i%3===0)box(world,1.1,4,1.1,mats.brick,x,4,z,false);
+ }
+}
+
+let state='ready',lane=1,score=0,elapsed=0,progressDistance=0,speed=17,jumpT=0,slideT=0,toastT=0;
+const totalDistance=1600,totalTime=75;
+let lastSpawn=-48,spawnDistance=0;
+const clock=new THREE.Clock();
+let audioCtx=null,master=null,musicTimer=null,musicStep=0,soundOn=true;
+function initAudio(){
+ if(audioCtx)return;
+ audioCtx=new (window.AudioContext||window.webkitAudioContext)();master=audioCtx.createGain();master.gain.value=.22;master.connect(audioCtx.destination);
+}
+function tone(freq,duration,wave='sine',volume=.12,when=0){
+ if(!audioCtx||!soundOn)return;
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,audioCtx.currentTime+when);g.gain.setValueAtTime(volume,audioCtx.currentTime+when);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+when+duration);o.connect(g);g.connect(master);o.start(audioCtx.currentTime+when);o.stop(audioCtx.currentTime+when+duration+.02);
+}
+function sfx(name){
+ if(!audioCtx||!soundOn)return;
+ if(name==='parcel'){tone(740,.12,'sine',.15);tone(990,.2,'sine',.1,.08)}
+ if(name==='whoosh'){tone(220,.11,'sawtooth',.045);tone(120,.16,'sine',.04,.04)}
+ if(name==='jump'){tone(330,.12,'triangle',.06);tone(490,.14,'triangle',.05,.08)}
+ if(name==='hit'){tone(100,.4,'sawtooth',.12)}
+ if(name==='bells'){[523,659,784,1046].forEach((f,i)=>tone(f,1.2,'sine',.12,i*.18))}
+}
+function startMusic(){
+ if(!audioCtx||musicTimer)return;
+ const notes=[110,146.83,164.81,220,164.81,146.83,130.81,164.81];
+ musicTimer=setInterval(()=>{
+  if(state!=='running')return;
+  const n=notes[musicStep%notes.length],t=audioCtx.currentTime;
+  tone(n,.24,'triangle',.07);tone(n*2,.16,'sine',.035,.02);
+  if(musicStep%4===0)tone(55,.18,'sine',.08);
+  musicStep++;
+ },230);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function setState(s){state=s;$('hud').style.display=s==='running'?'block':'none';$('mobileHint').style.display=s==='running'&&innerWidth<700?'block':'none';$('soundToggle').classList.toggle('hidden',s!=='running')}
+function resetGame(){
+ obstacles.forEach(o=>obstacleGroup.remove(o.mesh));parcels.forEach(p=>parcelGroup.remove(p.mesh));obstacles.length=0;parcels.length=0;
+ lane=1;score=0;elapsed=0;progressDistance=0;speed=17;jumpT=0;slideT=0;patternIndex=0;lastSpawn=-48;spawnDistance=0;
+ player.position.x=0;player.position.y=0;body.position.y=0;
+ for(let i=0;i<13;i++)spawnRow(-35-i*13);
+ $('parcels').textContent='00';$('progress').style.width='0%';$('stretch').textContent='01 / 03';$('timer').textContent='01:15';
+}
+function startGame(){initAudio();if(audioCtx.state==='suspended')audioCtx.resume();resetGame();$('start').classList.add('hidden');$('end').classList.add('hidden');setState('running');startMusic();clock.start()}
+function endGame(win){
+ if(state!=='running')return;
+ setState(win?'won':'lost');stopMusic();
+ if(win){sfx('bells');$('endEyebrow').textContent='DELIVERY COMPLETE';$('endTitle').innerHTML='RIGHT<br>ON TIME';$('endText').textContent='The bells ring over the rooftops. One last delivery, made.'}
+ else{$('endEyebrow').textContent='THE SUN SETS';$('endTitle').innerHTML='DELIVERY<br>FAILED';$('endText').textContent='The rooftops got the better of this run. The next delivery is yours.'}
+ $('finalScore').textContent=String(score).padStart(2,'0');$('end').classList.remove('hidden');
+ parent.postMessage({type:'runrun:end',score:score,won:win},'*');
+}
+function act(a){
+ if(state!=='running')return;
+ if(a==='left')lane=Math.max(0,lane-1);
+ if(a==='right')lane=Math.min(2,lane+1);
+ if(a==='jump'&&jumpT<=0&&slideT<=0){jumpT=.78;sfx('jump')}
+ if(a==='slide'&&slideT<=0&&jumpT<=0){slideT=.72;sfx('whoosh')}
+ if(a==='left'||a==='right')sfx('whoosh');
+}
+addEventListener('keydown',e=>{
+ const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'slide',' ':'jump'};
+ if(map[e.key]){e.preventDefault();act(map[e.key])}
+});
+let touchStart=null;
+renderer.domElement.addEventListener('touchstart',e=>{const t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};},{passive:true});
+renderer.domElement.addEventListener('touchend',e=>{
+ if(!touchStart)return;const t=e.changedTouches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y;
+ if(Math.max(Math.abs(dx),Math.abs(dy))>24){if(Math.abs(dx)>Math.abs(dy))act(dx>0?'right':'left');else act(dy<0?'jump':'slide')}
+ touchStart=null;
+},{passive:true});
+$('startBtn').onclick=startGame;$('retryBtn').onclick=()=>{$('end').classList.add('hidden');$('start').classList.remove('hidden');setState('ready')};
+$('soundToggle').onclick=()=>{soundOn=!soundOn;$('soundToggle').textContent=soundOn?'♫ SOUND ON':'♫ SOUND OFF';if(!soundOn&&master)master.gain.value=0;else if(master)master.gain.value=.22};
+function updateHud(){
+ $('parcels').textContent=String(score).padStart(2,'0');
+ const remain=Math.max(0,totalTime-elapsed),m=Math.floor(remain/60),s=Math.floor(remain%60);
+ $('timer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+ $('progress').style.width=`${Math.min(100,progressDistance/totalDistance*100)}%`;
+ $('stretch').textContent=(progressDistance<480?'01':progressDistance<1050?'02':'03')+' / 03';
+ $('speedLines').style.opacity=String(Math.max(0,Math.min(.35,(speed-23)/45)));
+ const sink=elapsed/totalTime;sun.position.y=22-sink*16;sunGlow.position.y=sun.position.y;
+}
+function update(dt){
+ if(state!=='running')return;
+ elapsed+=dt;
+ const stretch=progressDistance<480?0:progressDistance<1050?1:2;
+ speed=17+stretch*4+Math.min(8,progressDistance/200);
+ progressDistance+=speed*dt;
+ if(elapsed>=totalTime||progressDistance>=totalDistance){endGame(progressDistance>=totalDistance&&elapsed<totalTime);return}
+ player.position.x=THREE.MathUtils.damp(player.position.x,laneX[lane],13,dt);
+ if(jumpT>0)jumpT=Math.max(0,jumpT-dt);
+ if(slideT>0)slideT=Math.max(0,slideT-dt);
+ const jumping=jumpT>0,sliding=slideT>0;
+ player.position.y=jumping?Math.sin((1-jumpT/.78)*Math.PI)*1.65:0;
+ body.scale.y=sliding?.58:1;body.position.y=sliding?-.42:0;
+ const run=Math.sin(elapsed*speed*.55);
+ legs[0].rotation.x=run*.75;legs[1].rotation.x=-run*.75;arms[0].rotation.x=-run*.65;arms[1].rotation.x=run*.65;
+ body.rotation.z=THREE.MathUtils.damp(body.rotation.z,(lane-1)*-.045,9,dt);
+ camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.34,3,dt);
+ camera.position.y=5.3+(jumping?player.position.y*.12:0);
+ camera.lookAt(player.position.x*.18,1.5,-7);
+ tower.scale.setScalar(1+progressDistance/totalDistance*.85);
+ for(const d of decks){d.position.z+=speed*dt;if(d.position.z>22)d.position.z-=264}
+ for(const d of decorGroup.children){d.position.z+=speed*dt;if(d.position.z>30)d.position.z-=240}
+ for(const o of obstacles){
+  o.mesh.position.z+=speed*dt;
+  if(!o.passed&&o.mesh.position.z>playerZ-.5){
+   o.passed=true;
+   if(Math.abs(o.mesh.position.x-player.position.x)<1.05){
+    const safe=o.type==='slide'?sliding:o.type==='gap'?jumping:o.type==='vent'||o.type==='ac'?jumping:false;
+    if(!safe){sfx('hit');endGame(false);return}
+   }
+  }
+ }
+ for(let i=obstacles.length-1;i>=0;i--)if(obstacles[i].mesh.position.z>22){obstacleGroup.remove(obstacles[i].mesh);obstacles.splice(i,1)}
+ for(const p of parcels){
+  p.mesh.position.z+=speed*dt;p.mesh.rotation.y+=dt*1.7;p.mesh.position.y=p.baseY+Math.sin(elapsed*4+p.mesh.position.z)*.12;
+  if(!p.collected&&Math.abs(p.mesh.position.z-playerZ)<1.15&&Math.abs(p.mesh.position.x-player.position.x)<1.05){
+   p.collected=true;score++;sfx('parcel');p.mesh.visible=false;$('centerToast').style.opacity='1';toastT=.65;
+   parent.postMessage({type:'runrun:score',score:score},'*');
+  }
+ }
+ for(let i=parcels.length-1;i>=0;i--)if(parcels[i].collected||parcels[i].mesh.position.z>22){parcelGroup.remove(parcels[i].mesh);parcels.splice(i,1)}
+ if(toastT>0){toastT-=dt;if(toastT<=0)$('centerToast').style.opacity='0'}
+ spawnDistance+=speed*dt;
+ if(spawnDistance>13){spawnDistance=0;const z=-105-Math.random()*8;spawnRow(z)}
+ updateHud();
+}
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ if(state==='running')update(dt);
+ renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+</script>
+</body>
+</html>
+  </template>
+
+  <script>
+    (function () {
+      var GAME_ID = "run_run";
+      var QUESTERRA_GAME_ID = "game_run_run";
+      var BEST_SCORE_REWARD_POINTS = 1;
+      var lastQuesterraResult = null;
+
+      // Load untouched game source into the iframe
+      var gameFrame = document.getElementById("gameFrame");
+      var srcTemplate = document.getElementById("runRunSource");
+      gameFrame.srcdoc = srcTemplate.innerHTML;
+
+      function showToast(text) {
+        var toast = document.getElementById("toastMsg");
+        toast.textContent = text;
+        toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2200);
+      }
+
+      // Forward on-screen D-pad clicks into the iframe
+      document.querySelectorAll(".dpad-btn[data-key]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-key");
+          if (gameFrame.contentWindow) {
+            gameFrame.contentWindow.dispatchEvent(new KeyboardEvent("keydown", { key: key }));
+          }
+        });
+      });
+
+      // Forward keyboard arrow/space keys into the iframe when focus is on the parent page
+      window.addEventListener("keydown", function (e) {
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].indexOf(e.key) !== -1) {
+          var activeTag = document.activeElement && document.activeElement.tagName;
+          if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+          e.preventDefault();
+          if (gameFrame.contentWindow) {
+            gameFrame.contentWindow.dispatchEvent(new KeyboardEvent("keydown", { key: e.key }));
+          }
+        }
+      });
+
+      // Storage
+      function getTodayKey() {
+        var now = new Date();
+        return now.getFullYear() + "-" +
+          String(now.getMonth() + 1).padStart(2, "0") + "-" +
+          String(now.getDate()).padStart(2, "0");
+      }
+
+      var store = {
+        bestKey: "bestScore_runrun_hub",
+        lastKey: "lastScore_runrun_hub",
+        totalPointsKey: "portal_total_points_hub",
+        todayPointsKey: "portal_today_points_hub",
+        getBest: function () { return parseInt(localStorage.getItem(this.bestKey) || "0", 10) || 0; },
+        setBest: function (v) { localStorage.setItem(this.bestKey, String(v)); },
+        getLast: function () { return parseInt(localStorage.getItem(this.lastKey) || "0", 10) || 0; },
+        setLast: function (v) { localStorage.setItem(this.lastKey, String(v)); },
+        getTotalPoints: function () { return parseInt(localStorage.getItem(this.totalPointsKey) || "0", 10) || 0; },
+        setTotalPoints: function (v) { localStorage.setItem(this.totalPointsKey, String(Math.max(0, v))); },
+        getTodayPointsData: function () {
+          var today = getTodayKey();
+          try {
+            var parsed = JSON.parse(localStorage.getItem(this.todayPointsKey) || "null");
+            if (parsed && parsed.date === today) return parsed;
+          } catch (e) {}
+          return { date: today, points: 0, byGame: {} };
+        },
+        addPortalPoints: function (gameId, delta) {
+          var nextTotal = this.getTotalPoints() + delta;
+          this.setTotalPoints(nextTotal);
+          var todayData = this.getTodayPointsData();
+          todayData.points = (parseInt(todayData.points, 10) || 0) + delta;
+          todayData.byGame = todayData.byGame || {};
+          todayData.byGame[gameId] = (parseInt(todayData.byGame[gameId], 10) || 0) + delta;
+          localStorage.setItem(this.todayPointsKey, JSON.stringify(todayData));
+          return { totalPoints: nextTotal, todayPoints: todayData.points };
+        }
+      };
+
+      function renderScoreboard(bestScore, lastScore, statusNote) {
+        var totalPoints = store.getTotalPoints();
+        var todayPoints = store.getTodayPointsData().points;
+
+        document.getElementById("bestScoreStat").textContent = bestScore.toLocaleString();
+        document.getElementById("totalPointsStat").textContent = totalPoints.toLocaleString();
+        document.getElementById("todayPointsStat").textContent = todayPoints.toLocaleString();
+        document.getElementById("bestResultStat").textContent = lastScore.toLocaleString();
+
+        document.getElementById("topBest").textContent = bestScore.toLocaleString();
+        document.getElementById("topTotalPoints").textContent = totalPoints.toLocaleString();
+        document.getElementById("topTodayPoints").textContent = todayPoints.toLocaleString();
+
+        if (statusNote) {
+          document.getElementById("pointStatusNote").textContent = statusNote;
+        }
+
+        var rivals = [
+          { name: "NovaRunner", score: 42, isYou: false },
+          { name: "PixelAce", score: 28, isYou: false },
+          { name: "ZedArcade", score: 15, isYou: false },
+          { name: "You (Player)", score: bestScore, isYou: true }
+        ];
+        rivals.sort(function (a, b) { return b.score - a.score; });
+
+        var yourIndex = rivals.findIndex(function (r) { return r.isYou; });
+        document.getElementById("bestRewardBadge").textContent = "Rank #" + (yourIndex + 1);
+
+        var listEl = document.getElementById("leaderboardList");
+        listEl.innerHTML = "";
+        rivals.forEach(function (entry, idx) {
+          var row = document.createElement("div");
+          row.className = "lb-row" + (entry.isYou ? " is-you" : "");
+          row.innerHTML =
+            '<div class="lb-left">' +
+              '<span class="lb-pos">' + (idx + 1) + '</span>' +
+              '<div>' +
+                '<div class="lb-name">' + entry.name + '</div>' +
+                '<div class="lb-sub">' + (entry.isYou ? ("Total Pts: " + totalPoints.toLocaleString()) : "Parcels") + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="lb-score">' + entry.score.toLocaleString() + '</div>';
+          listEl.appendChild(row);
+        });
+      }
+
+      // Listen for live score & game-end messages from the iframe
+      window.addEventListener("message", function (event) {
+        var data = event.data;
+        if (!data || typeof data !== "object") return;
+
+        if (data.type === "runrun:score") {
+          var current = Number(data.score) || 0;
+          store.setLast(current);
+          renderScoreboard(Math.max(store.getBest(), current), current);
+        }
+
+        if (data.type === "runrun:end") {
+          var finalScore = Number(data.score) || 0;
+          var prevBest = store.getBest();
+          store.setLast(finalScore);
+
+          var statusMsg;
+          if (finalScore > prevBest) {
+            store.setBest(finalScore);
+            store.addPortalPoints(GAME_ID, BEST_SCORE_REWARD_POINTS);
+            statusMsg = "New Best Score (" + finalScore.toLocaleString() + " parcels)! +" + BEST_SCORE_REWARD_POINTS + " Total Point awarded.";
+            showToast("New Best Score! +" + BEST_SCORE_REWARD_POINTS + " Total Point added.");
+          } else {
+            statusMsg = "Run finished (" + finalScore + " parcels). Beat " + prevBest + " to earn +1 Total Point.";
+          }
+
+          var payload = {
+            schema_version: 1,
+            game_id: QUESTERRA_GAME_ID,
+            score: finalScore,
+            result: data.won ? "won" : "game_over",
+            best_score: store.getBest(),
+            ended_at: new Date().toISOString()
+          };
+          lastQuesterraResult = payload;
+          window.dispatchEvent(new CustomEvent("questerra:game-result", { detail: payload }));
+
+          renderScoreboard(store.getBest(), finalScore, statusMsg);
+        }
+      });
+
+      // Public QUESTERRA hook (kept from template)
+      window.QUESTERRA_GAME = {
+        gameId: QUESTERRA_GAME_ID,
+        getLastResult: function () { return lastQuesterraResult; },
+        onResult: function (callback) {
+          var handler = function (event) { callback(event.detail); };
+          window.addEventListener("questerra:game-result", handler);
+          return function () { window.removeEventListener("questerra:game-result", handler); };
+        }
+      };
+
+      // Share & Fullscreen buttons
+      document.getElementById("shareBtn").addEventListener("click", function () {
+        var best = store.getBest();
+        var totalPts = store.getTotalPoints();
+        var shareText = "I collected " + best + " parcels best (" + totalPts + " total pts) in Last Delivery! " + window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText).then(function () {
+            showToast("Score & link copied to clipboard!");
+          }).catch(function () {
+            showToast("Copy link: " + window.location.href);
+          });
+        } else {
+          showToast("Copy link: " + window.location.href);
+        }
+      });
+
+      var stageCard = document.getElementById("gameStageCard");
+      var fsBtn = document.getElementById("fullscreenBtn");
+      var fsLabel = document.getElementById("fullscreenLabel");
+
+      fsBtn.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          if (stageCard.requestFullscreen) {
+            stageCard.requestFullscreen().catch(function () {
+              showToast("Fullscreen not supported in this frame");
+            });
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+
+      document.addEventListener("fullscreenchange", function () {
+        var isFs = document.fullscreenElement === stageCard;
+        fsBtn.classList.toggle("active", isFs);
+        fsLabel.textContent = isFs ? "Exit Fullscreen" : "Fullscreen";
+      });
+
+      // Initial render
+      renderScoreboard(store.getBest(), store.getLast());
+    })();
+  </script>
+<script src="ps-bridge.js" data-game="last-delivery"></script></body>
+</html>

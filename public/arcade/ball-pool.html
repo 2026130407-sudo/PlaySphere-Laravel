@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>8-Ball Pool Billiards - Arcade Portal</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================
+       PLAYSPHERE DESIGN TOKENS & BASE STYLES
+       ========================================== */
+    :root {
+      --bg-main: #0f1117;
+      --bg-panel: #171a23;
+      --bg-card: #1e2330;
+      --bg-hover: #262c3d;
+      --border: #2a3042;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #6c5ce7;
+      --accent-hover: #7d6ff0;
+      --gold: #f59e0b;
+      --gold-soft: #fbbf24;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --felt: #14532d;
+      --felt-dark: #0b331b;
+      --rail: #3b2314;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Portal Top Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(23, 26, 35, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #111827;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .breadcrumb {
+      color: var(--text-muted);
+      font-size: 13px;
+      display: none;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 820px) {
+      .breadcrumb {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+    }
+
+    .top-stats-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .top-stats-pill strong { color: var(--text-main); }
+
+    @media (max-width: 640px) {
+      .top-bar { padding: 10px 14px; }
+      .top-stats-pill { gap: 8px; padding: 5px 10px; font-size: 12px; }
+      .brand-logo { font-size: 15px; }
+    }
+
+    /* Two-Column Workspace */
+    .page-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .page-shell { grid-template-columns: 1fr; padding: 16px; }
+    }
+
+    .left-column, .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    /* Game Stage Card */
+    .game-stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-viewport {
+      position: relative;
+      background: radial-gradient(circle at 50% 15%, #1e293b 0%, #0b0f19 82%);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .game-stage-card:fullscreen {
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #141720;
+    }
+
+    .game-stage-card:fullscreen .game-viewport {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .table-hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 17, 23, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .pocketed-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 22px;
+      flex-wrap: wrap;
+    }
+
+    .mini-ball {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45);
+    }
+
+    .canvas-shell {
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.85);
+      background: #07170d;
+      position: relative;
+    }
+
+    canvas#poolCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .power-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 17, 23, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .power-track {
+      flex: 1;
+      height: 10px;
+      background: #0c0e14;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .power-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+      transition: width 0.05s linear;
+    }
+
+    /* Action Bar */
+    .game-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+    }
+
+    .game-title-meta h2 { margin: 0; font-size: 17px; font-weight: 700; }
+    .game-title-meta span { font-size: 12px; color: var(--text-muted); }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: #3c4560; }
+    .tool-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tool-btn.active { background: rgba(108, 92, 231, 0.2); border-color: var(--accent); color: #c4b5fd; }
+
+    /* Mode Card */
+    .mode-card, .info-card, .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .mode-switch {
+      display: inline-grid;
+      grid-template-columns: repeat(2, minmax(140px, 1fr));
+      background: #0c0e14;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active { background: var(--accent); color: #fff; }
+
+    /* Online room controls */
+    .online-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0c0e14;
+    }
+    .online-actions, .online-join-box, .online-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .online-join-box { flex: 1 1 220px; }
+    .online-join-box input {
+      min-width: 120px;
+      flex: 1;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+    .online-status-row {
+      justify-content: space-between;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-panel);
+    }
+    .online-status-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #mpDot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #64748b; }
+    #mpCodeBadge { display: none; padding: 3px 7px; border-radius: 5px; background: #1e3a8a; color: #bfdbfe; font-weight: 800; letter-spacing: 1px; }
+
+    .info-card h3 { margin: 0 0 8px; font-size: 16px; }
+    .info-card p { margin: 0; color: var(--text-muted); line-height: 1.6; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tag {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    /* Sidebar Panels */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .panel-header h3 { margin: 0; font-size: 15px; font-weight: 700; }
+
+    .rank-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .status-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value { font-size: 20px; font-weight: 800; color: #fff; }
+
+    .leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .lb-row.is-you { border-color: rgba(108, 92, 231, 0.75); background: rgba(108, 92, 231, 0.14); }
+    .lb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .lb-pos {
+      width: 24px; height: 24px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; background: #0c0e14; color: #cbd5e1; flex-shrink: 0;
+    }
+    .lb-pos.top-1 { background: rgba(245, 158, 11, 0.25); color: var(--gold-soft); }
+    .lb-pos.top-2 { background: rgba(148, 163, 184, 0.25); color: #e2e8f0; }
+    .lb-pos.top-3 { background: rgba(180, 83, 9, 0.28); color: #fdba74; }
+    .lb-name { font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-sub { font-size: 11px; color: var(--text-muted); }
+    .lb-rating { font-weight: 800; color: var(--gold-soft); font-family: ui-monospace, monospace; white-space: nowrap; }
+
+    /* Toast & Modal */
+    .toast-msg {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #1f2937; color: #fff; border: 1px solid #374151;
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0; transform: translateY(10px); transition: all 0.2s ease;
+      pointer-events: none; z-index: 200;
+    }
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(2, 6, 23, 0.78); padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 14px; max-width: 440px; width: 100%; padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+    .modal-card h3 { margin: 0 0 10px; font-size: 17px; }
+    .modal-card ul { margin: 0 0 16px; padding-left: 18px; color: var(--text-muted); line-height: 1.65; font-size: 14px; }
+    .primary-btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+  
+    /* ==========================================
+       STANDARDIZED PLAYSPHERE STATS CARDS (3-CARD)
+       ========================================== */
+    .ps-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .ps-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ps-stat-card {
+      background: #1e2330;
+      border: 1px solid #2a3042;
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+    .ps-stat-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9ca3af;
+    }
+    .ps-stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .ps-stat-sub {
+      font-size: 10px;
+      color: #9ca3af;
+      line-height: 1.25;
+    }
+
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand-group">
+      <a class="brand-logo" href="#">
+        <span>PLAYSPHERE</span>
+        <span class="brand-badge">8-BALL POOL</span>
+      </a>
+      <div class="breadcrumb">
+        <span>Games</span><span>/</span><span>Sports</span><span>/</span>
+        <strong style="color:#e5e7eb;">8-Ball Pool Billiards</strong>
+      </div>
+    </div>
+
+    <div class="top-stats-pill">
+      <span>Mode: <strong id="topMode">1P vs Bot</strong></span>
+      <span>•</span>
+      <span>Wins: <strong id="topWins">0</strong></span>
+      <span>•</span>
+      <span>ELO: <strong id="topElo">1200</strong></span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="left-column">
+      <div class="game-stage-card" id="gameStageCard">
+        <div class="game-viewport">
+          <div class="table-hud-top">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong id="p1Label">Player 1</strong>
+              <span class="rank-pill" id="p1GroupBadge" style="padding:2px 8px;font-size:11px;">Open</span>
+              <div class="pocketed-strip" id="p1Pocketed"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="pocketed-strip" id="p2Pocketed"></div>
+              <span class="rank-pill" id="p2GroupBadge" style="padding:2px 8px;font-size:11px;">Open</span>
+              <strong id="p2Label">AI Bot</strong>
+            </div>
+          </div>
+
+          <div class="canvas-shell">
+            <canvas id="poolCanvas" aria-label="8-Ball Pool Table"></canvas>
+          </div>
+
+          <div class="power-bar-row">
+            <span style="font-weight:700;color:#cbd5e1;">Shot Power</span>
+            <div class="power-track"><div class="power-fill" id="powerFill"></div></div>
+            <strong id="powerPct" style="min-width:42px;text-align:right;font-family:ui-monospace,monospace;">0%</strong>
+          </div>
+        </div>
+
+        <div class="game-action-bar">
+          <div class="game-title-meta">
+            <h2>8-Ball Pool Billiards</h2>
+            <span>Drag back from cue ball to aim &amp; power, release to shoot • Click table on Ball-in-Hand</span>
+          </div>
+          <div class="action-buttons">
+            <button type="button" class="tool-btn" id="btnNewRack">↻ New Rack</button>
+            <button type="button" class="tool-btn active" id="btnSound">
+              <span id="soundIcon">🔊</span><span id="soundLabel">Sound On</span>
+            </button>
+            <button type="button" class="tool-btn" id="btnRules">? Rules</button>
+            <button type="button" class="tool-btn" id="fullscreenBtn">
+              <span>⛶</span><span id="fullscreenLabel">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="modeAi">🤖 1P vs Bot</button>
+          <button type="button" class="mode-btn" id="modeOnline">🌐 2P Online</button>
+        </div>
+        <span style="font-size:12px;color:var(--text-muted);" id="modeHint">Sink Solids (1–7) or Stripes (9–15), then pocket the 8-Ball.</span>
+      </div>
+
+      <div class="online-panel" id="onlinePanel">
+        <div class="online-actions">
+          <button type="button" class="primary-btn" id="btnCreateRoom">＋ Create Room</button>
+          <div class="online-join-box">
+            <input type="text" id="inputRoomCode" maxlength="6" placeholder="Enter room code" autocomplete="off" />
+            <button type="button" class="primary-btn" id="btnJoinRoom">Join Room</button>
+          </div>
+        </div>
+        <div class="online-status-row">
+          <div class="online-status-left">
+            <span id="mpDot"></span>
+            <span id="mpStatus" style="font-size:12px;color:var(--text-main);font-weight:600;">Online mode ready</span>
+            <code id="mpCodeBadge"></code>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="tool-btn" id="btnCopyCode" style="display:none;">Copy Code</button>
+            <button type="button" class="tool-btn" id="btnLeaveOnline" style="display:none;">Leave Room</button>
+          </div>
+        </div>
+        <p style="margin:0;color:var(--text-muted);font-size:12px;line-height:1.5;">Create a room and share its 6-character code with your friend, or enter your friend's code to join.</p>
+      </div>
+
+      <div class="info-card">
+        <h3>How to Play</h3>
+        <p>
+          Aim with the cue stick by dragging back from the cue ball (or anywhere on the felt), then release to strike.
+          The dotted line previews your shot and first-ball deflection. Scratching awards Ball-in-Hand to the opponent.
+        </p>
+        <div class="tag-row">
+          <span class="tag">Sports</span>
+          <span class="tag">2D Physics</span>
+          <span class="tag">AI Bot</span>
+          <span class="tag">PlaySphere Layout</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="right-column">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>Match Status &amp; Score</h3>
+          <span class="rank-pill" id="turnBadge">Player 1</span>
+        </div>
+
+        <div class="status-box">
+          <div style="font-size:11px;text-transform:uppercase;color:#38bdf8;font-weight:700;" id="statusKicker">Break Shot</div>
+          <div style="font-size:17px;font-weight:800;color:#fff;margin-top:2px;" id="statusHeadline">Player 1 to Shoot</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px;" id="statusSubtext">Drag and release to break the rack.</div>
+        </div>
+
+        <div id="psStatsCards" class="ps-stats-grid"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>Leader / Ranking</h3>
+          <span class="rank-pill" id="eloBadge">1200 ELO</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>8-Ball Pool Rules &amp; Controls</h3>
+      <ul>
+        <li><strong>Aim &amp; Shoot:</strong> Drag back from the cue ball to set angle and power, then release.</li>
+        <li><strong>Ball-in-Hand:</strong> If the cue ball scratches, click/tap on the felt to place it anywhere.</li>
+        <li><strong>Winning:</strong> Pocket all balls in your group (Solids 1–7 or Stripes 9–15), then legally pocket the 8-Ball.</li>
+        <li><strong>Fouls:</strong> Pocketing the 8-Ball early or scratching on the 8-Ball loses the frame.</li>
+      </ul>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="primary-btn" id="btnCloseRules">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ==========================================
+         BALL PALETTE & CONSTANTS
+         ========================================== */
+      const BALL_COLORS = {
+        0: '#f8fafc',
+        1: '#facc15', 2: '#2563eb', 3: '#ef4444', 4: '#7c3aed',
+        5: '#f97316', 6: '#10b981', 7: '#991b1b', 8: '#0f172a',
+        9: '#facc15', 10: '#2563eb', 11: '#ef4444', 12: '#7c3aed',
+        13: '#f97316', 14: '#10b981', 15: '#991b1b'
+      };
+
+      const STORAGE_KEY = 'arcade_hub_pool_elo_v1';
+
+      const canvas = document.getElementById('poolCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // Logical physics coordinate space (900 x 450)
+      const W = 900, H = 450;
+      const RAIL = 36;
+      const BALL_R = 12.5;
+      const POCKET_R = 23;
+      const FRICTION = 0.9885;
+      const MAX_POWER = 24;
+
+      const POCKETS = [
+        { x: RAIL + 2, y: RAIL + 2 },
+        { x: W / 2, y: RAIL - 4 },
+        { x: W - RAIL - 2, y: RAIL + 2 },
+        { x: RAIL + 2, y: H - RAIL - 2 },
+        { x: W / 2, y: H - RAIL + 4 },
+        { x: W - RAIL - 2, y: H - RAIL - 2 }
+      ];
+
+      /* ==========================================
+         WEB AUDIO SOUND EFFECTS
+         ========================================== */
+      class SoundFX {
+        constructor() { this.enabled = true; this.ctx = null; }
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return this.ctx;
+        }
+        play(freq, dur, type = 'triangle', vol = 0.12) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(45, freq * 0.55), now + dur);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now); osc.stop(now + dur + 0.02);
+          } catch (_) {}
+        }
+        clack(speed = 1) { this.play(520 + Math.min(420, speed * 24), 0.06, 'triangle', Math.min(0.18, 0.05 + speed * 0.01)); }
+        rail() { this.play(210, 0.08, 'sine', 0.09); }
+        pocket() { this.play(150, 0.24, 'sine', 0.16); }
+        win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.play(f, 0.22, 'sine', 0.12), i * 85)); }
+      }
+      const sfx = new SoundFX();
+
+      /* ==========================================
+         GAME STATE
+         ========================================== */
+      const state = {
+        mode: 'ai', // 'ai' | 'p2'
+        turn: 1, // 1 = Player 1, 2 = Player 2 / AI
+        groups: { 1: null, 2: null }, // 'solids' | 'stripes' | null
+        balls: [],
+        pocketed: [],
+        ballInHand: false,
+        frameOver: false,
+        winner: null,
+        shotPocketed: [],
+        firstHitId: null,
+        scratchedThisShot: false,
+        aiming: false,
+        aimAngle: 0,
+        aimPower: 0,
+        pointer: { x: W * 0.75, y: H / 2 },
+        wins: { 1: 0, 2: 0 },
+        elo: 1200,
+        gamesPlayed: 0,
+        aiTimer: null,
+        online: {
+          phase: 'idle', // 'idle' | 'hosting' | 'joining' | 'connected'
+          myPlayer: 1,
+          roomCode: '',
+          peer: null,
+          conn: null,
+          lastSync: 0
+        },
+        playerName: 'Player 1',
+        opponentName: 'Player 2'
+      };
+
+
+      /* ==========================================
+         SHARED PLATFORM STATS & 3-CARD RENDERER
+         Temporary frontend values (no backend API).
+         ========================================== */
+      const PS_PLATFORM_KEYS = {
+        totalPoints: 'playsphere_total_points_v1',
+        todayPoints: 'playsphere_today_points_v1',
+        todayDate: 'playsphere_today_date_v1',
+      };
+
+      function psTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function psGetPlatformPoints() {
+        const today = psTodayKey();
+        let total = 0;
+        let todayPts = 0;
+        try {
+          total = parseInt(localStorage.getItem(PS_PLATFORM_KEYS.totalPoints) || '0', 10) || 0;
+          const savedDate = localStorage.getItem(PS_PLATFORM_KEYS.todayDate);
+          if (savedDate === today) {
+            todayPts = parseInt(localStorage.getItem(PS_PLATFORM_KEYS.todayPoints) || '0', 10) || 0;
+          } else {
+            localStorage.setItem(PS_PLATFORM_KEYS.todayDate, today);
+            localStorage.setItem(PS_PLATFORM_KEYS.todayPoints, '0');
+          }
+        } catch (_) {}
+        return { totalPoints: total, todayPoints: todayPts, isTemporaryFrontend: true };
+      }
+
+      function psAwardPlatformPoints(delta) {
+        const pts = Math.max(0, Math.round(Number(delta) || 0));
+        if (!pts) return psGetPlatformPoints();
+        const current = psGetPlatformPoints();
+        const nextTotal = current.totalPoints + pts;
+        const nextToday = current.todayPoints + pts;
+        try {
+          localStorage.setItem(PS_PLATFORM_KEYS.totalPoints, String(nextTotal));
+          localStorage.setItem(PS_PLATFORM_KEYS.todayDate, psTodayKey());
+          localStorage.setItem(PS_PLATFORM_KEYS.todayPoints, String(nextToday));
+        } catch (_) {}
+        return { totalPoints: nextTotal, todayPoints: nextToday, isTemporaryFrontend: true };
+      }
+
+      function renderStandardStatsCards(containerId, opts) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const platform = psGetPlatformPoints();
+        const bestLabel = opts.bestLabel || 'Best Record';
+        const bestValue = (opts.bestValue === undefined || opts.bestValue === null || opts.bestValue === '') ? '–' : String(opts.bestValue);
+        const bestSub = opts.bestSub || 'Personal record';
+        el.className = 'ps-stats-grid';
+        el.innerHTML = `
+          <div class="ps-stat-card" data-stat-card="best-record">
+            <div class="ps-stat-head"><span aria-hidden="true">🏆</span><span>${bestLabel}</span></div>
+            <div class="ps-stat-value" style="color:#ffffff;">${bestValue}</div>
+            <div class="ps-stat-sub">${bestSub}</div>
+          </div>
+          <div class="ps-stat-card" data-stat-card="total-points">
+            <div class="ps-stat-head"><span aria-hidden="true">⭐</span><span>Total Points</span></div>
+            <div class="ps-stat-value" style="color:#fbbf24;">${platform.totalPoints.toLocaleString()}</div>
+            <div class="ps-stat-sub">Platform-wide (local)</div>
+          </div>
+          <div class="ps-stat-card" data-stat-card="today-points">
+            <div class="ps-stat-head"><span aria-hidden="true">⚡</span><span>Today’s Points</span></div>
+            <div class="ps-stat-value" style="color:#34d399;">${platform.todayPoints.toLocaleString()}</div>
+            <div class="ps-stat-sub">Daily shared (local)</div>
+          </div>
+        `;
+      }
+
+      function loadElo() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          if (typeof d.elo === 'number') state.elo = d.elo;
+          if (typeof d.gamesPlayed === 'number') state.gamesPlayed = d.gamesPlayed;
+          if (d.wins) state.wins = { 1: d.wins[1] || 0, 2: d.wins[2] || 0 };
+        } catch (_) {}
+      }
+
+      function saveElo() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ elo: state.elo, gamesPlayed: state.gamesPlayed, wins: state.wins }));
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toastMsg');
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => t.classList.remove('show'), 2500);
+      }
+
+
+      /* ==========================================
+         2P ONLINE - PEERJS CONNECTION & SYNC
+         The host (Player 1) runs the physics. The joining
+         player receives state snapshots from the host.
+         ========================================== */
+      const FRIEND_PREFIX = 'arcade-pool-friend-';
+
+      function setOnlineStatus(message, color, code = '') {
+        document.getElementById('mpStatus').textContent = message;
+        document.getElementById('mpDot').style.background = color;
+        const badge = document.getElementById('mpCodeBadge');
+        badge.textContent = code;
+        badge.style.display = code ? 'inline-block' : 'none';
+        document.getElementById('btnCopyCode').style.display = code ? 'inline-flex' : 'none';
+        document.getElementById('btnLeaveOnline').style.display = state.online.phase === 'idle' ? 'none' : 'inline-flex';
+      }
+
+      function sendOnlineData(data) {
+        const conn = state.online.conn;
+        if (conn && conn.open) {
+          try { conn.send(data); } catch (error) { console.warn('Online send failed:', error); }
+        }
+      }
+
+      function getOnlineSnapshot() {
+        return {
+          balls: state.balls.map((b) => ({
+            id: b.id, x: b.x, y: b.y, vx: b.vx, vy: b.vy, pocketed: b.pocketed
+          })),
+          pocketed: [...state.pocketed],
+          groups: { 1: state.groups[1], 2: state.groups[2] },
+          turn: state.turn,
+          ballInHand: state.ballInHand,
+          frameOver: state.frameOver,
+          winner: state.winner,
+          shotPocketed: [...state.shotPocketed],
+          firstHitId: state.firstHitId,
+          scratchedThisShot: state.scratchedThisShot,
+          wins: { 1: state.wins[1], 2: state.wins[2] },
+          elo: state.elo,
+          gamesPlayed: state.gamesPlayed
+        };
+      }
+
+      function sendOnlineSnapshot() {
+        if (state.mode !== 'online' || state.online.myPlayer !== 1 || state.online.phase !== 'connected') return;
+        sendOnlineData({ type: 'state', state: getOnlineSnapshot() });
+      }
+
+      function applyOnlineSnapshot(snapshot) {
+        if (!snapshot || !Array.isArray(snapshot.balls)) return;
+        state.balls = snapshot.balls.map((b) => ({
+          id: Number(b.id), x: Number(b.x), y: Number(b.y),
+          vx: Number(b.vx) || 0, vy: Number(b.vy) || 0, pocketed: Boolean(b.pocketed)
+        }));
+        state.pocketed = Array.isArray(snapshot.pocketed) ? [...snapshot.pocketed] : [];
+        state.groups = snapshot.groups || { 1: null, 2: null };
+        state.turn = snapshot.turn === 2 ? 2 : 1;
+        state.ballInHand = Boolean(snapshot.ballInHand);
+        state.frameOver = Boolean(snapshot.frameOver);
+        state.winner = snapshot.winner ?? null;
+        state.shotPocketed = Array.isArray(snapshot.shotPocketed) ? [...snapshot.shotPocketed] : [];
+        state.firstHitId = snapshot.firstHitId ?? null;
+        state.scratchedThisShot = Boolean(snapshot.scratchedThisShot);
+        if (snapshot.wins) state.wins = { 1: Number(snapshot.wins[1]) || 0, 2: Number(snapshot.wins[2]) || 0 };
+        if (Number.isFinite(Number(snapshot.elo))) state.elo = Number(snapshot.elo);
+        if (Number.isFinite(Number(snapshot.gamesPlayed))) state.gamesPlayed = Number(snapshot.gamesPlayed);
+        state.aiming = false;
+        state.aimPower = 0;
+        document.getElementById('powerFill').style.width = '0%';
+        document.getElementById('powerPct').textContent = '0%';
+        renderHUD();
+      }
+
+      function cleanupOnline(silent = false) {
+        const oldConn = state.online.conn;
+        const oldPeer = state.online.peer;
+        state.online.phase = 'idle';
+        state.online.conn = null;
+        state.online.peer = null;
+        try { if (oldConn) oldConn.close(); } catch (_) {}
+        try { if (oldPeer) oldPeer.destroy(); } catch (_) {}
+        state.online.myPlayer = 1;
+        state.online.roomCode = '';
+        state.online.lastSync = 0;
+        setOnlineStatus('Online mode ready', '#64748b', '');
+        if (!silent) showToast('Disconnected from online room.');
+      }
+
+      function attachOnlineConnection(conn) {
+        if (state.online.conn && state.online.conn !== conn) {
+          try { conn.close(); } catch (_) {}
+          return;
+        }
+        state.online.conn = conn;
+
+        conn.on('open', () => {
+          state.online.phase = 'connected';
+          setOnlineStatus('Connected to opponent', '#10b981', state.online.roomCode);
+          sendOnlineData({ type: 'hello', name: state.playerName });
+          if (state.online.myPlayer === 1) sendOnlineSnapshot();
+          showToast('Opponent connected!');
+          renderHUD();
+        });
+
+        conn.on('data', (message) => {
+          if (!message || typeof message !== 'object') return;
+
+          if (message.type === 'hello') {
+            state.opponentName = String(message.name || 'Player 2').slice(0, 18);
+            renderHUD();
+            return;
+          }
+
+          // Only the host accepts game commands and controls physics.
+          if (state.online.myPlayer === 1 && state.online.phase === 'connected') {
+            if (message.type === 'shoot') {
+              if (state.mode !== 'online' || state.frameOver || state.turn !== 2 || anyMoving()) return;
+              const angle = Number(message.angle);
+              const power = Number(message.power);
+              const cb = cueBall();
+              if (!cb || cb.pocketed || !Number.isFinite(angle) || !Number.isFinite(power)) return;
+              resetShotFlags();
+              cb.vx = Math.cos(angle) * Math.max(0, Math.min(MAX_POWER, power));
+              cb.vy = Math.sin(angle) * Math.max(0, Math.min(MAX_POWER, power));
+              sfx.clack(power * 0.45);
+              sendOnlineSnapshot();
+              return;
+            }
+
+            if (message.type === 'placeCue') {
+              if (state.mode !== 'online' || state.frameOver || state.turn !== 2 || !state.ballInHand) return;
+              const x = Number(message.x), y = Number(message.y);
+              if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+              const px = Math.max(RAIL + BALL_R + 4, Math.min(W - RAIL - BALL_R - 4, x));
+              const py = Math.max(RAIL + BALL_R + 4, Math.min(H - RAIL - BALL_R - 4, y));
+              const overlap = state.balls.some((b) => !b.pocketed && b.id !== 0 && Math.hypot(b.x - px, b.y - py) < BALL_R * 2.1);
+              if (overlap) return;
+              const cb = cueBall();
+              cb.pocketed = false; cb.x = px; cb.y = py; cb.vx = 0; cb.vy = 0;
+              state.ballInHand = false;
+              sendOnlineSnapshot();
+              return;
+            }
+
+            if (message.type === 'newRack') {
+              if (state.mode === 'online') {
+                buildRack();
+                sendOnlineSnapshot();
+              }
+              return;
+            }
+          }
+
+          // The joining player never simulates physics; it displays host snapshots.
+          if (message.type === 'state' && state.online.myPlayer === 2) {
+            applyOnlineSnapshot(message.state);
+          }
+        });
+
+        conn.on('close', () => {
+          if (state.mode === 'online' && state.online.phase !== 'idle') {
+            state.online.phase = 'idle';
+            state.online.conn = null;
+            setOnlineStatus('Opponent disconnected', '#f59e0b', state.online.roomCode);
+            renderHUD();
+          }
+        });
+
+        conn.on('error', (error) => {
+          console.warn('Peer connection error:', error);
+          setOnlineStatus('Connection problem — try again', '#f43f5e', state.online.roomCode);
+        });
+      }
+
+      function createOnlineRoom() {
+        if (!window.Peer) { showToast('PeerJS could not load. Check your internet connection.'); return; }
+        cleanupOnline(true);
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const code = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        state.online.phase = 'hosting';
+        state.online.myPlayer = 1;
+        state.playerName = 'Player 1';
+        state.online.roomCode = code;
+        setOnlineStatus('Creating room...', '#38bdf8', code);
+
+        const peer = new window.Peer(`${FRIEND_PREFIX}${code}`, { debug: 0 });
+        state.online.peer = peer;
+        peer.on('open', () => setOnlineStatus('Waiting for your friend...', '#38bdf8', code));
+        peer.on('connection', (conn) => {
+          if (!state.online.conn || !state.online.conn.open) attachOnlineConnection(conn);
+          else conn.close();
+        });
+        peer.on('error', (error) => {
+          console.warn('Peer host error:', error);
+          setOnlineStatus('Could not create room — try again', '#f43f5e', code);
+          showToast('Could not create room. Please try another room.');
+        });
+      }
+
+      function joinOnlineRoom(rawCode) {
+        if (!window.Peer) { showToast('PeerJS could not load. Check your internet connection.'); return; }
+        const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (code.length !== 6) { showToast('Enter the 6-character room code.'); return; }
+        cleanupOnline(true);
+        state.online.phase = 'joining';
+        state.online.myPlayer = 2;
+        state.playerName = 'Player 2';
+        state.online.roomCode = code;
+        setOnlineStatus(`Joining room ${code}...`, '#f59e0b', code);
+
+        const peer = new window.Peer(undefined, { debug: 0 });
+        state.online.peer = peer;
+        peer.on('open', () => {
+          const conn = peer.connect(`${FRIEND_PREFIX}${code}`, { reliable: true });
+          attachOnlineConnection(conn);
+        });
+        peer.on('error', (error) => {
+          console.warn('Peer join error:', error);
+          setOnlineStatus('Room not found or unavailable', '#f43f5e', code);
+          showToast('Could not join room. Check the code and try again.');
+        });
+      }
+
+      function canOnlineShoot() {
+        return state.mode === 'online' && state.online.phase === 'connected' &&
+          state.online.myPlayer === state.turn && !state.frameOver && !anyMoving();
+      }
+
+      /* ==========================================
+         RACK SETUP
+         ========================================== */
+      function buildRack() {
+        if (state.aiTimer) { clearTimeout(state.aiTimer); state.aiTimer = null; }
+        const balls = [{ id: 0, x: W * 0.25, y: H / 2, vx: 0, vy: 0, pocketed: false }];
+        const rackOrder = [
+          [1],
+          [9, 2],
+          [3, 8, 10],
+          [11, 4, 14, 5],
+          [7, 12, 6, 15, 13]
+        ];
+        const startX = W * 0.66;
+        const dx = BALL_R * 1.76;
+        const dy = BALL_R * 2.04;
+
+        rackOrder.forEach((row, colIdx) => {
+          const x = startX + colIdx * dx;
+          const totalH = (row.length - 1) * dy;
+          row.forEach((id, rIdx) => {
+            const y = H / 2 - totalH / 2 + rIdx * dy;
+            balls.push({ id, x, y, vx: 0, vy: 0, pocketed: false });
+          });
+        });
+
+        state.balls = balls;
+        state.pocketed = [];
+        state.groups = { 1: null, 2: null };
+        state.turn = 1;
+        state.ballInHand = false;
+        state.frameOver = false;
+        state.winner = null;
+        state.aiming = false;
+        state.aimPower = 0;
+        resetShotFlags();
+        renderHUD();
+      }
+
+      function resetShotFlags() {
+        state.shotPocketed = [];
+        state.firstHitId = null;
+        state.scratchedThisShot = false;
+      }
+
+      const cueBall = () => state.balls[0];
+      const anyMoving = () => state.balls.some((b) => !b.pocketed && (Math.abs(b.vx) > 0.08 || Math.abs(b.vy) > 0.08));
+
+      /* ==========================================
+         PHYSICS STEP
+         ========================================== */
+      function stepPhysics() {
+        if (state.frameOver) return;
+
+        for (const b of state.balls) {
+          if (b.pocketed) continue;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vx *= FRICTION;
+          b.vy *= FRICTION;
+          if (Math.hypot(b.vx, b.vy) < 0.07) { b.vx = 0; b.vy = 0; }
+
+          // Cushion bounces
+          const minX = RAIL + BALL_R, maxX = W - RAIL - BALL_R;
+          const minY = RAIL + BALL_R, maxY = H - RAIL - BALL_R;
+          if (b.x < minX) { b.x = minX; b.vx = Math.abs(b.vx) * 0.86; sfx.rail(); }
+          if (b.x > maxX) { b.x = maxX; b.vx = -Math.abs(b.vx) * 0.86; sfx.rail(); }
+          if (b.y < minY) { b.y = minY; b.vy = Math.abs(b.vy) * 0.86; sfx.rail(); }
+          if (b.y > maxY) { b.y = maxY; b.vy = -Math.abs(b.vy) * 0.86; sfx.rail(); }
+
+          // Pocket detection
+          for (const p of POCKETS) {
+            if (Math.hypot(b.x - p.x, b.y - p.y) < POCKET_R) {
+              b.pocketed = true;
+              b.vx = 0; b.vy = 0;
+              sfx.pocket();
+              if (b.id === 0) {
+                state.scratchedThisShot = true;
+              } else {
+                state.shotPocketed.push(b.id);
+                state.pocketed.push(b.id);
+              }
+              break;
+            }
+          }
+        }
+
+        // Circle-circle collisions
+        for (let i = 0; i < state.balls.length; i++) {
+          const a = state.balls[i];
+          if (a.pocketed) continue;
+          for (let j = i + 1; j < state.balls.length; j++) {
+            const b = state.balls[j];
+            if (b.pocketed) continue;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = BALL_R * 2;
+            if (dist > 0 && dist < minDist) {
+              if (a.id === 0 && state.firstHitId === null) state.firstHitId = b.id;
+              const nx = dx / dist, ny = dy / dist;
+              const overlap = (minDist - dist) * 0.5;
+              a.x -= nx * overlap; a.y -= ny * overlap;
+              b.x += nx * overlap; b.y += ny * overlap;
+
+              const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+              const sepVel = rvx * nx + rvy * ny;
+              if (sepVel < 0) {
+                const imp = -sepVel * 0.94;
+                a.vx -= imp * nx; a.vy -= imp * ny;
+                b.vx += imp * nx; b.vy += imp * ny;
+                sfx.clack(Math.abs(sepVel));
+              }
+            }
+          }
+        }
+
+        // End-of-shot evaluation
+        if (!anyMoving() && (state.shotPocketed.length > 0 || state.scratchedThisShot || state.firstHitId !== null)) {
+          evaluateTurn();
+        }
+      }
+
+      function evaluateTurn() {
+        const sunk8 = state.shotPocketed.includes(8);
+        const opp = state.turn === 1 ? 2 : 1;
+        const myGroup = state.groups[state.turn];
+        const remainingMyGroup = (grp) => state.balls.some((b) => !b.pocketed && b.id !== 0 && b.id !== 8 && (grp === 'solids' ? b.id < 8 : b.id > 8));
+
+        if (sunk8) {
+          const legal8 = myGroup && !remainingMyGroup(myGroup) && !state.scratchedThisShot;
+          endFrame(legal8 ? state.turn : opp, legal8 ? '8-Ball pocketed legally!' : 'Illegal 8-Ball pocket — foul!');
+          return;
+        }
+
+        // Assign groups if still open
+        if (!state.groups[1] && !state.groups[2]) {
+          const solids = state.shotPocketed.filter((id) => id < 8).length;
+          const stripes = state.shotPocketed.filter((id) => id > 8).length;
+          if (solids > 0 && stripes === 0) {
+            state.groups[state.turn] = 'solids';
+            state.groups[opp] = 'stripes';
+          } else if (stripes > 0 && solids === 0) {
+            state.groups[state.turn] = 'stripes';
+            state.groups[opp] = 'solids';
+          }
+        }
+
+        const pocketedOwn = myGroup ? state.shotPocketed.some((id) => (myGroup === 'solids' ? id < 8 : id > 8)) : state.shotPocketed.length > 0;
+        if (state.scratchedThisShot) {
+          state.ballInHand = true;
+          state.turn = opp;
+          showToast(`Scratch! ${playerName(opp)} gets Ball-in-Hand.`);
+        } else if (!pocketedOwn) {
+          state.turn = opp;
+        } else {
+          showToast(`${playerName(state.turn)} keeps shooting!`);
+        }
+
+        resetShotFlags();
+        renderHUD();
+
+        if (!state.frameOver && state.mode === 'ai' && state.turn === 2) {
+          scheduleBotShot();
+        }
+        sendOnlineSnapshot();
+      }
+
+      function endFrame(winner, reason) {
+        state.frameOver = true;
+        state.winner = winner;
+        state.wins[winner] += 1;
+        state.gamesPlayed += 1;
+        const expected = 1 / (1 + Math.pow(10, (1200 - state.elo) / 400));
+        const actual = winner === 1 ? 1 : 0;
+        state.elo = Math.max(800, Math.round(state.elo + 24 * (actual - expected)));
+        saveElo();
+        if (winner === 1) { psAwardPlatformPoints(10); if (state.mode !== 'online') if(window.PSBridge)PSBridge.complete({score:state.wins[1]}); }
+        sfx.win();
+        showToast(`${playerName(winner)} wins! ${reason}`);
+        renderHUD();
+        sendOnlineSnapshot();
+      }
+
+      function playerName(p) {
+        if (state.mode === 'ai') return p === 1 ? 'Player 1' : 'AI Bot';
+        if (state.mode === 'online' && state.online.phase === 'connected') {
+          return p === state.online.myPlayer ? 'You' : state.opponentName;
+        }
+        return p === 1 ? 'Player 1' : 'Player 2';
+      }
+
+      /* ==========================================
+         SIMPLE AI BOT
+         ========================================== */
+      function scheduleBotShot() {
+        if (state.aiTimer) clearTimeout(state.aiTimer);
+        state.aiTimer = setTimeout(() => {
+          state.aiTimer = null;
+          if (state.frameOver || state.mode !== 'ai' || state.turn !== 2) return;
+          const cb = cueBall();
+          if (cb.pocketed || state.ballInHand) {
+            cb.pocketed = false;
+            cb.x = W * 0.25; cb.y = H / 2; cb.vx = 0; cb.vy = 0;
+            state.ballInHand = false;
+          }
+          const grp = state.groups[2];
+          const targets = state.balls.filter((b) => {
+            if (b.pocketed || b.id === 0) return false;
+            if (!grp) return b.id !== 8;
+            const left = state.balls.some((o) => !o.pocketed && o.id !== 0 && o.id !== 8 && (grp === 'solids' ? o.id < 8 : o.id > 8));
+            if (!left) return b.id === 8;
+            return grp === 'solids' ? b.id < 8 : b.id > 8;
+          });
+          const target = targets[Math.floor(Math.random() * targets.length)] || state.balls[8];
+          const angle = Math.atan2(target.y - cb.y, target.x - cb.x) + (Math.random() - 0.5) * 0.08;
+          const speed = 13 + Math.random() * 8;
+          cb.vx = Math.cos(angle) * speed;
+          cb.vy = Math.sin(angle) * speed;
+          sfx.clack(speed * 0.45);
+        }, 700);
+      }
+
+      /* ==========================================
+         AIM RAYCAST & CANVAS RENDERING
+         ========================================== */
+      function castAimRay(cb, angle) {
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        let bestT = 420, hitBall = null;
+        for (const b of state.balls) {
+          if (b.pocketed || b.id === 0) continue;
+          const ocx = cb.x - b.x, ocy = cb.y - b.y;
+          const r = BALL_R * 2;
+          const proj = -(ocx * dx + ocy * dy);
+          if (proj < 0) continue;
+          const closestSq = ocx * ocx + ocy * ocy - proj * proj;
+          if (closestSq < r * r) {
+            const t = proj - Math.sqrt(r * r - closestSq);
+            if (t > 0 && t < bestT) { bestT = t; hitBall = b; }
+          }
+        }
+        return { endX: cb.x + dx * bestT, endY: cb.y + dy * bestT, hitBall };
+      }
+
+      function drawTable() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Outer wood rail
+        ctx.fillStyle = '#3b2314';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#5c3822';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, W - 4, H - 4);
+
+        // Felt surface
+        const grad = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.62);
+        grad.addColorStop(0, '#166534');
+        grad.addColorStop(1, '#0b331b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(RAIL, RAIL, W - RAIL * 2, H - RAIL * 2);
+
+        // Baulk line & D-spot
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.25, RAIL);
+        ctx.lineTo(W * 0.25, H - RAIL);
+        ctx.stroke();
+
+        // Pockets
+        for (const p of POCKETS) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, POCKET_R, 0, Math.PI * 2);
+          ctx.fillStyle = '#050709';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#1f120a';
+          ctx.stroke();
+        }
+
+        const cb = cueBall();
+        const canAim = !state.frameOver && !anyMoving() && !(state.mode === 'ai' && state.turn === 2);
+
+        // Aim guide & cue stick
+        if (canAim && !cb.pocketed) {
+          const angle = state.aiming ? state.aimAngle : Math.atan2(state.pointer.y - cb.y, state.pointer.x - cb.x);
+          const ray = castAimRay(cb, angle);
+
+          ctx.save();
+          ctx.setLineDash([6, 7]);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cb.x, cb.y);
+          ctx.lineTo(ray.endX, ray.endY);
+          ctx.stroke();
+
+          if (ray.hitBall) {
+            const dAngle = Math.atan2(ray.hitBall.y - ray.endY, ray.hitBall.x - ray.endX);
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+            ctx.beginPath();
+            ctx.moveTo(ray.hitBall.x, ray.hitBall.y);
+            ctx.lineTo(ray.hitBall.x + Math.cos(dAngle) * 75, ray.hitBall.y + Math.sin(dAngle) * 75);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Cue stick
+          const pull = state.aiming ? state.aimPower * 3.2 : 12;
+          const sx = cb.x - Math.cos(angle) * (BALL_R + 8 + pull);
+          const sy = cb.y - Math.sin(angle) * (BALL_R + 8 + pull);
+          const ex = sx - Math.cos(angle) * 175;
+          const ey = sy - Math.sin(angle) * 175;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineWidth = 7;
+          ctx.strokeStyle = '#d97706';
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#fef3c7';
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - Math.cos(angle) * 24, sy - Math.sin(angle) * 24); ctx.stroke();
+          ctx.restore();
+        }
+
+        // Balls
+        for (const b of state.balls) {
+          if (b.pocketed) continue;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
+          ctx.fillStyle = BALL_COLORS[b.id] || '#fff';
+          ctx.fill();
+
+          if (b.id > 8) {
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, BALL_R * 0.62, 0, Math.PI * 2);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+          }
+
+          if (b.id !== 0) {
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, BALL_R * 0.42, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '800 9px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(b.id), b.x, b.y + 0.5);
+          }
+
+          if (b.id === 0 && state.ballInHand && canAim) {
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, BALL_R + 4, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      /* ==========================================
+         HUD & LEADERBOARD
+         ========================================== */
+      function renderPocketedStrips() {
+        const renderMini = (id) => {
+          const isStripe = id > 8;
+          const bg = BALL_COLORS[id];
+          return `<span class="mini-ball" style="background:${isStripe ? '#f8fafc' : bg};color:${isStripe ? '#0f172a' : '#fff'};outline:2px solid ${bg};outline-offset:-3px;">${id}</span>`;
+        };
+        const p1g = state.groups[1], p2g = state.groups[2];
+        const p1Balls = state.pocketed.filter((id) => id !== 8 && (p1g ? (p1g === 'solids' ? id < 8 : id > 8) : false));
+        const p2Balls = state.pocketed.filter((id) => id !== 8 && (p2g ? (p2g === 'solids' ? id < 8 : id > 8) : false));
+        document.getElementById('p1Pocketed').innerHTML = p1Balls.map(renderMini).join('');
+        document.getElementById('p2Pocketed').innerHTML = p2Balls.map(renderMini).join('');
+        document.getElementById('p1GroupBadge').textContent = p1g ? p1g.toUpperCase() : 'OPEN';
+        document.getElementById('p2GroupBadge').textContent = p2g ? p2g.toUpperCase() : 'OPEN';
+      }
+
+      function renderHUD() {
+        const p2Name = state.mode === 'ai' ? 'AI Bot' : (state.online.phase === 'connected' && state.online.myPlayer === 2 ? 'You' : (state.online.phase === 'connected' ? state.opponentName : 'Player 2'));
+        document.getElementById('p2Label').textContent = p2Name;
+        document.getElementById('p1Label').textContent = state.mode === 'online' && state.online.phase === 'connected' && state.online.myPlayer === 1 ? 'You' : 'Player 1';
+        document.getElementById('topMode').textContent = state.mode === 'ai' ? '1P vs Bot' : '2P Online';
+        document.getElementById('topWins').textContent = String(state.wins[1] + state.wins[2]);
+        document.getElementById('topElo').textContent = String(state.elo);
+
+        const bestWins = state.wins[1] > 0 ? `${state.wins[1]}W` : '–';
+        renderStandardStatsCards('psStatsCards', {
+          bestLabel: 'Best Record',
+          bestValue: bestWins,
+          bestSub: `${state.elo} ELO • ${state.gamesPlayed} frames`
+        });
+        document.getElementById('eloBadge').textContent = `${state.elo} ELO`;
+
+        const activeName = playerName(state.turn);
+        document.getElementById('turnBadge').textContent = activeName;
+        const kicker = document.getElementById('statusKicker');
+        const head = document.getElementById('statusHeadline');
+        const sub = document.getElementById('statusSubtext');
+        if (state.frameOver) {
+          kicker.textContent = 'Frame Complete';
+          head.textContent = `${playerName(state.winner)} Wins!`;
+          sub.textContent = 'Click New Rack for another frame.';
+        } else {
+          kicker.textContent = state.ballInHand ? 'Ball-in-Hand Foul' : 'Active Turn';
+          head.textContent = `${activeName} to Shoot`;
+          sub.textContent = state.ballInHand ? 'Click on the felt to place the cue ball.' : 'Drag back from cue ball to aim & shoot.';
+        }
+
+        renderPocketedStrips();
+
+        const entries = [
+          { name: 'TableShark AI', sub: 'Club Bot', elo: 1480, isYou: false },
+          { name: 'BreakMaster', sub: 'Arcade Rival', elo: 1320, isYou: false },
+          { name: 'FeltRookie', sub: 'Arcade Rival', elo: 1080, isYou: false },
+          { name: 'Player 1', sub: `${state.wins[1]}W • ${state.gamesPlayed} frames`, elo: state.elo, isYou: true }
+        ].sort((a, b) => b.elo - a.elo);
+
+        document.getElementById('leaderboardList').innerHTML = entries.map((e, i) => {
+          const topCls = i === 0 ? 'top-1' : i === 1 ? 'top-2' : i === 2 ? 'top-3' : '';
+          return `<div class="lb-row ${e.isYou ? 'is-you' : ''}"><div class="lb-left"><span class="lb-pos ${topCls}">${i + 1}</span><div style="min-width:0;"><div class="lb-name">${e.name}${e.isYou ? ' (You)' : ''}</div><div class="lb-sub">${e.sub}</div></div></div><span class="lb-rating">${e.elo}</span></div>`;
+        }).join('');
+      }
+
+      /* ==========================================
+         INPUT & RESIZE
+         ========================================== */
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function toLogicalCoords(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * W,
+          y: ((clientY - rect.top) / rect.height) * H
+        };
+      }
+
+      function onPointerDown(e) {
+        if (state.frameOver || anyMoving() || (state.mode === 'ai' && state.turn === 2) || (state.mode === 'online' && !canOnlineShoot())) return;
+        const pt = toLogicalCoords(e.clientX, e.clientY);
+        const cb = cueBall();
+        if (state.ballInHand) {
+          const clampedX = Math.max(RAIL + BALL_R + 4, Math.min(W - RAIL - BALL_R - 4, pt.x));
+          const clampedY = Math.max(RAIL + BALL_R + 4, Math.min(H - RAIL - BALL_R - 4, pt.y));
+          const overlap = state.balls.some((b) => !b.pocketed && b.id !== 0 && Math.hypot(b.x - clampedX, b.y - clampedY) < BALL_R * 2.1);
+          if (!overlap) {
+            if (state.mode === 'online' && state.online.myPlayer === 2) {
+              sendOnlineData({ type: 'placeCue', x: clampedX, y: clampedY });
+              return;
+            }
+            cb.pocketed = false; cb.x = clampedX; cb.y = clampedY; cb.vx = 0; cb.vy = 0;
+            state.ballInHand = false;
+            showToast('Cue ball placed.');
+            renderHUD();
+            sendOnlineSnapshot();
+          } else {
+            showToast('Too close to another ball.');
+          }
+          return;
+        }
+        state.aiming = true;
+        state.pointer = pt;
+        state.aimAngle = Math.atan2(cb.y - pt.y, cb.x - pt.x);
+      }
+
+      function onPointerMove(e) {
+        const pt = toLogicalCoords(e.clientX, e.clientY);
+        state.pointer = pt;
+        if (!state.aiming) return;
+        const cb = cueBall();
+        const dx = cb.x - pt.x, dy = cb.y - pt.y;
+        state.aimAngle = Math.atan2(dy, dx);
+        state.aimPower = Math.min(MAX_POWER, Math.max(2, Math.hypot(dx, dy) * 0.11));
+        const pct = Math.round((state.aimPower / MAX_POWER) * 100);
+        document.getElementById('powerFill').style.width = `${pct}%`;
+        document.getElementById('powerPct').textContent = `${pct}%`;
+      }
+
+      function onPointerUp() {
+        if (!state.aiming) return;
+        state.aiming = false;
+        const cb = cueBall();
+        if (!cb.pocketed && state.aimPower > 1.2) {
+          if (state.mode === 'online' && state.online.myPlayer === 2) {
+            sendOnlineData({ type: 'shoot', angle: state.aimAngle, power: state.aimPower });
+          } else {
+            cb.vx = Math.cos(state.aimAngle) * state.aimPower;
+            cb.vy = Math.sin(state.aimAngle) * state.aimPower;
+            sfx.clack(state.aimPower * 0.45);
+            sendOnlineSnapshot();
+          }
+        }
+        state.aimPower = 0;
+        document.getElementById('powerFill').style.width = '0%';
+        document.getElementById('powerPct').textContent = '0%';
+      }
+
+      function wireEvents() {
+        canvas.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+
+        document.getElementById('btnNewRack').addEventListener('click', () => {
+          if (state.mode === 'online') {
+            if (state.online.myPlayer !== 1) {
+              showToast('Only the room host can start a new rack.');
+              return;
+            }
+            buildRack();
+            sendOnlineData({ type: 'newRack' });
+            sendOnlineSnapshot();
+            return;
+          }
+          buildRack();
+        });
+
+        const modeAi = document.getElementById('modeAi');
+        const modeOnline = document.getElementById('modeOnline');
+        const onlinePanel = document.getElementById('onlinePanel');
+
+        modeAi.addEventListener('click', () => {
+          cleanupOnline(true);
+          state.mode = 'ai';
+          modeAi.classList.add('active');
+          modeOnline.classList.remove('active');
+          onlinePanel.style.display = 'none';
+          document.getElementById('modeHint').textContent =
+            'Sink Solids (1–7) or Stripes (9–15), then pocket the 8-Ball.';
+          buildRack();
+          renderHUD();
+        });
+
+        modeOnline.addEventListener('click', () => {
+          if (state.aiTimer) { clearTimeout(state.aiTimer); state.aiTimer = null; }
+          state.mode = 'online';
+          modeOnline.classList.add('active');
+          modeAi.classList.remove('active');
+          onlinePanel.style.display = 'flex';
+          document.getElementById('modeHint').textContent =
+            'Create a room or join a friend using a 6-character room code.';
+          buildRack();
+          setOnlineStatus('Online mode ready', '#64748b', '');
+          renderHUD();
+        });
+
+        document.getElementById('btnCreateRoom').addEventListener('click', createOnlineRoom);
+        document.getElementById('btnJoinRoom').addEventListener('click', () => {
+          joinOnlineRoom(document.getElementById('inputRoomCode').value);
+        });
+        document.getElementById('inputRoomCode').addEventListener('input', (event) => {
+          event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        });
+        document.getElementById('btnLeaveOnline').addEventListener('click', () => cleanupOnline());
+        document.getElementById('btnCopyCode').addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(state.online.roomCode);
+            showToast('Room code copied!');
+          } catch (_) {
+            const input = document.getElementById('inputRoomCode');
+            input.value = state.online.roomCode;
+            input.select();
+            showToast('Select and copy the room code.');
+          }
+        });
+
+        const sBtn = document.getElementById('btnSound');
+        sBtn.addEventListener('click', () => {
+          sfx.enabled = !sfx.enabled;
+          sBtn.classList.toggle('active', sfx.enabled);
+          document.getElementById('soundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
+          document.getElementById('soundLabel').textContent = sfx.enabled ? 'Sound On' : 'Muted';
+        });
+
+        const modal = document.getElementById('rulesModal');
+        document.getElementById('btnRules').addEventListener('click', () => modal.classList.add('open'));
+        document.getElementById('btnCloseRules').addEventListener('click', () => modal.classList.remove('open'));
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+        const stage = document.getElementById('gameStageCard');
+        const fsBtn = document.getElementById('fullscreenBtn');
+        fsBtn.addEventListener('click', () => {
+          if (!document.fullscreenElement) stage.requestFullscreen && stage.requestFullscreen().catch(() => {});
+          else document.exitFullscreen && document.exitFullscreen().catch(() => {});
+        });
+        document.addEventListener('fullscreenchange', () => {
+          const on = document.fullscreenElement === stage;
+          fsBtn.classList.toggle('active', on);
+          document.getElementById('fullscreenLabel').textContent = on ? 'Exit Fullscreen' : 'Fullscreen';
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('open'); });
+      }
+
+      function loop() {
+        const guestIsFollowingHost = state.mode === 'online' &&
+          state.online.phase === 'connected' && state.online.myPlayer === 2;
+        if (!guestIsFollowingHost) {
+          for (let s = 0; s < 2; s++) stepPhysics();
+          if (state.mode === 'online' && state.online.phase === 'connected' &&
+              state.online.myPlayer === 1 && anyMoving()) {
+            const now = performance.now();
+            if (now - state.online.lastSync >= 55) {
+              state.online.lastSync = now;
+              sendOnlineSnapshot();
+            }
+          }
+        }
+        drawTable();
+        requestAnimationFrame(loop);
+      }
+
+      loadElo();
+      resizeCanvas();
+      buildRack();
+      wireEvents();
+      loop();
+    })();
+  </script>
+
+<script>
+(function () {
+  if (window.__PLAYSPHERE_BRIDGE_INSTALLED__) return;
+  window.__PLAYSPHERE_BRIDGE_INSTALLED__ = true;
+
+  var GAME_ID = "game_ball_pool";
+  var GAME_TYPE = "match_based";
+  var lastResult = null;
+
+  function getPlayerId() {
+    var el = document.querySelector("[data-playsphere-player-id]");
+    return (el && el.getAttribute("data-playsphere-player-id")) || window.PLAYSPHERE_PLAYER_ID || "guest";
+  }
+
+  function dispatchResult(payload) {
+    lastResult = payload;
+    window.dispatchEvent(new CustomEvent("playsphere:game-result", { detail: payload }));
+  }
+
+  window.PLAYSPHERE_GAME = {
+    gameId: GAME_ID,
+    gameType: GAME_TYPE,
+    getLastResult: function () { return lastResult; },
+    onResult: function (cb) {
+      if (typeof cb !== "function") throw new TypeError("onResult expects a callback function.");
+      var h = function (e) { cb(e.detail); };
+      window.addEventListener("playsphere:game-result", h);
+      return function () { window.removeEventListener("playsphere:game-result", h); };
+    }
+  };
+
+  // Expose helper for host/PHP shell or game hooks to emit normalized results
+  window.playsphereEmitResult = function (extra) {
+    var payload = Object.assign({
+      schema_version: 1,
+      game_id: GAME_ID,
+      player_id: getPlayerId(),
+      game_type: GAME_TYPE,
+      played_at: new Date().toISOString()
+    }, extra || {});
+    dispatchResult(payload);
+    return payload;
+  };
+})();
+</script>
+
+<script src="ps-bridge.js" data-game="ball-pool"></script></body>
+</html>

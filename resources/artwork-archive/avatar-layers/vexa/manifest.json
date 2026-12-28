@@ -1,0 +1,130 @@
+{
+ "canvas": [
+  864,
+  1152
+ ],
+ "base": [
+  {
+   "id": "base_body",
+   "file": "base/base_body.png",
+   "z": 2
+  }
+ ],
+ "slots": [
+  {
+   "id": "orb",
+   "label": "Orb",
+   "z": 11,
+   "items": [
+    {
+     "id": "orb-own",
+     "name": "Moonlight Orb",
+     "rarity": "common",
+     "desc": "The orb of light Vexa already holds in her painting.",
+     "default": true,
+     "thumb": "thumbs/orb-own.png",
+     "files": [
+      "orb/orb-own.png"
+     ]
+    },
+    {
+     "id": "orb-1",
+     "name": "Solar Orb",
+     "rarity": "uncommon",
+     "desc": "Re-fitted from the original item illustration.",
+     "thumb": "../../avatar/priest/orb-1.png",
+     "files": [
+      "orb/orb-1.png"
+     ]
+    },
+    {
+     "id": "orb-2",
+     "name": "Amethyst Orb",
+     "rarity": "uncommon",
+     "desc": "Re-fitted from the original item illustration.",
+     "thumb": "../../avatar/priest/orb-2.png",
+     "files": [
+      "orb/orb-2.png"
+     ]
+    },
+    {
+     "id": "orb-3",
+     "name": "Rose Orb",
+     "rarity": "uncommon",
+     "desc": "Re-fitted from the original item illustration.",
+     "thumb": "../../avatar/priest/orb-3.png",
+     "files": [
+      "orb/orb-3.png"
+     ]
+    },
+    {
+     "id": "orb-4",
+     "name": "Tidal Orb",
+     "rarity": "uncommon",
+     "desc": "Re-fitted from the original item illustration.",
+     "thumb": "../../avatar/priest/orb-4.png",
+     "files": [
+      "orb/orb-4.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clothdye",
+   "label": "Cloth Dye",
+   "z": 5,
+   "items": [
+    {
+     "id": "cloth-crimson",
+     "name": "Crimson Robe",
+     "rarity": "uncommon",
+     "desc": "Colourway of Vexa's own robe, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-crimson.png",
+     "files": [
+      "clothdye/crimson.png"
+     ]
+    },
+    {
+     "id": "cloth-azure",
+     "name": "Azure Robe",
+     "rarity": "uncommon",
+     "desc": "Colourway of Vexa's own robe, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-azure.png",
+     "files": [
+      "clothdye/azure.png"
+     ]
+    },
+    {
+     "id": "cloth-emerald",
+     "name": "Emerald Robe",
+     "rarity": "uncommon",
+     "desc": "Colourway of Vexa's own robe, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-emerald.png",
+     "files": [
+      "clothdye/emerald.png"
+     ]
+    },
+    {
+     "id": "cloth-violet",
+     "name": "Violet Robe",
+     "rarity": "uncommon",
+     "desc": "Colourway of Vexa's own robe, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-violet.png",
+     "files": [
+      "clothdye/violet.png"
+     ]
+    },
+    {
+     "id": "cloth-onyx",
+     "name": "Onyx Robe",
+     "rarity": "uncommon",
+     "desc": "Colourway of Vexa's own robe, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-onyx.png",
+     "files": [
+      "clothdye/onyx.png"
+     ]
+    }
+   ]
+  }
+ ]
+}

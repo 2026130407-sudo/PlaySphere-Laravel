@@ -1,0 +1,2 @@
+# Only the public folder may be reached through Apache (public/.htaccess allows it again).
+Require all denied

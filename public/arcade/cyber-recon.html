@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CYBER-RECON - Arcade Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-main: #0f1117;
+      --bg-panel: #171a23;
+      --bg-card: #1e2330;
+      --bg-hover: #262c3d;
+      --border: #2a3042;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #6c5ce7;
+      --accent-hover: #7d6ff0;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(23, 26, 35, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #00f3ff, #ff0055);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .breadcrumb {
+      color: var(--text-muted);
+      font-size: 13px;
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .breadcrumb { display: inline-flex; align-items: center; gap: 6px; }
+    }
+
+    .top-stats-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .top-stats-pill strong { color: var(--text-main); }
+
+    /* Main Workspace Layout */
+    .page-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .page-shell { grid-template-columns: 1fr; padding: 16px; }
+    }
+
+    /* Left Column */
+    .left-column { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+    .game-stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-viewport {
+      position: relative;
+      background: #060913;
+      width: 100%;
+      height: 760px;
+      overflow: hidden;
+    }
+
+    .game-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .game-stage-card:fullscreen {
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      background: #060913;
+    }
+
+    .game-stage-card:fullscreen .game-viewport {
+      flex: 1;
+      height: auto;
+    }
+
+    @media (max-width: 560px) {
+      .game-viewport { height: 680px; }
+    }
+
+    /* Action Bar Below Game Stage */
+    .game-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+    }
+
+    .game-title-meta h2 { margin: 0; font-size: 17px; font-weight: 700; }
+    .game-title-meta span { font-size: 12px; color: var(--text-muted); }
+
+    .action-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover { background: var(--bg-hover); border-color: #3c4560; }
+
+    .tool-btn.active {
+      background: rgba(108, 92, 231, 0.2);
+      border-color: var(--accent);
+      color: #c4b5fd;
+    }
+
+    /* Info Card */
+    .info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .info-card h3 { margin: 0 0 10px; font-size: 16px; }
+    .info-card p { margin: 0 0 10px; color: var(--text-muted); line-height: 1.6; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .tag {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    /* Right Column: Scoreboard, Stats & Leaderboard */
+    .right-column { display: flex; flex-direction: column; gap: 18px; }
+
+    .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .panel-header h3 { margin: 0; font-size: 15px; font-weight: 700; }
+
+    .rank-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value { font-size: 20px; font-weight: 800; color: #fff; }
+
+    .leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .lb-row.is-you { border-color: var(--accent); background: rgba(108, 92, 231, 0.14); }
+    .lb-left { display: flex; align-items: center; gap: 10px; }
+
+    .lb-pos {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      background: #2b3246;
+      color: #e5e7eb;
+    }
+
+    .lb-row:nth-child(1) .lb-pos { background: #f59e0b; color: #111827; }
+    .lb-row:nth-child(2) .lb-pos { background: #9ca3af; color: #111827; }
+    .lb-row:nth-child(3) .lb-pos { background: #b45309; color: #fff; }
+
+    .lb-name { font-weight: 600; }
+    .lb-sub { font-size: 11px; color: var(--text-muted); }
+    .lb-score { font-weight: 800; color: #fff; font-size: 14px; }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand-group">
+      <a class="brand-logo" href="#">
+        <span>ARCADE HUB</span>
+        <span class="brand-badge">RECON</span>
+      </a>
+      <div class="breadcrumb">
+        <span>Games</span>
+        <span>/</span>
+        <span>Tactical</span>
+        <span>/</span>
+        <strong style="color:#e5e7eb;">CYBER-RECON // Overwatch</strong>
+      </div>
+    </div>
+
+    <div class="top-stats-pill">
+      <span>Best: <strong id="topBest">0</strong></span>
+      <span>•</span>
+      <span>Total Pts: <strong id="topTotalPoints">0</strong></span>
+      <span>•</span>
+      <span>Today: <strong id="topTodayPoints">0</strong></span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- LEFT COLUMN: CYBER-RECON Game + Toolbar + How-to-Play -->
+    <section class="left-column">
+      <div class="game-stage-card" id="gameStageCard">
+        <div class="game-viewport">
+          <iframe
+            id="gameFrame"
+            class="game-frame"
+            title="CYBER-RECON Overwatch"
+            allow="autoplay; fullscreen"
+          ></iframe>
+        </div>
+
+        <div class="game-action-bar">
+          <div class="game-title-meta">
+            <h2>CYBER-RECON // Overwatch</h2>
+            <span>Aim with Mouse/Touch • Click/Tap to Fire • Space / Right-Click Zoom • B Bio-Scan</span>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" class="tool-btn" id="shareBtn" title="Share Score & Link">
+              <span>🔗</span>
+              <span>Share</span>
+            </button>
+            <button type="button" class="tool-btn" id="fullscreenBtn" title="Toggle Fullscreen">
+              <span>⛶</span>
+              <span id="fullscreenLabel">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Info -->
+      <div class="info-card">
+        <h3>How to Play</h3>
+        <p>
+          Study the <strong>Wanted Target</strong> dossier, locate the matching operative in the moving crowd,
+          and fire without hitting civilians. Use <strong>Space</strong> (or right-click) for scope zoom and <strong>B</strong>
+          for a brief bio-scan highlight.
+        </p>
+        <div class="tag-row">
+          <span class="tag">Tactical Sniper</span>
+          <span class="tag">6 Sectors</span>
+          <span class="tag">Procedural Audio</span>
+          <span class="tag">Laravel Ready</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Scoreboard & Leaderboard -->
+    <aside class="right-column">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>Your Player Stats</h3>
+          <span class="rank-pill" id="bestRewardBadge">Rank #4</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-label">Best Score</div>
+            <div class="stat-value" id="bestScoreStat">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Total Points</div>
+            <div class="stat-value" id="totalPointsStat">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Today's Points</div>
+            <div class="stat-value" id="todayPointsStat">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Last Sector</div>
+            <div class="stat-value" id="bestResultStat">0</div>
+          </div>
+        </div>
+        <div style="margin-top:10px; font-size:12px; color:var(--text-muted);" id="pointStatusNote">
+          Clear a sector with a new Best Score to earn +1 Total Point.
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>Leaderboard &amp; Ranking</h3>
+          <span style="font-size:12px; color:var(--text-muted);">Live Best Score</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <!-- Untouched CYBER-RECON Source (with postMessage hooks for hub scoreboard) -->
+  <template id="cyberReconSource">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER-RECON // Tactical Target Identification</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon-cyan: #00f3ff;
+      --neon-magenta: #ff0055;
+      --neon-amber: #ffae00;
+      --neon-green: #00ff88;
+      --bg-dark: #060913;
+      --panel-bg: rgba(10, 18, 36, 0.88);
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-dark);
+      color: #e2f1ff;
+      font-family: 'Share Tech Mono', monospace;
+      overflow-x: hidden; min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    h1, h2, h3, .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .scanlines {
+      position: fixed; inset: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
+      background-size: 100% 4px; pointer-events: none; z-index: 50;
+    }
+    .cyber-grid-bg {
+      background-image:
+        radial-gradient(circle at 50% 20%, rgba(0, 243, 255, 0.12) 0%, transparent 60%),
+        linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+    .hud-panel {
+      background: var(--panel-bg);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.1), inset 0 0 15px rgba(0, 243, 255, 0.05);
+      position: relative; backdrop-filter: blur(8px);
+    }
+    .hud-panel::before, .hud-panel::after {
+      content: ''; position: absolute; width: 12px; height: 12px;
+      border-color: var(--neon-cyan); border-style: solid; pointer-events: none;
+    }
+    .hud-panel::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+    .hud-panel::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+    .cyber-btn {
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.16), rgba(0, 120, 255, 0.22));
+      border: 1px solid var(--neon-cyan); color: var(--neon-cyan);
+      text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.2s ease;
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.2); cursor: pointer;
+    }
+    .cyber-btn:hover:not(:disabled) {
+      background: var(--neon-cyan); color: #040812;
+      box-shadow: 0 0 22px rgba(0, 243, 255, 0.75); transform: translateY(-1px);
+    }
+    .cyber-btn:active:not(:disabled) { transform: translateY(1px); }
+    .cyber-btn:disabled { opacity: 0.4; cursor: not-allowed; border-color: #475569; color: #64748b; box-shadow: none; }
+    .cyber-btn-danger {
+      background: linear-gradient(135deg, rgba(255, 0, 85, 0.16), rgba(160, 0, 50, 0.24));
+      border: 1px solid var(--neon-magenta); color: var(--neon-magenta);
+      box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
+    }
+    .cyber-btn-danger:hover:not(:disabled) {
+      background: var(--neon-magenta); color: #ffffff;
+      box-shadow: 0 0 22px rgba(255, 0, 85, 0.75);
+    }
+    #canvas-container {
+      position: relative; width: 100%; height: 58vh; min-height: 320px; max-height: 460px;
+      border: 1px solid rgba(0, 243, 255, 0.45); box-shadow: 0 0 30px rgba(0, 243, 255, 0.15);
+      overflow: hidden; background: #050811; cursor: none; touch-action: none;
+    }
+    canvas#gameCanvas { display: block; width: 100%; height: 100%; }
+    @keyframes flashRed { 0% { background-color: rgba(255, 0, 85, 0.45); } 100% { background-color: transparent; } }
+    @keyframes flashCyan { 0% { background-color: rgba(0, 243, 255, 0.35); } 100% { background-color: transparent; } }
+    .flash-red { animation: flashRed 0.45s ease-out; }
+    .flash-cyan { animation: flashCyan 0.45s ease-out; }
+  </style>
+</head>
+<body class="cyber-grid-bg">
+  <div class="scanlines"></div>
+
+  <header class="w-full border-b border-cyan-500/30 bg-slate-950/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#00f3ff] animate-pulse"></div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-widest text-cyan-400">
+          CYBER-RECON <span class="text-pink-500">//</span> OVERWATCH
+        </h1>
+        <p class="text-xs text-slate-400 tracking-wider">NEURAL TARGET ACQUISITION &amp; ELIMINATION SYSTEM</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div id="header-score-display" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded bg-slate-900 border border-cyan-500/30 text-xs">
+        <span class="text-slate-400">TOTAL SCORE:</span>
+        <span id="total-score-val" class="text-cyan-300 font-bold text-sm">0</span>
+      </div>
+      <button id="btn-audio-toggle" class="cyber-btn px-3 py-2 rounded text-xs font-bold flex items-center gap-1.5" title="Toggle Sound Effects">
+        <span id="audio-icon">🔊</span> <span id="audio-label">SFX: ON</span>
+      </button>
+      <button id="btn-level-select-nav" class="cyber-btn px-3 py-2 rounded text-xs font-bold">
+        SECTORS / LEVELS
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-4 flex flex-col justify-center z-10">
+    <section id="screen-levels" class="hud-panel rounded-xl p-5 sm:p-6 max-w-5xl mx-auto w-full">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-cyan-500/25 pb-4 mb-5">
+        <div>
+          <span class="text-xs text-pink-500 tracking-widest font-bold">MISSION DIRECTORY</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">SELECT DEPLOYMENT SECTOR</h2>
+          <p class="text-slate-300 text-sm mt-1">Study the target avatar dossier, locate the match in the crowd, and neutralize without civilian casualties.</p>
+        </div>
+        <button id="btn-reset-progress" class="cyber-btn cyber-btn-danger px-3 py-2 rounded text-xs self-start sm:self-center">
+          RESET UNLOCKS
+        </button>
+      </div>
+      <div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section id="screen-game" class="hidden flex-col gap-3 w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div class="hud-panel rounded-xl p-3 lg:col-span-6 flex items-center gap-4 border-pink-500/50">
+          <div class="relative shrink-0">
+            <canvas id="targetPortraitCanvas" width="110" height="125" class="rounded-lg border-2 border-pink-500 bg-slate-900 shadow-[0_0_15px_rgba(255,0,85,0.4)]"></canvas>
+            <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-pink-600 text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-widest whitespace-nowrap">
+              WANTED TARGET
+            </span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-pink-400 font-bold tracking-widest">TARGET DOSSIER</span>
+              <span id="hud-targets-left" class="text-xs bg-pink-500/20 border border-pink-500/50 text-pink-300 px-2 py-0.5 rounded font-bold">
+                REMAINING: 1/1
+              </span>
+            </div>
+            <h3 id="target-codename" class="text-lg font-bold text-white truncate mt-0.5">VIPER-07</h3>
+            <div id="target-traits-list" class="grid grid-cols-2 gap-1.5 mt-2 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="hud-panel rounded-xl p-3 lg:col-span-6 flex flex-col justify-between gap-2">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-900/90 border border-cyan-500/25 rounded-lg p-2">
+              <div class="text-[10px] text-slate-400 tracking-wider">SECTOR</div>
+              <div id="hud-level-num" class="font-orbitron text-base font-bold text-cyan-400">LVL 01</div>
+            </div>
+            <div class="bg-slate-900/90 border border-cyan-500/25 rounded-lg p-2">
+              <div class="text-[10px] text-slate-400 tracking-wider">TIME REMAINING</div>
+              <div id="hud-timer" class="font-orbitron text-base font-bold text-emerald-400">45.0s</div>
+            </div>
+            <div class="bg-slate-900/90 border border-cyan-500/25 rounded-lg p-2">
+              <div class="text-[10px] text-slate-400 tracking-wider">ROE INTEGRITY</div>
+              <div id="hud-lives" class="font-orbitron text-base font-bold text-pink-500">❤❤❤</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-cyan-500/20">
+            <div class="flex items-center gap-2">
+              <button id="btn-toggle-zoom" class="cyber-btn px-3 py-1.5 rounded text-xs font-bold">
+                🔭 SCOPE ZOOM [SPACE]
+              </button>
+              <button id="btn-scan-pulse" class="cyber-btn px-3 py-1.5 rounded text-xs font-bold" title="Highlights matching outfit color briefly">
+                📡 BIO-SCAN (<span id="scan-charges">2</span>)
+              </button>
+            </div>
+            <div class="text-[11px] text-slate-400 hidden sm:block">
+              AIM: <span class="text-cyan-300">MOUSE/TOUCH</span> • FIRE: <span class="text-pink-400">CLICK/TAP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="canvas-container" class="rounded-xl">
+        <canvas id="gameCanvas"></canvas>
+        <div id="screen-flash" class="absolute inset-0 pointer-events-none"></div>
+        <div id="hud-toast" class="hidden absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded bg-slate-950/90 border border-pink-500 text-pink-400 text-xs sm:text-sm font-bold tracking-widest pointer-events-none shadow-lg">
+          WARNING: CIVILIAN CASUALTY!
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-overlay" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-40 flex items-center justify-center p-4">
+    <div class="hud-panel rounded-2xl p-6 max-w-md w-full text-center border-2" id="modal-box">
+      <div id="modal-badge" class="inline-block px-3 py-1 rounded text-xs font-bold tracking-widest mb-3">MISSION STATUS</div>
+      <h2 id="modal-title" class="text-2xl font-bold text-white mb-2">TARGET NEUTRALIZED</h2>
+      <p id="modal-desc" class="text-slate-300 text-sm mb-5">Clean elimination confirmed. Next sector coordinates decrypted.</p>
+      <div id="modal-stats" class="bg-slate-900/90 border border-cyan-500/30 rounded-xl p-4 mb-5 text-left space-y-2 text-sm">
+        <div class="flex justify-between"><span class="text-slate-400">BASE BOUNTY:</span><span id="stat-base" class="text-cyan-300 font-bold">+1000</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">TIME BONUS:</span><span id="stat-time" class="text-emerald-400 font-bold">+450</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">ACCURACY BONUS:</span><span id="stat-acc" class="text-amber-400 font-bold">+300</span></div>
+        <div class="border-t border-slate-700 pt-2 flex justify-between text-base font-bold">
+          <span class="text-white">SECTOR SCORE:</span><span id="stat-total" class="text-cyan-400">1750</span>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="btn-modal-levels" class="cyber-btn px-4 py-3 rounded-lg text-xs font-bold flex-1">SECTOR MAP</button>
+        <button id="btn-modal-retry" class="cyber-btn cyber-btn-danger px-4 py-3 rounded-lg text-xs font-bold flex-1">RETRY MISSION</button>
+        <button id="btn-modal-next" class="cyber-btn px-4 py-3 rounded-lg text-xs font-bold flex-1 bg-cyan-500/30">NEXT LEVEL ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS = [
+      { id: 1, name: "NEON ALLEYWAY", subtitle: "Low-density pedestrian walkway. Identify the lone operative.", crowdCount: 10, targetCount: 1, timeLimit: 45, speedMultiplier: 0.75, decoySimilarity: 1, scanCharges: 2 },
+      { id: 2, name: "TRANSIT HUB 09", subtitle: "Moderate commuter traffic. Watch closely for matching visors.", crowdCount: 16, targetCount: 1, timeLimit: 45, speedMultiplier: 1.0, decoySimilarity: 2, scanCharges: 2 },
+      { id: 3, name: "SKYBRIDGE PLAZA", subtitle: "High-speed crowd movement with lookalike syndicate decoys.", crowdCount: 22, targetCount: 1, timeLimit: 40, speedMultiplier: 1.25, decoySimilarity: 2, scanCharges: 2 },
+      { id: 4, name: "SYNTH-MARKET", subtitle: "Dense crowd. Decoys share 3 out of 4 visual traits!", crowdCount: 28, targetCount: 1, timeLimit: 40, speedMultiplier: 1.35, decoySimilarity: 3, scanCharges: 1 },
+      { id: 5, name: "CHROME CITADEL", subtitle: "Twin operatives spotted! Neutralize BOTH identical targets.", crowdCount: 26, targetCount: 2, timeLimit: 50, speedMultiplier: 1.3, decoySimilarity: 3, scanCharges: 1 },
+      { id: 6, name: "OMEGA NEXUS", subtitle: "Maximum alert! Fast-moving crowd, 2 targets, tight clock.", crowdCount: 34, targetCount: 2, timeLimit: 45, speedMultiplier: 1.55, decoySimilarity: 3, scanCharges: 1 }
+    ];
+
+    const TRAIT_POOL = {
+      hair: [
+        { id: 'mohawk', label: 'Cyber Mohawk', color: '#ff0055' },
+        { id: 'hood', label: 'Stealth Hood', color: '#334155' },
+        { id: 'helmet', label: 'Recon Helmet', color: '#e2e8f0' },
+        { id: 'bob', label: 'Neon Bob Cut', color: '#00f3ff' },
+        { id: 'spiky', label: 'Gold Spikes', color: '#ffbe0b' }
+      ],
+      visor: [
+        { id: 'cyclops', label: 'Red Laser Visor', color: '#ff2a55' },
+        { id: 'shades', label: 'Cyan Holo-Shades', color: '#00f3ff' },
+        { id: 'none', label: 'No Eyewear', color: '#94a3b8' },
+        { id: 'goggles', label: 'Amber Goggles', color: '#ff9e00' }
+      ],
+      jacket: [
+        { id: 'crimson', label: 'Crimson Trench', color: '#dc2626', trim: '#fca5a5' },
+        { id: 'cobalt', label: 'Cobalt Armor', color: '#2563eb', trim: '#93c5fd' },
+        { id: 'emerald', label: 'Toxic Runner', color: '#059669', trim: '#6ee7b7' },
+        { id: 'violet', label: 'Void Suit', color: '#7c3aed', trim: '#c4b5fd' },
+        { id: 'amber', label: 'Hazard Parka', color: '#d97706', trim: '#fde68a' }
+      ],
+      accessory: [
+        { id: 'scarf', label: 'Neon Scarf', color: '#00ff88' },
+        { id: 'pack', label: 'Jet-Pack Unit', color: '#38bdf8' },
+        { id: 'badge', label: 'Gold Crest', color: '#facc15' },
+        { id: 'none', label: 'No Gear', color: '#64748b' }
+      ],
+      skin: ['#f1c27d', '#e0ac69', '#8d5524', '#c68642', '#ffdbac']
+    };
+
+    const CODENAMES = [
+      "GHOST-09", "VIPER-X", "KRAKEN-4", "NEON-SHADE", "ZERO-COOL",
+      "SPECTRE-7", "COBALT-FOX", "SYNTH-WOLF", "PHANTOM-V", "BLADE-12"
+    ];
+
+    class SoundFX {
+      constructor() { this.enabled = true; this.ctx = null; }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playTone(freq, endFreq, duration, type = 'sine', volume = 0.2) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + duration);
+        gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + duration);
+      }
+      shoot() { this.playTone(950, 90, 0.24, 'sawtooth', 0.28); this.playTone(320, 45, 0.28, 'square', 0.2); }
+      targetHit() { this.playTone(587.33, 880, 0.14, 'triangle', 0.25); setTimeout(() => this.playTone(880, 1318.5, 0.22, 'sine', 0.25), 90); }
+      civilianHit() { this.playTone(150, 95, 0.35, 'sawtooth', 0.3); setTimeout(() => this.playTone(130, 80, 0.35, 'square', 0.25), 110); }
+      scanPulse() { this.playTone(220, 1200, 0.45, 'sine', 0.22); }
+      uiClick() { this.playTone(800, 1100, 0.06, 'sine', 0.12); }
+    }
+    const sfx = new SoundFX();
+
+    const STORAGE_KEY = 'cyber_recon_save_v1';
+    let saveState = { unlockedLevel: 1, totalScore: 0, highScores: {} };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) saveState = { ...saveState, ...JSON.parse(raw) };
+      } catch (e) {}
+      updateHeaderScore();
+    }
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveState)); } catch (e) {}
+      updateHeaderScore();
+    }
+    function updateHeaderScore() {
+      document.getElementById('total-score-val').textContent = saveState.totalScore.toLocaleString();
+    }
+
+    const game = {
+      active: false, currentLevel: LEVELS[0], targetDNA: null, entities: [], particles: [], floatingTexts: [],
+      timeLeft: 45, lives: 3, shotsFired: 0, targetsEliminated: 0, mouse: { x: 0, y: 0, active: false },
+      zoomed: false, scanActiveTimer: 0, scanCharges: 2, lastTimestamp: 0, animFrameId: null
+    };
+
+    function generateRandomDNA() {
+      return {
+        hair: TRAIT_POOL.hair[Math.floor(Math.random() * TRAIT_POOL.hair.length)],
+        visor: TRAIT_POOL.visor[Math.floor(Math.random() * TRAIT_POOL.visor.length)],
+        jacket: TRAIT_POOL.jacket[Math.floor(Math.random() * TRAIT_POOL.jacket.length)],
+        accessory: TRAIT_POOL.accessory[Math.floor(Math.random() * TRAIT_POOL.accessory.length)],
+        skin: TRAIT_POOL.skin[Math.floor(Math.random() * TRAIT_POOL.skin.length)]
+      };
+    }
+    function isSameDNA(a, b) {
+      return a.hair.id === b.hair.id && a.visor.id === b.visor.id && a.jacket.id === b.jacket.id && a.accessory.id === b.accessory.id;
+    }
+    function generateDecoyDNA(targetDNA, maxSimilarity) {
+      let candidate, attempts = 0;
+      do {
+        candidate = generateRandomDNA();
+        const keys = ['hair', 'visor', 'jacket', 'accessory'].sort(() => Math.random() - 0.5);
+        const sharedCount = Math.floor(Math.random() * (maxSimilarity + 1));
+        for (let i = 0; i < sharedCount; i++) candidate[keys[i]] = targetDNA[keys[i]];
+        attempts++;
+      } while (isSameDNA(candidate, targetDNA) && attempts < 30);
+      if (isSameDNA(candidate, targetDNA)) {
+        candidate.visor = TRAIT_POOL.visor.filter(v => v.id !== targetDNA.visor.id)[0];
+      }
+      return candidate;
+    }
+
+    function drawAvatarCharacter(ctx, dna, x, y, scale = 1, walkPhase = 0, facing = 1, isPortrait = false) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+      const bobY = isPortrait ? 0 : Math.abs(Math.sin(walkPhase)) * -3.5;
+      const legSwing = isPortrait ? 0 : Math.sin(walkPhase) * 9;
+      if (!isPortrait) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath(); ctx.ellipse(0, 38, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.translate(0, bobY);
+      if (dna.accessory.id === 'pack') {
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = dna.accessory.color; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(-15, -8, 30, 24, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = dna.accessory.color; ctx.fillRect(-11, 13, 6, 4); ctx.fillRect(5, 13, 6, 4);
+      }
+      if (!isPortrait) {
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-6, 15); ctx.lineTo(-7 - legSwing * 0.5, 35); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(6, 15); ctx.lineTo(7 + legSwing * 0.5, 35); ctx.stroke();
+        ctx.fillStyle = dna.jacket.trim;
+        ctx.fillRect(-10 - legSwing * 0.5, 33, 7, 3); ctx.fillRect(4 + legSwing * 0.5, 33, 7, 3);
+      }
+      ctx.fillStyle = dna.jacket.color; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(-14, -10, 28, 28, 6); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = dna.jacket.trim; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(0, 17); ctx.stroke();
+      if (dna.accessory.id === 'badge') {
+        ctx.fillStyle = dna.accessory.color; ctx.beginPath(); ctx.arc(6, -1, 3.8, 0, Math.PI * 2); ctx.fill();
+      }
+      if (dna.accessory.id === 'scarf') {
+        ctx.fillStyle = dna.accessory.color; ctx.beginPath(); ctx.roundRect(-13, -12, 26, 7, 3); ctx.fill();
+        const tailWave = isPortrait ? 0 : Math.sin(walkPhase * 1.5) * 3;
+        ctx.beginPath(); ctx.moveTo(7 * facing, -8); ctx.lineTo(15 * facing, 2 + tailWave); ctx.lineTo(10 * facing, 4 + tailWave); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = dna.skin; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, -22, 11.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = dna.hair.color;
+      if (dna.hair.id === 'mohawk') {
+        ctx.beginPath(); ctx.moveTo(-4, -32); ctx.lineTo(0, -44); ctx.lineTo(4, -32); ctx.closePath(); ctx.fill();
+      } else if (dna.hair.id === 'hood') {
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -22, 13.5, Math.PI * 0.85, Math.PI * 2.15); ctx.stroke();
+        ctx.fillStyle = 'rgba(51, 65, 85, 0.55)'; ctx.fill();
+      } else if (dna.hair.id === 'helmet') {
+        ctx.beginPath(); ctx.arc(0, -24, 13, Math.PI, 0); ctx.fill(); ctx.strokeStyle = '#00f3ff'; ctx.lineWidth = 1.5; ctx.stroke();
+      } else if (dna.hair.id === 'bob') {
+        ctx.beginPath(); ctx.arc(0, -23, 13, Math.PI * 0.9, Math.PI * 2.1); ctx.lineTo(13, -15); ctx.lineTo(-13, -15); ctx.closePath(); ctx.fill();
+      } else if (dna.hair.id === 'spiky') {
+        ctx.beginPath(); ctx.moveTo(-11, -28); ctx.lineTo(-8, -39); ctx.lineTo(-2, -33); ctx.lineTo(2, -41); ctx.lineTo(7, -32); ctx.lineTo(11, -38); ctx.lineTo(11, -27); ctx.closePath(); ctx.fill();
+      }
+      const eyeOffsetX = isPortrait ? 0 : facing * 2;
+      if (dna.visor.id === 'cyclops') {
+        ctx.fillStyle = dna.visor.color; ctx.shadowColor = dna.visor.color; ctx.shadowBlur = 6;
+        ctx.fillRect(-9 + eyeOffsetX, -25, 18, 4.5); ctx.shadowBlur = 0;
+      } else if (dna.visor.id === 'shades') {
+        ctx.fillStyle = dna.visor.color; ctx.fillRect(-9 + eyeOffsetX, -25, 8, 5); ctx.fillRect(1 + eyeOffsetX, -25, 8, 5);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.strokeRect(-9 + eyeOffsetX, -25, 8, 5); ctx.strokeRect(1 + eyeOffsetX, -25, 8, 5);
+      } else if (dna.visor.id === 'goggles') {
+        ctx.fillStyle = dna.visor.color; ctx.beginPath(); ctx.arc(-4.5 + eyeOffsetX, -22.5, 4, 0, Math.PI * 2); ctx.arc(4.5 + eyeOffsetX, -22.5, 4, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-4 + eyeOffsetX, -22, 1.6, 0, Math.PI * 2); ctx.arc(4 + eyeOffsetX, -22, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    const screenLevels = document.getElementById('screen-levels');
+    const screenGame = document.getElementById('screen-game');
+    const levelsGrid = document.getElementById('levels-grid');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const portraitCanvas = document.getElementById('targetPortraitCanvas');
+    const portraitCtx = portraitCanvas.getContext('2d');
+
+    function renderLevelSelect() {
+      game.active = false;
+      if (game.animFrameId) cancelAnimationFrame(game.animFrameId);
+      screenGame.classList.add('hidden'); screenGame.classList.remove('flex'); screenLevels.classList.remove('hidden');
+      levelsGrid.innerHTML = '';
+      LEVELS.forEach(lvl => {
+        const isUnlocked = lvl.id <= saveState.unlockedLevel;
+        const bestScore = saveState.highScores[lvl.id] || 0;
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-4 border transition-all flex flex-col justify-between gap-3 ${
+          isUnlocked ? 'bg-slate-900/90 border-cyan-500/40 hover:border-cyan-400' : 'bg-slate-950/70 border-slate-800 opacity-60'
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold tracking-widest ${isUnlocked ? 'text-cyan-400' : 'text-slate-500'}">SECTOR 0${lvl.id}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isUnlocked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'}">${isUnlocked ? 'UNLOCKED' : '🔒 LOCKED'}</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">${lvl.name}</h3>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${lvl.subtitle}</p>
+          </div>
+          <div class="space-y-2 pt-2 border-t border-slate-800">
+            <div class="flex justify-between text-[11px] text-slate-300">
+              <span>CROWD: <b>${lvl.crowdCount}</b></span>
+              <span>TARGETS: <b class="text-pink-400">${lvl.targetCount}</b></span>
+              <span>TIME: <b>${lvl.timeLimit}s</b></span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-amber-400">BEST: ${bestScore}</span>
+              <button class="cyber-btn px-3 py-1.5 rounded text-xs font-bold" ${!isUnlocked ? 'disabled' : ''} data-level-id="${lvl.id}">${isUnlocked ? 'DEPLOY ▶' : 'LOCKED'}</button>
+            </div>
+          </div>`;
+        if (isUnlocked) card.querySelector('button').addEventListener('click', () => { sfx.uiClick(); startLevel(lvl.id); });
+        levelsGrid.appendChild(card);
+      });
+    }
+
+    function renderTargetDossier(dna, codename) {
+      portraitCtx.clearRect(0, 0, portraitCanvas.width, portraitCanvas.height);
+      portraitCtx.fillStyle = '#090f20'; portraitCtx.fillRect(0, 0, portraitCanvas.width, portraitCanvas.height);
+      portraitCtx.strokeStyle = 'rgba(255, 0, 85, 0.35)'; portraitCtx.lineWidth = 1.5;
+      portraitCtx.beginPath(); portraitCtx.arc(55, 65, 42, 0, Math.PI * 2); portraitCtx.stroke();
+      drawAvatarCharacter(portraitCtx, dna, 55, 82, 1.55, 0, 1, true);
+      document.getElementById('target-codename').textContent = codename;
+      document.getElementById('target-traits-list').innerHTML = `
+        <div class="bg-slate-900/90 border border-slate-700 px-2 py-1 rounded truncate"><span class="text-slate-400">HEAD:</span> <span class="text-cyan-300 font-bold">${dna.hair.label}</span></div>
+        <div class="bg-slate-900/90 border border-slate-700 px-2 py-1 rounded truncate"><span class="text-slate-400">OPTIC:</span> <span class="text-cyan-300 font-bold">${dna.visor.label}</span></div>
+        <div class="bg-slate-900/90 border border-slate-700 px-2 py-1 rounded truncate"><span class="text-slate-400">SUIT:</span> <span class="text-cyan-300 font-bold">${dna.jacket.label}</span></div>
+        <div class="bg-slate-900/90 border border-slate-700 px-2 py-1 rounded truncate"><span class="text-slate-400">GEAR:</span> <span class="text-cyan-300 font-bold">${dna.accessory.label}</span></div>`;
+    }
+
+    function resizeCanvas() {
+      const container = document.getElementById('canvas-container');
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width; canvas.height = rect.height;
+    }
+
+    function startLevel(levelId) {
+      const level = LEVELS.find(l => l.id === levelId) || LEVELS[0];
+      game.currentLevel = level; game.active = true; game.timeLeft = level.timeLimit; game.lives = 3;
+      game.shotsFired = 0; game.targetsEliminated = 0; game.zoomed = false; game.scanActiveTimer = 0;
+      game.scanCharges = level.scanCharges; game.particles = []; game.floatingTexts = [];
+      screenLevels.classList.add('hidden'); screenGame.classList.remove('hidden'); screenGame.classList.add('flex');
+      document.getElementById('modal-overlay').classList.add('hidden');
+      resizeCanvas();
+      game.targetDNA = generateRandomDNA();
+      const codename = CODENAMES[(level.id + Math.floor(Math.random() * CODENAMES.length)) % CODENAMES.length];
+      renderTargetDossier(game.targetDNA, codename);
+      document.getElementById('hud-level-num').textContent = `LVL 0${level.id}`;
+      document.getElementById('scan-charges').textContent = game.scanCharges;
+      updateHUD();
+
+      game.entities = [];
+      const targetIndices = new Set();
+      while (targetIndices.size < level.targetCount) targetIndices.add(Math.floor(Math.random() * level.crowdCount));
+      const laneRatios = [0.46, 0.59, 0.73, 0.87];
+      const laneScales = [0.78, 0.9, 1.04, 1.18];
+      for (let i = 0; i < level.crowdCount; i++) {
+        const isTarget = targetIndices.has(i);
+        const laneIdx = i % laneRatios.length;
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        game.entities.push({
+          id: i, isTarget,
+          dna: isTarget ? game.targetDNA : generateDecoyDNA(game.targetDNA, level.decoySimilarity),
+          x: Math.random() * canvas.width, laneRatio: laneRatios[laneIdx] + (Math.random() * 0.03 - 0.015),
+          scale: laneScales[laneIdx], vx: dir * (48 + Math.random() * 42) * level.speedMultiplier * laneScales[laneIdx],
+          facing: dir, walkPhase: Math.random() * Math.PI * 2, eliminated: false
+        });
+      }
+      game.mouse.x = canvas.width / 2; game.mouse.y = canvas.height / 2; game.mouse.active = true;
+      game.lastTimestamp = performance.now();
+      if (game.animFrameId) cancelAnimationFrame(game.animFrameId);
+      game.animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function updateHUD() {
+      const timerEl = document.getElementById('hud-timer');
+      timerEl.textContent = `${Math.max(0, game.timeLeft).toFixed(1)}s`;
+      timerEl.className = `font-orbitron text-base font-bold ${game.timeLeft <= 10 ? 'text-pink-500 animate-pulse' : 'text-emerald-400'}`;
+      document.getElementById('hud-lives').textContent = '❤'.repeat(Math.max(0, game.lives)) + '🖤'.repeat(Math.max(0, 3 - game.lives));
+      document.getElementById('hud-targets-left').textContent = `REMAINING: ${game.currentLevel.targetCount - game.targetsEliminated}/${game.currentLevel.targetCount}`;
+    }
+
+    function triggerFlash(type) {
+      const flashEl = document.getElementById('screen-flash');
+      flashEl.className = 'absolute inset-0 pointer-events-none';
+      void flashEl.offsetWidth;
+      flashEl.classList.add(type === 'cyan' ? 'flash-cyan' : 'flash-red');
+    }
+    function showToast(msg) {
+      const toast = document.getElementById('hud-toast');
+      toast.textContent = msg; toast.classList.remove('hidden');
+      clearTimeout(toast._timer); toast._timer = setTimeout(() => toast.classList.add('hidden'), 1600);
+    }
+    function spawnParticles(x, y, color, count = 22) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2, speed = 40 + Math.random() * 180;
+        game.particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 0.5 + Math.random() * 0.35, maxLife: 0.85, color, size: 2 + Math.random() * 3 });
+      }
+    }
+
+    function fireShot(clientX, clientY) {
+      if (!game.active) return;
+      const rect = canvas.getBoundingClientRect();
+      const worldX = clientX - rect.left, worldY = clientY - rect.top;
+      game.mouse.x = worldX; game.mouse.y = worldY;
+      sfx.shoot(); game.shotsFired++;
+
+      const sortedFrontToBack = [...game.entities].filter(e => !e.eliminated).sort((a, b) => b.laneRatio - a.laneRatio);
+      let hitEntity = null;
+      for (const ent of sortedFrontToBack) {
+        const entY = ent.laneRatio * canvas.height;
+        if (worldX >= ent.x - 19 * ent.scale && worldX <= ent.x + 19 * ent.scale && worldY >= entY - 44 * ent.scale && worldY <= entY + 38 * ent.scale) {
+          hitEntity = ent; break;
+        }
+      }
+      if (hitEntity) {
+        const hitY = hitEntity.laneRatio * canvas.height - 10;
+        if (hitEntity.isTarget) {
+          hitEntity.eliminated = true; game.targetsEliminated++;
+          sfx.targetHit(); triggerFlash('cyan'); spawnParticles(hitEntity.x, hitY, '#00f3ff', 30);
+          game.floatingTexts.push({ x: hitEntity.x, y: hitY - 25, text: 'TARGET NEUTRALIZED!', color: '#00f3ff', life: 1.2 });
+          updateHUD();
+          if (game.targetsEliminated >= game.currentLevel.targetCount) setTimeout(() => endMission(true), 550);
+        } else {
+          game.lives--; game.timeLeft = Math.max(0, game.timeLeft - 5);
+          sfx.civilianHit(); triggerFlash('red'); spawnParticles(hitEntity.x, hitY, '#ff0055', 22);
+          showToast('CIVILIAN HIT! -1 INTEGRITY & -5.0s PENALTY');
+          game.floatingTexts.push({ x: hitEntity.x, y: hitY - 25, text: 'CIVILIAN! -5s', color: '#ff0055', life: 1.2 });
+          updateHUD();
+          if (game.lives <= 0) setTimeout(() => endMission(false, 'Too many civilian casualties. Rules of Engagement violated.'), 400);
+        }
+      } else {
+        spawnParticles(worldX, worldY, '#94a3b8', 8);
+      }
+    }
+
+    function activateBioScan() {
+      if (!game.active || game.scanCharges <= 0 || game.scanActiveTimer > 0) return;
+      game.scanCharges--; game.scanActiveTimer = 3.0;
+      document.getElementById('scan-charges').textContent = game.scanCharges;
+      sfx.scanPulse(); showToast('BIO-SCANNER ACTIVE: SUIT SIGNATURES HIGHLIGHTED');
+    }
+    function toggleZoom() {
+      if (!game.active) return;
+      game.zoomed = !game.zoomed; sfx.uiClick();
+      document.getElementById('btn-toggle-zoom').textContent = game.zoomed ? '🔭 ZOOM: 1.65X [ON]' : '🔭 SCOPE ZOOM [SPACE]';
+    }
+
+    function endMission(success, failReason = 'Mission timer expired before target extraction.') {
+      game.active = false;
+      if (game.animFrameId) cancelAnimationFrame(game.animFrameId);
+      const overlay = document.getElementById('modal-overlay');
+      const badge = document.getElementById('modal-badge'), title = document.getElementById('modal-title');
+      const desc = document.getElementById('modal-desc'), statsBox = document.getElementById('modal-stats');
+      const nextBtn = document.getElementById('btn-modal-next');
+      overlay.classList.remove('hidden');
+
+      if (success) {
+        const baseScore = 1000 * game.currentLevel.id;
+        const timeBonus = Math.round(game.timeLeft * 25);
+        const accBonus = Math.round(500 * (game.currentLevel.targetCount / Math.max(1, game.shotsFired)));
+        const sectorTotal = baseScore + timeBonus + accBonus;
+        if (game.currentLevel.id < LEVELS.length) {
+          saveState.unlockedLevel = Math.max(saveState.unlockedLevel, game.currentLevel.id + 1);
+          nextBtn.classList.remove('hidden');
+        } else { nextBtn.classList.add('hidden'); }
+        const prevBest = saveState.highScores[game.currentLevel.id] || 0;
+        if (sectorTotal > prevBest) {
+          saveState.totalScore += (sectorTotal - prevBest);
+          saveState.highScores[game.currentLevel.id] = sectorTotal;
+        }
+        saveProgress();
+        badge.textContent = 'SECTOR SECURED';
+        badge.className = 'inline-block px-3 py-1 rounded text-xs font-bold tracking-widest mb-3 bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
+        title.textContent = 'MISSION ACCOMPLISHED';
+        title.className = 'text-2xl font-bold text-cyan-400 mb-2';
+        desc.textContent = game.currentLevel.id < LEVELS.length ? `Target eliminated. Sector 0${game.currentLevel.id + 1} has been unlocked!` : 'All sectors cleared! You are an elite Cyber-Recon Overwatch operative.';
+        statsBox.classList.remove('hidden');
+        document.getElementById('stat-base').textContent = `+${baseScore}`;
+        document.getElementById('stat-time').textContent = `+${timeBonus}`;
+        document.getElementById('stat-acc').textContent = `+${accBonus}`;
+        document.getElementById('stat-total').textContent = sectorTotal.toLocaleString();
+        parent.postMessage({ type: 'cyberrecon:score', score: sectorTotal, totalScore: saveState.totalScore, won: true }, '*');
+      } else {
+        badge.textContent = 'MISSION ABORTED';
+        badge.className = 'inline-block px-3 py-1 rounded text-xs font-bold tracking-widest mb-3 bg-pink-500/20 text-pink-400 border border-pink-500/50';
+        title.textContent = 'MISSION FAILED';
+        title.className = 'text-2xl font-bold text-pink-500 mb-2';
+        desc.textContent = failReason;
+        statsBox.classList.add('hidden'); nextBtn.classList.add('hidden');
+        parent.postMessage({ type: 'cyberrecon:end', score: 0, totalScore: saveState.totalScore, won: false }, '*');
+      }
+    }
+
+    function drawCyberpunkBackdrop() {
+      const w = canvas.width, h = canvas.height;
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.45);
+      skyGrad.addColorStop(0, '#040711'); skyGrad.addColorStop(1, '#0d1b38');
+      ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, w, h * 0.45);
+      const bWidth = w / 14;
+      for (let i = 0; i < 14; i++) {
+        const bh = 55 + ((i * 37) % 95), bx = i * bWidth, by = h * 0.43 - bh;
+        ctx.fillStyle = i % 2 === 0 ? '#091124' : '#0c1630'; ctx.fillRect(bx + 2, by, bWidth - 4, bh);
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(0, 243, 255, 0.35)' : 'rgba(255, 0, 85, 0.3)'; ctx.fillRect(bx + 4, by, bWidth - 8, 2);
+      }
+      const floorGrad = ctx.createLinearGradient(0, h * 0.42, 0, h);
+      floorGrad.addColorStop(0, '#0b1326'); floorGrad.addColorStop(1, '#121e3a');
+      ctx.fillStyle = floorGrad; ctx.fillRect(0, h * 0.42, w, h * 0.58);
+      [0.42, 0.53, 0.66, 0.80, 0.94].forEach((ratio, idx) => {
+        ctx.strokeStyle = idx === 0 ? 'rgba(0, 243, 255, 0.5)' : 'rgba(0, 243, 255, 0.14)';
+        ctx.lineWidth = idx === 0 ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(0, h * ratio); ctx.lineTo(w, h * ratio); ctx.stroke();
+      });
+    }
+
+    function drawSniperReticle() {
+      if (!game.mouse.active) return;
+      const { x, y } = game.mouse;
+      ctx.save();
+      if (game.zoomed) {
+        const grad = ctx.createRadialGradient(x, y, 110, x, y, Math.max(canvas.width, canvas.height) * 0.75);
+        grad.addColorStop(0, 'rgba(0, 243, 255, 0.04)'); grad.addColorStop(0.35, 'rgba(4, 8, 18, 0.65)'); grad.addColorStop(1, 'rgba(2, 4, 10, 0.94)');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      const radius = game.zoomed ? 54 : 34;
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 0, 85, 0.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.65)'; ctx.beginPath();
+      ctx.moveTo(x - radius - 14, y); ctx.lineTo(x - 10, y); ctx.moveTo(x + 10, y); ctx.lineTo(x + radius + 14, y);
+      ctx.moveTo(x, y - radius - 14); ctx.lineTo(x, y - 10); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + radius + 14);
+      ctx.stroke();
+      ctx.fillStyle = '#ff0055'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(0, 243, 255, 0.85)'; ctx.font = '10px "Share Tech Mono", monospace';
+      ctx.fillText(`X:${Math.round(x)} Y:${Math.round(y)}`, x + radius + 8, y - 6);
+      if (game.zoomed) { ctx.fillStyle = '#ff0055'; ctx.fillText('OPTIC 1.65X', x + radius + 8, y + 8); }
+      ctx.restore();
+    }
+
+    function gameLoop(timestamp) {
+      if (!game.active) return;
+      const dt = Math.min(0.05, (timestamp - game.lastTimestamp) / 1000);
+      game.lastTimestamp = timestamp;
+      game.timeLeft -= dt;
+      if (game.scanActiveTimer > 0) game.scanActiveTimer -= dt;
+      updateHUD();
+      if (game.timeLeft <= 0) { endMission(false, 'Time expired! The target slipped into the underground network.'); return; }
+      for (const ent of game.entities) {
+        if (ent.eliminated) continue;
+        ent.x += ent.vx * dt; ent.walkPhase += Math.abs(ent.vx) * dt * 0.14;
+        if (ent.vx > 0 && ent.x > canvas.width + 35) ent.x = -35;
+        else if (ent.vx < 0 && ent.x < -35) ent.x = canvas.width + 35;
+      }
+      game.particles = game.particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; return p.life > 0; });
+      game.floatingTexts = game.floatingTexts.filter(ft => { ft.y -= 28 * dt; ft.life -= dt; return ft.life > 0; });
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      if (game.zoomed && game.mouse.active) {
+        ctx.translate(game.mouse.x, game.mouse.y); ctx.scale(1.65, 1.65); ctx.translate(-game.mouse.x, -game.mouse.y);
+      }
+      drawCyberpunkBackdrop();
+      const renderOrder = [...game.entities].filter(e => !e.eliminated).sort((a, b) => a.laneRatio - b.laneRatio);
+      for (const ent of renderOrder) {
+        const yPos = ent.laneRatio * canvas.height;
+        if (game.scanActiveTimer > 0 && ent.dna.jacket.id === game.targetDNA.jacket.id) {
+          ctx.save(); ctx.strokeStyle = 'rgba(0, 255, 136, 0.85)'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+          ctx.strokeRect(ent.x - 18 * ent.scale, yPos - 44 * ent.scale, 36 * ent.scale, 82 * ent.scale); ctx.restore();
+        }
+        drawAvatarCharacter(ctx, ent.dna, ent.x, yPos, ent.scale, ent.walkPhase, ent.facing, false);
+      }
+      for (const p of game.particles) { ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); }
+      ctx.globalAlpha = 1;
+      for (const ft of game.floatingTexts) { ctx.globalAlpha = Math.min(1, ft.life); ctx.font = 'bold 13px "Orbitron", sans-serif'; ctx.fillStyle = ft.color; ctx.textAlign = 'center'; ctx.fillText(ft.text, ft.x, ft.y); }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      drawSniperReticle();
+      game.animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('resize', () => { if (game.active) resizeCanvas(); });
+    canvas.addEventListener('mousemove', e => { const rect = canvas.getBoundingClientRect(); game.mouse.x = e.clientX - rect.left; game.mouse.y = e.clientY - rect.top; game.mouse.active = true; });
+    canvas.addEventListener('mouseleave', () => { game.mouse.active = false; });
+    canvas.addEventListener('mousedown', e => { if (e.button === 0) fireShot(e.clientX, e.clientY); else if (e.button === 2) toggleZoom(); });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); if (e.touches.length > 0) fireShot(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+    window.addEventListener('keydown', e => { if (!game.active) return; if (e.code === 'Space') { e.preventDefault(); toggleZoom(); } else if (e.key.toLowerCase() === 'b') activateBioScan(); });
+    document.getElementById('btn-toggle-zoom').addEventListener('click', toggleZoom);
+    document.getElementById('btn-scan-pulse').addEventListener('click', activateBioScan);
+    document.getElementById('btn-level-select-nav').addEventListener('click', () => { sfx.uiClick(); document.getElementById('modal-overlay').classList.add('hidden'); renderLevelSelect(); });
+    document.getElementById('btn-audio-toggle').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('audio-icon').textContent = sfx.enabled ? '🔊' : '🔇';
+      document.getElementById('audio-label').textContent = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
+      if (sfx.enabled) sfx.uiClick();
+    });
+    document.getElementById('btn-reset-progress').addEventListener('click', () => { sfx.uiClick(); saveState = { unlockedLevel: 1, totalScore: 0, highScores: {} }; saveProgress(); renderLevelSelect(); });
+    document.getElementById('btn-modal-levels').addEventListener('click', () => { sfx.uiClick(); document.getElementById('modal-overlay').classList.add('hidden'); renderLevelSelect(); });
+    document.getElementById('btn-modal-retry').addEventListener('click', () => { sfx.uiClick(); startLevel(game.currentLevel.id); });
+    document.getElementById('btn-modal-next').addEventListener('click', () => { sfx.uiClick(); startLevel(Math.min(LEVELS.length, game.currentLevel.id + 1)); });
+    window.onload = function () { loadProgress(); renderLevelSelect(); };
+  </script>
+</body>
+</html>
+  </template>
+
+  <script>
+    (function () {
+      var GAME_ID = "cyber_recon";
+      var QUESTERRA_GAME_ID = "game_cyber_recon";
+      var BEST_SCORE_REWARD_POINTS = 1;
+      var lastQuesterraResult = null;
+
+      var gameFrame = document.getElementById("gameFrame");
+      var srcTemplate = document.getElementById("cyberReconSource");
+      gameFrame.srcdoc = srcTemplate.innerHTML;
+
+      function showToast(text) {
+        var toast = document.getElementById("toastMsg");
+        toast.textContent = text;
+        toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2200);
+      }
+
+      function getTodayKey() {
+        var now = new Date();
+        return now.getFullYear() + "-" +
+          String(now.getMonth() + 1).padStart(2, "0") + "-" +
+          String(now.getDate()).padStart(2, "0");
+      }
+
+      var store = {
+        bestKey: "bestScore_cyberrecon_hub",
+        lastKey: "lastScore_cyberrecon_hub",
+        totalPointsKey: "portal_total_points_hub",
+        todayPointsKey: "portal_today_points_hub",
+        getBest: function () { return parseInt(localStorage.getItem(this.bestKey) || "0", 10) || 0; },
+        setBest: function (v) { localStorage.setItem(this.bestKey, String(v)); },
+        getLast: function () { return parseInt(localStorage.getItem(this.lastKey) || "0", 10) || 0; },
+        setLast: function (v) { localStorage.setItem(this.lastKey, String(v)); },
+        getTotalPoints: function () { return parseInt(localStorage.getItem(this.totalPointsKey) || "0", 10) || 0; },
+        setTotalPoints: function (v) { localStorage.setItem(this.totalPointsKey, String(Math.max(0, v))); },
+        getTodayPointsData: function () {
+          var today = getTodayKey();
+          try {
+            var parsed = JSON.parse(localStorage.getItem(this.todayPointsKey) || "null");
+            if (parsed && parsed.date === today) return parsed;
+          } catch (e) {}
+          return { date: today, points: 0, byGame: {} };
+        },
+        addPortalPoints: function (gameId, delta) {
+          var nextTotal = this.getTotalPoints() + delta;
+          this.setTotalPoints(nextTotal);
+          var todayData = this.getTodayPointsData();
+          todayData.points = (parseInt(todayData.points, 10) || 0) + delta;
+          todayData.byGame = todayData.byGame || {};
+          todayData.byGame[gameId] = (parseInt(todayData.byGame[gameId], 10) || 0) + delta;
+          localStorage.setItem(this.todayPointsKey, JSON.stringify(todayData));
+          return { totalPoints: nextTotal, todayPoints: todayData.points };
+        }
+      };
+
+      function renderScoreboard(bestScore, lastScore, statusNote) {
+        var totalPoints = store.getTotalPoints();
+        var todayPoints = store.getTodayPointsData().points;
+
+        document.getElementById("bestScoreStat").textContent = bestScore.toLocaleString();
+        document.getElementById("totalPointsStat").textContent = totalPoints.toLocaleString();
+        document.getElementById("todayPointsStat").textContent = todayPoints.toLocaleString();
+        document.getElementById("bestResultStat").textContent = lastScore.toLocaleString();
+
+        document.getElementById("topBest").textContent = bestScore.toLocaleString();
+        document.getElementById("topTotalPoints").textContent = totalPoints.toLocaleString();
+        document.getElementById("topTodayPoints").textContent = todayPoints.toLocaleString();
+
+        if (statusNote) {
+          document.getElementById("pointStatusNote").textContent = statusNote;
+        }
+
+        var rivals = [
+          { name: "NovaRunner", score: 8500, isYou: false },
+          { name: "PixelAce", score: 4800, isYou: false },
+          { name: "ZedArcade", score: 1950, isYou: false },
+          { name: "You (Player)", score: bestScore, isYou: true }
+        ];
+        rivals.sort(function (a, b) { return b.score - a.score; });
+
+        var yourIndex = rivals.findIndex(function (r) { return r.isYou; });
+        document.getElementById("bestRewardBadge").textContent = "Rank #" + (yourIndex + 1);
+
+        var listEl = document.getElementById("leaderboardList");
+        listEl.innerHTML = "";
+        rivals.forEach(function (entry, idx) {
+          var row = document.createElement("div");
+          row.className = "lb-row" + (entry.isYou ? " is-you" : "");
+          row.innerHTML =
+            '<div class="lb-left">' +
+              '<span class="lb-pos">' + (idx + 1) + '</span>' +
+              '<div>' +
+                '<div class="lb-name">' + entry.name + '</div>' +
+                '<div class="lb-sub">' + (entry.isYou ? ("Total Pts: " + totalPoints.toLocaleString()) : "Sector Best") + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="lb-score">' + entry.score.toLocaleString() + '</div>';
+          listEl.appendChild(row);
+        });
+      }
+
+      window.addEventListener("message", function (event) {
+        var data = event.data;
+        if (!data || typeof data !== "object") return;
+
+        if (data.type === "cyberrecon:score") {
+          var sectorScore = Number(data.score) || 0;
+          var prevBest = store.getBest();
+          store.setLast(sectorScore);
+
+          var statusMsg;
+          if (sectorScore > prevBest) {
+            store.setBest(sectorScore);
+            store.addPortalPoints(GAME_ID, BEST_SCORE_REWARD_POINTS);
+            statusMsg = "New Best Score (" + sectorScore.toLocaleString() + ")! +" + BEST_SCORE_REWARD_POINTS + " Total Point awarded.";
+            showToast("New Best Score! +" + BEST_SCORE_REWARD_POINTS + " Total Point added.");
+          } else {
+            statusMsg = "Sector cleared (" + sectorScore.toLocaleString() + "). Beat " + prevBest.toLocaleString() + " for +1 Total Point.";
+          }
+
+          var payload = {
+            schema_version: 1,
+            game_id: QUESTERRA_GAME_ID,
+            score: sectorScore,
+            result: "won",
+            best_score: store.getBest(),
+            ended_at: new Date().toISOString()
+          };
+          lastQuesterraResult = payload;
+          window.dispatchEvent(new CustomEvent("questerra:game-result", { detail: payload }));
+          renderScoreboard(store.getBest(), sectorScore, statusMsg);
+        }
+
+        if (data.type === "cyberrecon:end") {
+          var endScore = Number(data.score) || 0;
+          store.setLast(endScore);
+
+          var payloadEnd = {
+            schema_version: 1,
+            game_id: QUESTERRA_GAME_ID,
+            score: endScore,
+            result: "game_over",
+            best_score: store.getBest(),
+            ended_at: new Date().toISOString()
+          };
+          lastQuesterraResult = payloadEnd;
+          window.dispatchEvent(new CustomEvent("questerra:game-result", { detail: payloadEnd }));
+          renderScoreboard(store.getBest(), endScore, "Mission failed. Retry the sector to earn points.");
+        }
+      });
+
+      window.QUESTERRA_GAME = {
+        gameId: QUESTERRA_GAME_ID,
+        getLastResult: function () { return lastQuesterraResult; },
+        onResult: function (callback) {
+          var handler = function (event) { callback(event.detail); };
+          window.addEventListener("questerra:game-result", handler);
+          return function () { window.removeEventListener("questerra:game-result", handler); };
+        }
+      };
+
+      document.getElementById("shareBtn").addEventListener("click", function () {
+        var best = store.getBest();
+        var totalPts = store.getTotalPoints();
+        var shareText = "I hit " + best + " best (" + totalPts + " total pts) in CYBER-RECON! " + window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText).then(function () {
+            showToast("Score & link copied to clipboard!");
+          }).catch(function () {
+            showToast("Copy link: " + window.location.href);
+          });
+        } else {
+          showToast("Copy link: " + window.location.href);
+        }
+      });
+
+      var stageCard = document.getElementById("gameStageCard");
+      var fsBtn = document.getElementById("fullscreenBtn");
+      var fsLabel = document.getElementById("fullscreenLabel");
+
+      fsBtn.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          if (stageCard.requestFullscreen) {
+            stageCard.requestFullscreen().catch(function () {
+              showToast("Fullscreen not supported in this frame");
+            });
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+
+      document.addEventListener("fullscreenchange", function () {
+        var isFs = document.fullscreenElement === stageCard;
+        fsBtn.classList.toggle("active", isFs);
+        fsLabel.textContent = isFs ? "Exit Fullscreen" : "Fullscreen";
+      });
+
+      renderScoreboard(store.getBest(), store.getLast());
+    })();
+  </script>
+<script src="ps-bridge.js" data-game="cyber-recon"></script></body>
+</html>

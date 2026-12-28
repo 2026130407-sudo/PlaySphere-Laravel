@@ -1,0 +1,62 @@
+{
+ "canvas": [
+  864,
+  1152
+ ],
+ "base": [
+  {
+   "id": "base_body",
+   "file": "../../avatars/original/nyx.png",
+   "z": 2
+  }
+ ],
+ "slots": [
+  {
+   "id": "accentdye",
+   "label": "Accent Dye",
+   "z": 5,
+   "items": [
+    {
+     "id": "accent-crimson",
+     "name": "Crimson Accent",
+     "rarity": "uncommon",
+     "desc": "Colourway of Nyx's own accent, recoloured directly from the original painting.",
+     "thumb": "thumbs/accentdye-crimson.png",
+     "files": [
+      "accentdye/crimson.png"
+     ]
+    },
+    {
+     "id": "accent-azure",
+     "name": "Azure Accent",
+     "rarity": "uncommon",
+     "desc": "Colourway of Nyx's own accent, recoloured directly from the original painting.",
+     "thumb": "thumbs/accentdye-azure.png",
+     "files": [
+      "accentdye/azure.png"
+     ]
+    },
+    {
+     "id": "accent-emerald",
+     "name": "Emerald Accent",
+     "rarity": "uncommon",
+     "desc": "Colourway of Nyx's own accent, recoloured directly from the original painting.",
+     "thumb": "thumbs/accentdye-emerald.png",
+     "files": [
+      "accentdye/emerald.png"
+     ]
+    },
+    {
+     "id": "accent-amber",
+     "name": "Amber Accent",
+     "rarity": "uncommon",
+     "desc": "Colourway of Nyx's own accent, recoloured directly from the original painting.",
+     "thumb": "thumbs/accentdye-amber.png",
+     "files": [
+      "accentdye/amber.png"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bingo Neon Hub — PlaySphere</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            hub: {
+              950: '#070a10',
+              900: '#0d121c',
+              850: '#121926',
+              800: '#182233',
+              700: '#25334a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #070a10;
+      color: #e6edf7;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(15, 22, 35, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
+    }
+    .glass-subtle {
+      background: rgba(10, 15, 25, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .btn-hub {
+      transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-hub:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .btn-hub:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .seg-active {
+      background: linear-gradient(135deg, #0891b2, #059669);
+      color: #ffffff;
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.28);
+    }
+    /* Side-by-side No-Scroll Arena Grid */
+    .bingo-arena-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (min-width: 768px) {
+      .bingo-arena-grid {
+        grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      }
+      .ball-call-sticky {
+        position: sticky;
+        top: 4.5rem;
+      }
+    }
+    /* Bingo Ball Styling */
+    .bingo-ball {
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      box-shadow: inset -6px -8px 14px rgba(0, 0, 0, 0.42), inset 4px 5px 10px rgba(255, 255, 255, 0.35), 0 12px 28px rgba(0, 0, 0, 0.55);
+      border: 3px solid rgba(255, 255, 255, 0.85);
+    }
+    .ball-B { background: radial-gradient(circle at 32% 28%, #fb7185, #be123c); color: #fff; }
+    .ball-I { background: radial-gradient(circle at 32% 28%, #38bdf8, #1d4ed8); color: #fff; }
+    .ball-N { background: radial-gradient(circle at 32% 28%, #c084fc, #6d28d9); color: #fff; }
+    .ball-G { background: radial-gradient(circle at 32% 28%, #34d399, #047857); color: #fff; }
+    .ball-O { background: radial-gradient(circle at 32% 28%, #fde047, #d97706); color: #0f172a; }
+
+    /* 5x5 Card Cells */
+    .bingo-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      position: relative;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .bingo-cell:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    .bingo-cell.called-hint {
+      border-color: rgba(251, 191, 36, 0.65);
+      box-shadow: inset 0 0 14px rgba(251, 191, 36, 0.18);
+    }
+    .bingo-cell.dabbed {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.28), rgba(6, 182, 212, 0.22));
+      border-color: #34d399;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.28);
+    }
+    .bingo-cell.dabbed::after {
+      content: '●';
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      font-size: 10px;
+      color: #6ee7b7;
+    }
+    .bingo-cell.win-cell {
+      background: linear-gradient(145deg, #fbbf24, #f59e0b) !important;
+      color: #090d16 !important;
+      border-color: #fef08a !important;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.65);
+    }
+    @keyframes ballPop {
+      0% { transform: scale(0.65) rotate(-18deg); opacity: 0.3; }
+      70% { transform: scale(1.08) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .ball-pop {
+      animation: ballPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shakeErr {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake-err {
+      animation: shakeErr 0.26s ease-in-out;
+    }
+  
+    /* ==========================================
+       STANDARDIZED PLAYSPHERE STATS CARDS (3-CARD)
+       ========================================== */
+    .ps-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .ps-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ps-stat-card {
+      background: #1e2330;
+      border: 1px solid #2a3042;
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+    .ps-stat-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9ca3af;
+    }
+    .ps-stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .ps-stat-sub {
+      font-size: 10px;
+      color: #9ca3af;
+      line-height: 1.25;
+    }
+
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-hub-950 text-slate-100">
+  <!-- Top PlaySphere Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#090d16]/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="font-extrabold tracking-wider text-sm sm:text-base text-white uppercase">PLAYSPHERE</span>
+        <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide rounded-md bg-amber-400 text-slate-950 shrink-0">
+          BINGO 75
+        </span>
+        <span class="hidden md:inline text-xs text-slate-400 truncate">
+          Games / Party / Bingo Neon Hub (Side-by-Side)
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs shrink-0">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg glass-subtle text-slate-300">
+          <span>Mode:</span>
+          <strong id="headerMode" class="text-white font-semibold">Solo + AI</strong>
+          <span class="text-slate-600">•</span>
+          <span>Pattern:</span>
+          <strong id="headerPattern" class="text-cyan-300 font-semibold">Line</strong>
+          <span class="text-slate-600">•</span>
+          <span>Called:</span>
+          <strong id="headerCalledCount" class="text-emerald-300 font-semibold tabular-nums">0/75</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+    <!-- Left / Center Column: Side-by-Side No-Scroll Bingo Stage + Controls + How to Play -->
+    <section class="xl:col-span-8 flex flex-col gap-4">
+      <div id="bingoStageCard" class="glass-card rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+        <!-- Compact Top Telemetry Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl glass-subtle">
+          <div class="flex items-center gap-2.5">
+            <span id="liveDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+            <div>
+              <div id="hudStatusText" class="text-sm font-bold text-white leading-none">Ready to Play</div>
+              <div id="hudSubText" class="text-[11px] text-cyan-300 mt-0.5">Ball call sits beside your card — zero scrolling</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="callNextBtn" type="button" class="btn-hub px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-extrabold uppercase tracking-wider border border-cyan-300/40">
+              Call Ball [Space]
+            </button>
+            <button id="autoCallBtn" type="button" class="btn-hub px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600/60">
+              Auto-Call: OFF
+            </button>
+            <button id="bingoClaimBtn" type="button" class="btn-hub px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:from-amber-300 hover:to-emerald-300 text-slate-950 text-xs font-black uppercase tracking-wider shadow-[0_0_18px_rgba(251,191,36,0.35)]">
+              BINGO! [B]
+            </button>
+          </div>
+        </div>
+
+        <!-- SIDE-BY-SIDE NO-SCROLL BINGO ARENA -->
+        <div class="bingo-arena-grid">
+          <!-- LEFT: Ball Call Stage (Sticky on Desktop/Tablet) -->
+          <div class="ball-call-sticky glass-subtle rounded-2xl p-3.5 border border-cyan-400/20 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Live Ball Call</span>
+              <button id="toggleMasterBtn" type="button" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline">
+                1–75 Board
+              </button>
+            </div>
+
+            <!-- Current Big Ball -->
+            <div class="flex items-center justify-center py-2">
+              <div id="currentBallEl" class="bingo-ball ball-B w-28 h-28 ball-pop">
+                <span id="currentBallLetter" class="text-xs font-black tracking-widest opacity-90">—</span>
+                <span id="currentBallNum" class="text-4xl font-black leading-none">GO</span>
+              </div>
+            </div>
+
+            <!-- Feedback Banner -->
+            <div id="callFeedback" class="text-center text-xs font-semibold text-slate-300 bg-slate-950/75 rounded-xl px-3 py-2 border border-slate-800 min-h-[36px] flex items-center justify-center">
+              Press Call Ball or enable Auto-Call.
+            </div>
+
+            <!-- Recent Calls Strip -->
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Recent Calls</div>
+              <div id="recentCallsStrip" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+            </div>
+
+            <!-- Compact 1-75 Master Board (Collapsible) -->
+            <div id="masterBoardWrap" class="hidden pt-2 border-t border-slate-800/80">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Master 1–75 Tracker</div>
+              <div id="masterBoardGrid" class="grid grid-cols-15 gap-0.5 text-[9px] font-bold text-center" style="grid-template-columns: repeat(15, minmax(0, 1fr));"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Player 5x5 B-I-N-G-O Card -->
+          <div class="glass-subtle rounded-2xl p-3.5 sm:p-4 border border-emerald-400/20 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                <strong id="cardPlayerTitle" class="text-sm font-extrabold text-white">Player 1 • Card #1</strong>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="autoDabBtn" type="button" class="btn-hub px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/30">
+                  Auto-Dab: OFF
+                </button>
+                <button id="undoDabBtn" type="button" class="btn-hub px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60">
+                  Undo Dab
+                </button>
+                <button id="newCardBtn" type="button" class="btn-hub px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30">
+                  New Card
+                </button>
+              </div>
+            </div>
+
+            <!-- B-I-N-G-O Column Headers -->
+            <div class="grid grid-cols-5 gap-1.5 sm:gap-2 text-center">
+              <div class="py-1.5 rounded-xl bg-rose-600/25 border border-rose-400/40 text-rose-300 font-black text-base sm:text-lg">B</div>
+              <div class="py-1.5 rounded-xl bg-sky-600/25 border border-sky-400/40 text-sky-300 font-black text-base sm:text-lg">I</div>
+              <div class="py-1.5 rounded-xl bg-violet-600/25 border border-violet-400/40 text-violet-300 font-black text-base sm:text-lg">N</div>
+              <div class="py-1.5 rounded-xl bg-emerald-600/25 border border-emerald-400/40 text-emerald-300 font-black text-base sm:text-lg">G</div>
+              <div class="py-1.5 rounded-xl bg-amber-500/25 border border-amber-400/40 text-amber-300 font-black text-base sm:text-lg">O</div>
+            </div>
+
+            <!-- 5x5 Grid -->
+            <div id="bingoCardGrid" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
+
+            <!-- Pattern Progress Strip -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-400">
+              <span>Pattern: <strong id="cardPatternLabel" class="text-cyan-300">Line (Row / Col / Diag)</strong></span>
+              <span>Closest to BINGO: <strong id="closestCount" class="text-emerald-300 tabular-nums">—</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lower Controls & Multiplayer Room Strip -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg font-bold text-white leading-tight">Bingo Neon Hub</h1>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Click/tap called numbers to dab • Space calls next ball • B claims BINGO! • False claims trigger cooldown
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="resetMatchBtn" type="button" class="btn-hub px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-600/60">
+              ↻ Reset Match
+            </button>
+            <button id="soundBtn" type="button" class="btn-hub px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold border border-indigo-400/40 flex items-center gap-1.5">
+              <span id="soundIcon">🔊</span>
+              <span id="soundLabel">Sound On</span>
+            </button>
+            <button id="fullscreenBtn" type="button" class="btn-hub px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-600/60">
+              ⛶ Fullscreen
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-slate-800/80 items-center">
+          <div class="md:col-span-4 flex items-center gap-1.5">
+            <button id="modeSoloBtn" type="button" class="btn-hub seg-active flex-1 py-2 px-3 rounded-xl text-xs font-semibold border">
+              🤖 Solo + AI
+            </button>
+            <button id="modeOnlineBtn" type="button" class="btn-hub flex-1 py-2 px-3 rounded-xl text-xs font-semibold border glass-subtle text-slate-300 hover:text-white">
+              🌐 Online Room
+            </button>
+          </div>
+
+          <div class="md:col-span-3 flex items-center gap-2">
+            <label for="patternSelect" class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold shrink-0">Pattern</label>
+            <select id="patternSelect" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-xs font-semibold text-white">
+              <option value="line">Line (Row/Col/Diag)</option>
+              <option value="corners">Four Corners</option>
+              <option value="xshape">X-Shape</option>
+              <option value="full">Full House</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3 flex items-center gap-2">
+            <label for="aiCountSelect" class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold shrink-0">AI Bots</label>
+            <select id="aiCountSelect" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-xs font-semibold text-white">
+              <option value="1">1 AI Rival</option>
+              <option value="2">2 AI Rivals</option>
+              <option value="3" selected>3 AI Rivals</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2 flex items-center gap-1.5">
+            <input id="playerNameInput" type="text" maxlength="14" value="Player 1"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-xs font-semibold text-white" />
+          </div>
+        </div>
+
+        <!-- Online Room Sync Panel (BroadcastChannel + Optional WebSocket Relay) -->
+        <div id="onlinePanel" class="hidden glass-subtle rounded-xl p-3.5 border border-cyan-400/25 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <strong class="text-white">Seeded Room Sync</strong>
+              <span class="text-slate-400">(Same ball sequence across tabs)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="roomCodeInput" type="text" maxlength="10" value="BINGO75"
+                class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold uppercase text-cyan-300 text-center" />
+              <input id="wsRelayInput" type="text" placeholder="Optional wss:// relay URL"
+                class="w-48 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200" />
+              <button id="joinRoomBtn" type="button" class="btn-hub px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">
+                Join &amp; Sync
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Play Card -->
+      <div class="glass-card rounded-2xl p-5">
+        <h2 class="text-base font-bold text-white mb-1.5">How to Play</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Called balls appear directly beside your 5×5 B-I-N-G-O card so you never have to scroll back and forth.
+          Dab matching numbers manually (or enable <strong class="text-cyan-300">Auto-Dab</strong>). Once your dabbed cells complete the active pattern, press <strong class="text-amber-300">BINGO!</strong> to claim victory.
+          In <strong class="text-emerald-300">Online Room</strong> mode, all players share a deterministic seeded ball draw so rooms stay synchronized.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Match Status + Live Players/AI + Stats -->
+    <aside class="xl:col-span-4 flex flex-col gap-4">
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider">Match Status</h2>
+          <span id="statusBadge" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+            LIVE
+          </span>
+        </div>
+
+        <div class="glass-subtle rounded-xl p-3.5 mb-3">
+          <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Seeded Draw</div>
+          <div id="statusSeedText" class="text-sm font-bold text-white mt-0.5">Room: SOLO-75</div>
+          <div id="statusCooldownText" class="text-xs text-slate-400 mt-0.5">False-claim cooldown: Ready</div>
+        </div>
+
+        <div id="psStatsCards" class="ps-stats-grid"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider">Live Players &amp; AI</h2>
+          <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
+            Race
+          </span>
+        </div>
+        <div id="playersList" class="flex flex-col gap-2"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE = {
+        wins: 'bingo_hub_wins_v1',
+        games: 'bingo_hub_games_v1',
+        streak: 'bingo_hub_streak_v1',
+        name: 'bingo_hub_name_v1',
+        muted: 'bingo_hub_muted_v1',
+      };
+
+      // =======================================================================
+      // Web Audio SFX
+      // =======================================================================
+      class SoundSFX {
+        constructor() {
+          this.ctx = null;
+          this.muted = localStorage.getItem(STORAGE.muted) === '1';
+        }
+        ensure() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return this.ctx;
+        }
+        toggle() {
+          this.muted = !this.muted;
+          localStorage.setItem(STORAGE.muted, this.muted ? '1' : '0');
+          syncSoundUI();
+        }
+        tone(freq, dur, type = 'sine', vol = 0.08, endFreq = null) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        }
+        pop() { this.tone(440, 0.08, 'sine', 0.08, 660); }
+        dab() { this.tone(760, 0.07, 'triangle', 0.08, 1020); }
+        err() { this.tone(180, 0.22, 'sawtooth', 0.08, 110); }
+        bingo() {
+          this.tone(523, 0.12, 'triangle', 0.11, 659);
+          setTimeout(() => this.tone(659, 0.12, 'triangle', 0.11, 784), 100);
+          setTimeout(() => this.tone(1046, 0.28, 'sine', 0.12, 1318), 210);
+        }
+      }
+
+      const sfx = new SoundSFX();
+
+      // =======================================================================
+      // Deterministic Seeded PRNG (Mulberry32) for Room Sync
+      // =======================================================================
+      function seedFromString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function ballLetter(n) {
+        if (n <= 15) return 'B';
+        if (n <= 30) return 'I';
+        if (n <= 45) return 'N';
+        if (n <= 60) return 'G';
+        return 'O';
+      }
+
+      // =======================================================================
+      // Card Generation & Pattern Evaluation
+      // =======================================================================
+      function generateCard(rng = Math.random) {
+        const ranges = [
+          [1, 15], [16, 30], [31, 45], [46, 60], [61, 75]
+        ];
+        const cols = ranges.map(([min, max]) => {
+          const pool = [];
+          for (let n = min; n <= max; n++) pool.push(n);
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          return pool.slice(0, 5);
+        });
+        const grid = [];
+        for (let r = 0; r < 5; r++) {
+          const row = [];
+          for (let c = 0; c < 5; c++) {
+            const isFree = r === 2 && c === 2;
+            row.push({ value: isFree ? 0 : cols[c][r], free: isFree });
+          }
+          grid.push(row);
+        }
+        return grid;
+      }
+
+      function getWinningMask(grid, dabbedSet, pattern) {
+        const has = (r, c) => (r === 2 && c === 2) || dabbedSet.has(grid[r][c].value);
+        const mask = Array.from({ length: 5 }, () => Array(5).fill(false));
+        let matched = false;
+
+        if (pattern === 'line') {
+          for (let r = 0; r < 5; r++) {
+            if ([0, 1, 2, 3, 4].every(c => has(r, c))) {
+              matched = true;
+              for (let c = 0; c < 5; c++) mask[r][c] = true;
+            }
+          }
+          for (let c = 0; c < 5; c++) {
+            if ([0, 1, 2, 3, 4].every(r => has(r, c))) {
+              matched = true;
+              for (let r = 0; r < 5; r++) mask[r][c] = true;
+            }
+          }
+          if ([0, 1, 2, 3, 4].every(i => has(i, i))) {
+            matched = true;
+            for (let i = 0; i < 5; i++) mask[i][i] = true;
+          }
+          if ([0, 1, 2, 3, 4].every(i => has(i, 4 - i))) {
+            matched = true;
+            for (let i = 0; i < 5; i++) mask[i][4 - i] = true;
+          }
+        } else if (pattern === 'corners') {
+          const coords = [[0, 0], [0, 4], [4, 0], [4, 4]];
+          if (coords.every(([r, c]) => has(r, c))) {
+            matched = true;
+            coords.forEach(([r, c]) => { mask[r][c] = true; });
+          }
+        } else if (pattern === 'xshape') {
+          const coords = [];
+          for (let i = 0; i < 5; i++) { coords.push([i, i]); coords.push([i, 4 - i]); }
+          if (coords.every(([r, c]) => has(r, c))) {
+            matched = true;
+            coords.forEach(([r, c]) => { mask[r][c] = true; });
+          }
+        } else if (pattern === 'full') {
+          let all = true;
+          for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (!has(r, c)) all = false;
+          if (all) {
+            matched = true;
+            for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) mask[r][c] = true;
+          }
+        }
+        return { matched, mask };
+      }
+
+      function computeClosestToBingo(grid, dabbedSet, pattern) {
+        const has = (r, c) => (r === 2 && c === 2) || dabbedSet.has(grid[r][c].value);
+        if (pattern === 'corners') {
+          const coords = [[0, 0], [0, 4], [4, 0], [4, 4]];
+          return coords.filter(([r, c]) => !has(r, c)).length;
+        }
+        if (pattern === 'xshape') {
+          const set = new Set();
+          for (let i = 0; i < 5; i++) { set.add(`${i},${i}`); set.add(`${i},${4 - i}`); }
+          let left = 0;
+          set.forEach(k => { const [r, c] = k.split(',').map(Number); if (!has(r, c)) left++; });
+          return left;
+        }
+        if (pattern === 'full') {
+          let left = 0;
+          for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (!has(r, c)) left++;
+          return left;
+        }
+        let bestLeft = 5;
+        for (let r = 0; r < 5; r++) {
+          const left = [0, 1, 2, 3, 4].filter(c => !has(r, c)).length;
+          if (left < bestLeft) bestLeft = left;
+        }
+        for (let c = 0; c < 5; c++) {
+          const left = [0, 1, 2, 3, 4].filter(r => !has(r, c)).length;
+          if (left < bestLeft) bestLeft = left;
+        }
+        bestLeft = Math.min(bestLeft, [0, 1, 2, 3, 4].filter(i => !has(i, i)).length);
+        bestLeft = Math.min(bestLeft, [0, 1, 2, 3, 4].filter(i => !has(i, 4 - i)).length);
+        return bestLeft;
+      }
+
+      // =======================================================================
+      // State & Persistence
+      // =======================================================================
+      let stats = {
+        wins: parseInt(localStorage.getItem(STORAGE.wins) || '0', 10) || 0,
+        games: parseInt(localStorage.getItem(STORAGE.games) || '0', 10) || 0,
+        streak: parseInt(localStorage.getItem(STORAGE.streak) || '0', 10) || 0,
+      };
+
+      const nameInput = document.getElementById('playerNameInput');
+      nameInput.value = localStorage.getItem(STORAGE.name) || 'Player 1';
+
+      let mode = 'solo'; // 'solo' | 'online'
+      let roomCode = 'BINGO75';
+      let roomSeed = 1;
+      let rng = Math.random;
+      let channel = null;
+      let ws = null;
+      let clientId = 'p_' + Math.random().toString(36).slice(2, 8);
+
+      let drawPool = [];
+      let calledBalls = [];
+      let playerGrid = generateCard();
+      let dabbed = new Set();
+      let dabHistory = [];
+      let winMask = null;
+      let autoCallTimer = null;
+      let autoCallOn = false;
+      let autoDabOn = false;
+      let cooldownUntil = 0;
+      let matchOver = false;
+      let cardNumber = 1;
+      let rivals = [];
+      let onlinePeers = new Map();
+
+
+      /* ==========================================
+         SHARED PLATFORM STATS & 3-CARD RENDERER
+         Temporary frontend values (no backend API).
+         ========================================== */
+      const PS_PLATFORM_KEYS = {
+        totalPoints: 'playsphere_total_points_v1',
+        todayPoints: 'playsphere_today_points_v1',
+        todayDate: 'playsphere_today_date_v1',
+      };
+
+      function psTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function psGetPlatformPoints() {
+        const today = psTodayKey();
+        let total = 0;
+        let todayPts = 0;
+        try {
+          total = parseInt(localStorage.getItem(PS_PLATFORM_KEYS.totalPoints) || '0', 10) || 0;
+          const savedDate = localStorage.getItem(PS_PLATFORM_KEYS.todayDate);
+          if (savedDate === today) {
+            todayPts = parseInt(localStorage.getItem(PS_PLATFORM_KEYS.todayPoints) || '0', 10) || 0;
+          } else {
+            localStorage.setItem(PS_PLATFORM_KEYS.todayDate, today);
+            localStorage.setItem(PS_PLATFORM_KEYS.todayPoints, '0');
+          }
+        } catch (_) {}
+        return { totalPoints: total, todayPoints: todayPts, isTemporaryFrontend: true };
+      }
+
+      function psAwardPlatformPoints(delta) {
+        const pts = Math.max(0, Math.round(Number(delta) || 0));
+        if (!pts) return psGetPlatformPoints();
+        const current = psGetPlatformPoints();
+        const nextTotal = current.totalPoints + pts;
+        const nextToday = current.todayPoints + pts;
+        try {
+          localStorage.setItem(PS_PLATFORM_KEYS.totalPoints, String(nextTotal));
+          localStorage.setItem(PS_PLATFORM_KEYS.todayDate, psTodayKey());
+          localStorage.setItem(PS_PLATFORM_KEYS.todayPoints, String(nextToday));
+        } catch (_) {}
+        return { totalPoints: nextTotal, todayPoints: nextToday, isTemporaryFrontend: true };
+      }
+
+      function renderStandardStatsCards(containerId, opts) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const platform = psGetPlatformPoints();
+        const bestLabel = opts.bestLabel || 'Best Record';
+        const bestValue = (opts.bestValue === undefined || opts.bestValue === null || opts.bestValue === '') ? '–' : String(opts.bestValue);
+        const bestSub = opts.bestSub || 'Personal record';
+        el.className = 'ps-stats-grid';
+        el.innerHTML = `
+          <div class="ps-stat-card" data-stat-card="best-record">
+            <div class="ps-stat-head"><span aria-hidden="true">🏆</span><span>${bestLabel}</span></div>
+            <div class="ps-stat-value" style="color:#ffffff;">${bestValue}</div>
+            <div class="ps-stat-sub">${bestSub}</div>
+          </div>
+          <div class="ps-stat-card" data-stat-card="total-points">
+            <div class="ps-stat-head"><span aria-hidden="true">⭐</span><span>Total Points</span></div>
+            <div class="ps-stat-value" style="color:#fbbf24;">${platform.totalPoints.toLocaleString()}</div>
+            <div class="ps-stat-sub">Platform-wide (local)</div>
+          </div>
+          <div class="ps-stat-card" data-stat-card="today-points">
+            <div class="ps-stat-head"><span aria-hidden="true">⚡</span><span>Today’s Points</span></div>
+            <div class="ps-stat-value" style="color:#34d399;">${platform.todayPoints.toLocaleString()}</div>
+            <div class="ps-stat-sub">Daily shared (local)</div>
+          </div>
+        `;
+      }
+
+      function syncSoundUI() {
+        document.getElementById('soundIcon').textContent = sfx.muted ? '🔇' : '🔊';
+        document.getElementById('soundLabel').textContent = sfx.muted ? 'Muted' : 'Sound On';
+      }
+
+      function syncStatsUI() {
+        renderStandardStatsCards('psStatsCards', {
+          bestLabel: 'Best Record',
+          bestValue: stats.wins > 0 ? `${stats.wins} Wins` : '–',
+          bestSub: `Streak: ${stats.streak} • ${stats.games} games`
+        });
+      }
+
+      function buildSeededPool(seedStr) {
+        roomSeed = seedFromString(seedStr);
+        rng = createRng(roomSeed);
+        const pool = Array.from({ length: 75 }, (_, i) => i + 1);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool;
+      }
+
+      function initRivals() {
+        const count = parseInt(document.getElementById('aiCountSelect').value, 10) || 3;
+        const names = ['LuckyBot', 'DaubQueen', 'GridMaster'];
+        rivals = [];
+        for (let i = 0; i < count; i++) {
+          rivals.push({
+            id: `ai_${i}`,
+            name: names[i],
+            isAI: true,
+            grid: generateCard(),
+            dabbed: new Set(),
+            left: 5,
+            won: false,
+            dabChance: 0.72 + i * 0.05,
+          });
+        }
+      }
+
+      function startMatch(broadcast = true) {
+        clearInterval(autoCallTimer);
+        autoCallOn = false;
+        document.getElementById('autoCallBtn').textContent = 'Auto-Call: OFF';
+
+        const pName = (nameInput.value || 'Player 1').trim().slice(0, 14) || 'Player 1';
+        localStorage.setItem(STORAGE.name, pName);
+
+        const seedKey = mode === 'online' ? `${roomCode}_${stats.games + 1}` : `SOLO_${Date.now()}_${Math.random()}`;
+        drawPool = buildSeededPool(seedKey);
+        calledBalls = [];
+        playerGrid = generateCard();
+        dabbed = new Set();
+        dabHistory = [];
+        winMask = null;
+        matchOver = false;
+        cooldownUntil = 0;
+        cardNumber += 1;
+
+        if (mode === 'solo') {
+          initRivals();
+        } else {
+          rivals = [];
+        }
+
+        stats.games += 1;
+        localStorage.setItem(STORAGE.games, String(stats.games));
+        syncStatsUI();
+
+        document.getElementById('statusBadge').textContent = 'LIVE';
+        document.getElementById('statusSeedText').textContent = mode === 'online' ? `Room: ${roomCode}` : 'Mode: Solo + AI';
+        document.getElementById('callFeedback').textContent = 'New card dealt! Call a ball to start.';
+        renderAll();
+
+        if (broadcast) sendRoomMessage({ type: 'start', roomCode, drawPool, calledBalls });
+      }
+
+      function callNextBall(broadcast = true) {
+        if (matchOver) return;
+        if (drawPool.length === 0) {
+          document.getElementById('callFeedback').textContent = 'All 75 balls called!';
+          return;
+        }
+        const ball = drawPool.pop();
+        calledBalls.push(ball);
+        sfx.pop();
+
+        // Animate ball pop
+        const ballEl = document.getElementById('currentBallEl');
+        ballEl.classList.remove('ball-pop');
+        void ballEl.offsetWidth;
+        ballEl.classList.add('ball-pop');
+
+        // Auto-dab assist for player
+        if (autoDabOn && hasBallOnCard(playerGrid, ball)) {
+          dabbed.add(ball);
+        }
+
+        // AI rivals dab & check bingo
+        const pattern = document.getElementById('patternSelect').value;
+        for (const r of rivals) {
+          if (r.won) continue;
+          if (hasBallOnCard(r.grid, ball) && Math.random() < r.dabChance) {
+            r.dabbed.add(ball);
+          }
+          r.left = computeClosestToBingo(r.grid, r.dabbed, pattern);
+          const check = getWinningMask(r.grid, r.dabbed, pattern);
+          if (check.matched && calledBalls.length >= 5) {
+            r.won = true;
+            matchOver = true;
+            stats.streak = 0;
+            localStorage.setItem(STORAGE.streak, String(stats.streak));
+            syncStatsUI();
+            document.getElementById('statusBadge').textContent = 'AI WON';
+            document.getElementById('callFeedback').textContent = `${r.name} called BINGO!`;
+            stopAutoCall();
+          }
+        }
+
+        document.getElementById('callFeedback').textContent = `Called ${ballLetter(ball)}-${ball}!`;
+        renderAll();
+        if (broadcast) sendRoomMessage({ type: 'call', roomCode, ball, calledBalls, drawPool });
+      }
+
+      function hasBallOnCard(grid, ball) {
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (grid[r][c].value === ball) return true;
+        return false;
+      }
+
+      function toggleDab(val, free) {
+        if (free || matchOver) return;
+        if (!calledBalls.includes(val)) {
+          sfx.err();
+          document.getElementById('callFeedback').textContent = `${ballLetter(val)}-${val} hasn't been called yet!`;
+          return;
+        }
+        if (dabbed.has(val)) {
+          dabbed.delete(val);
+        } else {
+          dabbed.add(val);
+          dabHistory.push(val);
+          sfx.dab();
+        }
+        renderAll();
+        sendRoomMessage({ type: 'progress', roomCode, sender: clientId, name: nameInput.value, left: computeClosestToBingo(playerGrid, dabbed, document.getElementById('patternSelect').value), won: false });
+      }
+
+      function claimBingo() {
+        if (matchOver) return;
+        const now = performance.now();
+        if (now < cooldownUntil) {
+          const sec = Math.ceil((cooldownUntil - now) / 1000);
+          document.getElementById('callFeedback').textContent = `Cooldown active: wait ${sec}s`;
+          return;
+        }
+        const pattern = document.getElementById('patternSelect').value;
+        const check = getWinningMask(playerGrid, dabbed, pattern);
+        const allCalled = [...dabbed].every(n => calledBalls.includes(n));
+
+        if (check.matched && allCalled) {
+          winMask = check.mask;
+          matchOver = true;
+          stopAutoCall();
+          stats.wins += 1; if(window.PSBridge)PSBridge.complete({score:0});
+          stats.streak += 1;
+          localStorage.setItem(STORAGE.wins, String(stats.wins));
+          localStorage.setItem(STORAGE.streak, String(stats.streak));
+          psAwardPlatformPoints(10);
+          syncStatsUI();
+          sfx.bingo();
+          document.getElementById('statusBadge').textContent = 'BINGO!';
+          document.getElementById('callFeedback').textContent = `BINGO! You completed ${pattern.toUpperCase()}!`;
+          sendRoomMessage({ type: 'progress', roomCode, sender: clientId, name: nameInput.value, left: 0, won: true });
+          renderAll();
+        } else {
+          cooldownUntil = now + 4500;
+          sfx.err();
+          const card = document.getElementById('bingoStageCard');
+          card.classList.remove('shake-err');
+          void card.offsetWidth;
+          card.classList.add('shake-err');
+          document.getElementById('callFeedback').textContent = 'False BINGO! 4.5s cooldown applied.';
+          renderAll();
+        }
+      }
+
+      function stopAutoCall() {
+        clearInterval(autoCallTimer);
+        autoCallOn = false;
+        document.getElementById('autoCallBtn').textContent = 'Auto-Call: OFF';
+      }
+
+      // =======================================================================
+      // Room Sync (BroadcastChannel + Optional WebSocket Relay)
+      // =======================================================================
+      function connectRoom() {
+        roomCode = (document.getElementById('roomCodeInput').value || 'BINGO75').trim().toUpperCase().slice(0, 10) || 'BINGO75';
+        if (channel) channel.close();
+        channel = new BroadcastChannel(`bingo_hub_${roomCode}`);
+        channel.onmessage = (ev) => handleRoomMessage(ev.data);
+
+        const wsUrl = (document.getElementById('wsRelayInput').value || '').trim();
+        if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+        if (wsUrl.startsWith('wss://') || wsUrl.startsWith('ws://')) {
+          try {
+            ws = new WebSocket(wsUrl);
+            ws.onmessage = (ev) => {
+              try { handleRoomMessage(JSON.parse(ev.data)); } catch (_) {}
+            };
+          } catch (_) {}
+        }
+        startMatch(true);
+      }
+
+      function sendRoomMessage(payload) {
+        if (mode !== 'online') return;
+        const msg = { ...payload, sender: clientId };
+        channel?.postMessage(msg);
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(msg));
+        }
+      }
+
+      function handleRoomMessage(msg) {
+        if (!msg || msg.sender === clientId || msg.roomCode !== roomCode) return;
+        // PlaySphere: other players may only send ball numbers and short plain names
+        const balls = (list) => Array.isArray(list) ? list.filter((n) => Number.isInteger(n) && n >= 1 && n <= 75) : null;
+        msg = { ...msg, drawPool: balls(msg.drawPool), calledBalls: balls(msg.calledBalls), name: String(msg.name || 'Player').slice(0, 14), left: Number(msg.left) || 0, won: msg.won === true };
+        if (msg.type === 'start') {
+          drawPool = msg.drawPool || [];
+          calledBalls = msg.calledBalls || [];
+          dabbed = new Set();
+          winMask = null;
+          matchOver = false;
+          renderAll();
+        } else if (msg.type === 'call') {
+          drawPool = msg.drawPool || drawPool;
+          calledBalls = msg.calledBalls || calledBalls;
+          sfx.pop();
+          renderAll();
+        } else if (msg.type === 'progress') {
+          onlinePeers.set(msg.sender, { id: msg.sender, name: msg.name || 'Player', left: msg.left, won: msg.won });
+          if (msg.won) {
+            matchOver = true;
+            stopAutoCall();
+            document.getElementById('callFeedback').textContent = `${msg.name || 'A player'} won BINGO!`;
+          }
+          renderPlayersList();
+        }
+      }
+
+      // =======================================================================
+      // Rendering
+      // =======================================================================
+      function renderAll() {
+        const pattern = document.getElementById('patternSelect').value;
+        const lastBall = calledBalls[calledBalls.length - 1];
+        const letter = lastBall ? ballLetter(lastBall) : '—';
+
+        const ballEl = document.getElementById('currentBallEl');
+        ballEl.className = `bingo-ball ball-${lastBall ? letter : 'B'} w-28 h-28`;
+        document.getElementById('currentBallLetter').textContent = letter;
+        document.getElementById('currentBallNum').textContent = lastBall ? String(lastBall) : 'GO';
+
+        document.getElementById('headerMode').textContent = mode === 'online' ? `Room ${roomCode}` : 'Solo + AI';
+        document.getElementById('headerPattern').textContent = pattern.toUpperCase();
+        document.getElementById('headerCalledCount').textContent = `${calledBalls.length}/75`;
+        document.getElementById('cardPlayerTitle').textContent = `${nameInput.value || 'Player 1'} • Card #${cardNumber}`;
+
+        // Recent calls strip
+        const recent = calledBalls.slice(-7).reverse();
+        document.getElementById('recentCallsStrip').innerHTML = recent.map((n, i) => {
+          const L = ballLetter(n);
+          return `<span class="bingo-ball ball-${L} w-9 h-9 text-xs shrink-0 ${i === 0 ? 'ring-2 ring-white' : 'opacity-80'}">${L}${n}</span>`;
+        }).join('') || `<span class="text-xs text-slate-500">No balls called yet</span>`;
+
+        // Master 1-75 board
+        const calledSet = new Set(calledBalls);
+        document.getElementById('masterBoardGrid').innerHTML = Array.from({ length: 75 }, (_, i) => {
+          const n = i + 1;
+          const isC = calledSet.has(n);
+          return `<div class="py-1 rounded ${isC ? 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/50' : 'bg-slate-900/80 text-slate-600'}">${n}</div>`;
+        }).join('');
+
+        // 5x5 Card
+        const gridEl = document.getElementById('bingoCardGrid');
+        gridEl.innerHTML = '';
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            const cell = playerGrid[r][c];
+            const isDabbed = cell.free || dabbed.has(cell.value);
+            const isCalled = !cell.free && calledSet.has(cell.value);
+            const isWin = winMask && winMask[r][c];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `bingo-cell text-base sm:text-xl glass-card ${isCalled && !isDabbed ? 'called-hint' : ''} ${isDabbed ? 'dabbed' : ''} ${isWin ? 'win-cell' : ''}`;
+            if (cell.free) {
+              btn.innerHTML = `<span class="text-xs sm:text-sm font-black text-emerald-300">FREE</span>`;
+            } else {
+              btn.innerHTML = `<span>${cell.value}</span><span class="text-[9px] opacity-60">${ballLetter(cell.value)}</span>`;
+              btn.addEventListener('click', () => { sfx.ensure(); toggleDab(cell.value, false); });
+            }
+            gridEl.appendChild(btn);
+          }
+        }
+
+        const left = computeClosestToBingo(playerGrid, dabbed, pattern);
+        document.getElementById('closestCount').textContent = left === 0 ? 'BINGO!' : `${left} away`;
+        document.getElementById('statusCooldownText').textContent =
+          performance.now() < cooldownUntil ? 'Cooldown active (False BINGO)' : 'False-claim cooldown: Ready';
+
+        renderPlayersList();
+      }
+
+      function renderPlayersList() {
+        const pattern = document.getElementById('patternSelect').value;
+        const meLeft = computeClosestToBingo(playerGrid, dabbed, pattern);
+        const entries = [
+          { name: `${nameInput.value || 'Player 1'} (You)`, left: meLeft, won: !!winMask, isMe: true },
+        ];
+        if (mode === 'solo') {
+          rivals.forEach(r => entries.push({ name: `${r.name} (AI)`, left: r.left, won: r.won, isMe: false }));
+        } else {
+          onlinePeers.forEach(p => entries.push({ name: `${p.name} (Online)`, left: p.left, won: p.won, isMe: false }));
+        }
+        entries.sort((a, b) => (b.won - a.won) || (a.left - b.left));
+
+        document.getElementById('playersList').innerHTML = entries.map((e, i) => `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs ${e.isMe ? 'bg-emerald-500/15 border border-emerald-400/40 text-white font-semibold' : 'glass-subtle text-slate-300'}">
+            <div class="flex items-center gap-2.5">
+              <span class="w-4 font-bold ${i === 0 ? 'text-amber-300' : 'text-slate-500'}">${i + 1}</span>
+              <span>${e.name.replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')}</span>
+            </div>
+            <span class="font-extrabold tabular-nums ${e.won ? 'text-amber-300' : 'text-cyan-300'}">
+              ${e.won ? 'BINGO!' : `${e.left} left`}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      // =======================================================================
+      // Events
+      // =======================================================================
+      document.getElementById('callNextBtn').addEventListener('click', () => { sfx.ensure(); callNextBall(true); });
+      document.getElementById('bingoClaimBtn').addEventListener('click', () => { sfx.ensure(); claimBingo(); });
+      document.getElementById('resetMatchBtn').addEventListener('click', () => { sfx.ensure(); startMatch(true); });
+      document.getElementById('newCardBtn').addEventListener('click', () => {
+        playerGrid = generateCard();
+        dabbed = new Set();
+        winMask = null;
+        cardNumber += 1;
+        renderAll();
+      });
+      document.getElementById('undoDabBtn').addEventListener('click', () => {
+        const last = dabHistory.pop();
+        if (last !== undefined) dabbed.delete(last);
+        renderAll();
+      });
+
+      document.getElementById('autoCallBtn').addEventListener('click', () => {
+        sfx.ensure();
+        if (autoCallOn) {
+          stopAutoCall();
+        } else {
+          autoCallOn = true;
+          document.getElementById('autoCallBtn').textContent = 'Auto-Call: ON';
+          callNextBall(true);
+          autoCallTimer = setInterval(() => callNextBall(true), 2400);
+        }
+      });
+
+      document.getElementById('autoDabBtn').addEventListener('click', () => {
+        autoDabOn = !autoDabOn;
+        document.getElementById('autoDabBtn').textContent = `Auto-Dab: ${autoDabOn ? 'ON' : 'OFF'}`;
+      });
+
+      document.getElementById('toggleMasterBtn').addEventListener('click', () => {
+        document.getElementById('masterBoardWrap').classList.toggle('hidden');
+      });
+
+      document.getElementById('modeSoloBtn').addEventListener('click', () => {
+        mode = 'solo';
+        document.getElementById('modeSoloBtn').className = 'btn-hub seg-active flex-1 py-2 px-3 rounded-xl text-xs font-semibold border';
+        document.getElementById('modeOnlineBtn').className = 'btn-hub flex-1 py-2 px-3 rounded-xl text-xs font-semibold border glass-subtle text-slate-300 hover:text-white';
+        document.getElementById('onlinePanel').classList.add('hidden');
+        startMatch(false);
+      });
+
+      document.getElementById('modeOnlineBtn').addEventListener('click', () => {
+        mode = 'online';
+        document.getElementById('modeOnlineBtn').className = 'btn-hub seg-active flex-1 py-2 px-3 rounded-xl text-xs font-semibold border';
+        document.getElementById('modeSoloBtn').className = 'btn-hub flex-1 py-2 px-3 rounded-xl text-xs font-semibold border glass-subtle text-slate-300 hover:text-white';
+        document.getElementById('onlinePanel').classList.remove('hidden');
+        connectRoom();
+      });
+
+      document.getElementById('joinRoomBtn').addEventListener('click', connectRoom);
+      document.getElementById('patternSelect').addEventListener('change', renderAll);
+      document.getElementById('aiCountSelect').addEventListener('change', () => { if (mode === 'solo') startMatch(false); });
+      document.getElementById('soundBtn').addEventListener('click', () => sfx.toggle());
+      document.getElementById('fullscreenBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.getElementById('bingoStageCard').requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === nameInput || document.activeElement === document.getElementById('roomCodeInput')) return;
+        if (e.code === 'Space') { e.preventDefault(); sfx.ensure(); callNextBall(true); }
+        if (e.key.toLowerCase() === 'b') { sfx.ensure(); claimBingo(); }
+      });
+
+      // Boot
+      syncSoundUI();
+      syncStatsUI();
+      startMatch(false);
+    })();
+  </script>
+
+<script>
+(function () {
+  if (window.__PLAYSPHERE_BRIDGE_INSTALLED__) return;
+  window.__PLAYSPHERE_BRIDGE_INSTALLED__ = true;
+
+  var GAME_ID = "game_bingo";
+  var GAME_TYPE = "match_based";
+  var lastResult = null;
+
+  function getPlayerId() {
+    var el = document.querySelector("[data-playsphere-player-id]");
+    return (el && el.getAttribute("data-playsphere-player-id")) || window.PLAYSPHERE_PLAYER_ID || "guest";
+  }
+
+  function dispatchResult(payload) {
+    lastResult = payload;
+    window.dispatchEvent(new CustomEvent("playsphere:game-result", { detail: payload }));
+  }
+
+  window.PLAYSPHERE_GAME = {
+    gameId: GAME_ID,
+    gameType: GAME_TYPE,
+    getLastResult: function () { return lastResult; },
+    onResult: function (cb) {
+      if (typeof cb !== "function") throw new TypeError("onResult expects a callback function.");
+      var h = function (e) { cb(e.detail); };
+      window.addEventListener("playsphere:game-result", h);
+      return function () { window.removeEventListener("playsphere:game-result", h); };
+    }
+  };
+
+  // Expose helper for host/PHP shell or game hooks to emit normalized results
+  window.playsphereEmitResult = function (extra) {
+    var payload = Object.assign({
+      schema_version: 1,
+      game_id: GAME_ID,
+      player_id: getPlayerId(),
+      game_type: GAME_TYPE,
+      played_at: new Date().toISOString()
+    }, extra || {});
+    dispatchResult(payload);
+    return payload;
+  };
+})();
+</script>
+
+<script src="ps-bridge.js" data-game="bingo"></script></body>
+</html>

@@ -1,0 +1,89 @@
+﻿##### 1. -CheckOnly
+
+== Checking this computer
+PHP 8.3.33, MySQL 8.4.3
+
+== What the setup will do
+  MySQL server:    127.0.0.1:3399
+  New databases:   playsphere_laravel (32 tables) and playsphere_laravel_test (only for tests)
+  MySQL user:      playsphere_app, for these two databases only
+  New file:        .env in this folder, with the password of that user
+  Player accounts: none
+  Not touched:     there are no other databases
+
+Check finished. Everything is ready and nothing was changed.
+exit 0; .env exists: False
+##### 2. full run
+
+== Checking this computer
+PHP 8.3.33, MySQL 8.4.3
+
+== What the setup will do
+  MySQL server:    127.0.0.1:3399
+  New databases:   playsphere_laravel (32 tables) and playsphere_laravel_test (only for tests)
+  MySQL user:      playsphere_app, for these two databases only
+  New file:        .env in this folder, with the password of that user
+  Player accounts: none
+  Not touched:     there are no other databases
+
+== Creating the databases and the limited MySQL user
+Done.
+
+== Writing .env
+Done. It holds the new password and is ignored by Git.
+
+ INFO Application key set successfully. 
+
+
+== Creating the tables and adding games, heroes and articles
+
+ INFO Preparing database. 
+
+ Creating migration table .. 34.64ms DONE
+
+ INFO Running migrations. 
+
+ 2026_12_28_000001_create_sessions_table .. 64.37ms DONE
+ 2026_12_28_000002_create_admin_roles_table .. 44.28ms DONE
+ 2026_12_28_000003_create_admins_table .. 99.00ms DONE
+ 2026_12_28_000004_create_article_categories_table .. 49.76ms DONE
+ 2026_12_28_000005_create_articles_table .. 167.89ms DONE
+ 2026_12_28_000006_create_article_sources_table .. 97.49ms DONE
+ 2026_12_28_000007_create_admin_activity_logs_table .. 102.10ms DONE
+ 2026_12_28_000008_add_review_process_to_articles_table .. 331.81ms DONE
+ 2026_12_28_000009_create_article_submission_histories_table .. 145.70ms DONE
+ 2026_12_28_000010_create_admin_notifications_table .. 194.08ms DONE
+ 2026_12_29_000001_create_player_account_tables .. 224.85ms DONE
+ 2026_12_29_000002_create_catalogue_tables .. 169.43ms DONE
+ 2026_12_29_000003_create_player_progress_tables .. 2s DONE
+ 2026_12_29_000004_create_community_tables .. 524.15ms DONE
+ 2026_12_29_000005_add_image_to_articles_table .. 21.64ms DONE
+
+
+ INFO Seeding database. 
+
+ Database\Seeders\RoleSeeder .. RUNNING 
+ Database\Seeders\RoleSeeder .. 89 ms DONE 
+
+ Database\Seeders\CatalogueSeeder .. RUNNING 
+ Database\Seeders\CatalogueSeeder .. 25 ms DONE 
+
+ Database\Seeders\SampleAdminSeeder .. RUNNING 
+ Database\Seeders\SampleAdminSeeder .. 0 ms DONE 
+
+ Database\Seeders\ArticleSeeder .. RUNNING 
+ Database\Seeders\ArticleSeeder .. 127 ms DONE 
+
+
+PlaySphere is ready.
+  1. Create your administrator account:  php artisan admin:create-super
+  2. Start PlaySphere:                   double-click start-playsphere.bat
+  3. Open http://127.0.0.1:8001 (players) and http://127.0.0.1:8001/admin (administrators)
+exit 0; .env exists: True; 8 s
+##### 3. second run
+
+== Checking this computer
+
+STOPPED: The file .env exists already, so PlaySphere is set up already. docs\TROUBLESHOOTING.md, "The setup stopped half way", explains how to start again.
+Nothing was changed.
+exit 1

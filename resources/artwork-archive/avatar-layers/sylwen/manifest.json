@@ -1,0 +1,129 @@
+{
+ "canvas": [
+  864,
+  1152
+ ],
+ "base": [
+  {
+   "id": "base_body",
+   "file": "../../avatars/original/sylwen.png",
+   "z": 2
+  }
+ ],
+ "slots": [
+  {
+   "id": "hairdye",
+   "label": "Hair Colour",
+   "z": 9,
+   "items": [
+    {
+     "id": "hair-raven",
+     "name": "Raven Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Sylwen's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-raven.png",
+     "files": [
+      "hairdye/raven.png"
+     ]
+    },
+    {
+     "id": "hair-silver",
+     "name": "Silver Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Sylwen's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-silver.png",
+     "files": [
+      "hairdye/silver.png"
+     ]
+    },
+    {
+     "id": "hair-crimson",
+     "name": "Crimson Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Sylwen's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-crimson.png",
+     "files": [
+      "hairdye/crimson.png"
+     ]
+    },
+    {
+     "id": "hair-azure",
+     "name": "Azure Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Sylwen's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-azure.png",
+     "files": [
+      "hairdye/azure.png"
+     ]
+    },
+    {
+     "id": "hair-chestnut",
+     "name": "Chestnut Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Sylwen's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-chestnut.png",
+     "files": [
+      "hairdye/chestnut.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clothdye",
+   "label": "Cloth Dye",
+   "z": 5,
+   "items": [
+    {
+     "id": "cloth-crimson",
+     "name": "Crimson Robe",
+     "rarity": "uncommon",
+     "desc": "Colourway of Sylwen's own robe, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-crimson.png",
+     "files": [
+      "clothdye/crimson.png"
+     ]
+    },
+    {
+     "id": "cloth-azure",
+     "name": "Azure Robe",
+     "rarity": "uncommon",
+     "desc": "Colourway of Sylwen's own robe, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-azure.png",
+     "files": [
+      "clothdye/azure.png"
+     ]
+    },
+    {
+     "id": "cloth-emerald",
+     "name": "Emerald Robe",
+     "rarity": "uncommon",
+     "desc": "Colourway of Sylwen's own robe, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-emerald.png",
+     "files": [
+      "clothdye/emerald.png"
+     ]
+    },
+    {
+     "id": "cloth-violet",
+     "name": "Violet Robe",
+     "rarity": "uncommon",
+     "desc": "Colourway of Sylwen's own robe, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-violet.png",
+     "files": [
+      "clothdye/violet.png"
+     ]
+    },
+    {
+     "id": "cloth-onyx",
+     "name": "Onyx Robe",
+     "rarity": "uncommon",
+     "desc": "Colourway of Sylwen's own robe, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-onyx.png",
+     "files": [
+      "clothdye/onyx.png"
+     ]
+    }
+   ]
+  }
+ ]
+}

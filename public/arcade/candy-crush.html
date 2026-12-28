@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlaySphere — Candy Crush</title>
+  <style>
+    :root {
+      --bg-page: #090c14;
+      --bg-panel: #111624;
+      --bg-card: #161c2e;
+      --bg-subtle: #1d253b;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(129, 140, 248, 0.45);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --gold: #f59e0b;
+      --green: #10b981;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    /* Top Navigation (Preserved / Untouched Structure) */
+    .top-nav {
+      height: 56px;
+      background: #0d1220;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .brand-logo {
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+      font-size: 16px;
+    }
+    .game-badge {
+      background: var(--accent-soft);
+      color: #a5b4fc;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    .nav-right strong { color: var(--text-main); }
+
+    /* Main Workspace Layout */
+    .workspace {
+      max-width: 1360px;
+      margin: 22px auto;
+      padding: 0 20px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Left Column: Game Stage & Controls */
+    .game-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .game-stage-shell {
+      background: linear-gradient(165deg, #1b2848 0%, #101933 60%, #0c1224 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    /* Fullscreen on the game stage ONLY (excludes stats cards & leaderboard) */
+    .game-stage-shell:fullscreen,
+    .game-stage-shell:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, #1d2c52 0%, #090d18 75%);
+    }
+
+    .game-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hud-pill {
+      background: rgba(9, 13, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-pill span { color: var(--text-muted); }
+    .hud-pill strong { color: #fff; font-variant-numeric: tabular-nums; }
+
+    .level-select {
+      background: rgba(9, 13, 24, 0.8);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      background: rgba(7, 10, 19, 0.78);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      gap: 5px;
+      touch-action: none;
+    }
+
+    .candy-cell {
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 3.2vw, 30px);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
+      position: relative;
+      border: 2px solid transparent;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.28), 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+    .candy-cell:hover { transform: scale(1.05); }
+    .candy-cell.selected {
+      border-color: #ffffff;
+      transform: scale(1.08);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.75), 0 8px 18px rgba(0, 0, 0, 0.45);
+      z-index: 2;
+    }
+    .candy-cell.matched {
+      transform: scale(0.25);
+      opacity: 0;
+    }
+    .candy-cell.striped-h::after,
+    .candy-cell.striped-v::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .candy-cell.striped-h::after {
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.45) 0 3px,
+        transparent 3px 7px
+      );
+    }
+    .candy-cell.striped-v::after {
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,0.45) 0 3px,
+        transparent 3px 7px
+      );
+    }
+    .candy-cell.wrapped::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border: 2.5px dashed rgba(255, 255, 255, 0.85);
+      border-radius: 9px;
+      pointer-events: none;
+    }
+
+    .c-0 { background: linear-gradient(145deg, #fb7185, #e11d48); }
+    .c-1 { background: linear-gradient(145deg, #fbbf24, #d97706); }
+    .c-2 { background: linear-gradient(145deg, #34d399, #059669); }
+    .c-3 { background: linear-gradient(145deg, #38bdf8, #0284c7); }
+    .c-4 { background: linear-gradient(145deg, #c084fc, #7e22ce); }
+    .c-5 { background: linear-gradient(145deg, #f472b6, #db2777); }
+
+    .stage-overlay {
+      position: absolute;
+      inset: 8px;
+      background: rgba(8, 12, 22, 0.88);
+      backdrop-filter: blur(5px);
+      border-radius: 12px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+      z-index: 10;
+    }
+    .stage-overlay.active { display: flex; }
+    .stage-overlay h2 { font-size: 26px; }
+    .stage-overlay p { color: var(--text-muted); max-width: 340px; font-size: 14px; }
+
+    /* Action Bar matching 2nd reference image */
+    .action-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .action-meta h1 { font-size: 16px; font-weight: 700; }
+    .action-meta p { font-size: 12px; color: var(--text-muted); }
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: #26314d; border-color: var(--border-strong); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn.primary:hover { background: #4f46e5; }
+    .btn.active-sound {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: var(--border-strong);
+      color: #c7d2fe;
+    }
+
+    /* Game-specific stats bar (kept inside gameplay/result section, NOT in Stats Cards) */
+    .game-substats {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .substat-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .substat-item .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .substat-item .val { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .info-card h3 { font-size: 14px; margin-bottom: 6px; }
+    .info-card p { font-size: 13px; color: var(--text-muted); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag {
+      font-size: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Right Column: Player Stats (EXACT 3 Cards) + Leaderboard */
+    .sidebar-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .panel-title { font-size: 15px; font-weight: 700; }
+    .panel-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .panel-sub { font-size: 12px; color: var(--text-muted); }
+
+    /* EXACT THREE STATS CARDS */
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 104px;
+    }
+    .stat-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      margin: 6px 0 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Leaderboard */
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lb-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lb-row.is-player {
+      border-color: var(--border-strong);
+      background: rgba(99, 102, 241, 0.14);
+    }
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lb-rank {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      color: #e2e8f0;
+    }
+    .lb-rank.r1 { background: rgba(245, 158, 11, 0.25); color: #fcd34d; }
+    .lb-rank.r2 { background: rgba(148, 163, 184, 0.25); color: #e2e8f0; }
+    .lb-rank.r3 { background: rgba(180, 83, 9, 0.28); color: #fdba74; }
+    .lb-name { font-size: 13px; font-weight: 700; }
+    .lb-meta { font-size: 11px; color: var(--text-muted); }
+    .lb-score { font-size: 14px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .stats-grid-3 { grid-template-columns: 1fr; }
+      .game-substats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation (Preserved) -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <span class="brand-logo">PlaySphere</span>
+      <span class="game-badge">Candy Crush</span>
+      <span>Games / Arcade / Candy Crush</span>
+    </div>
+    <div class="nav-right">
+      <span>Platform Pts: <strong id="navTotalPts">0</strong></span>
+      <span>Today: <strong id="navTodayPts">0</strong></span>
+      <span>Best Level: <strong id="navBestLevel">0</strong></span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Game Stage, Action Bar, Game-Specific Stats, How to Play -->
+    <section class="game-column">
+      <div class="game-stage-shell" id="gameStageShell">
+        <div class="game-hud">
+          <div class="hud-group">
+            <div class="hud-pill">
+              <span>Level</span>
+              <select class="level-select" id="levelSelect" aria-label="Select Level"></select>
+            </div>
+            <div class="hud-pill"><span>Score</span><strong id="hudScore">0</strong></div>
+            <div class="hud-pill"><span>Target</span><strong id="hudTarget">600</strong></div>
+            <div class="hud-pill"><span>Moves</span><strong id="hudMoves">20</strong></div>
+          </div>
+          <div class="hud-group">
+            <button class="btn" id="restartBtn" type="button">Restart</button>
+          </div>
+        </div>
+
+        <div class="board-wrapper" id="board" role="grid" aria-label="Candy Crush Board">
+          <div class="stage-overlay" id="overlay">
+            <h2 id="overlayTitle">Level Complete!</h2>
+            <p id="overlayText">You reached the target score.</p>
+            <div style="display:flex;gap:10px;margin-top:6px;">
+              <button class="btn primary" id="overlayActionBtn" type="button">Next Level</button>
+              <button class="btn" id="overlayReplayBtn" type="button">Replay</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Bar (Sound On, Share, Fullscreen) -->
+      <div class="action-bar">
+        <div class="action-meta">
+          <h1>Candy Crush Classic Edition</h1>
+          <p>Click two adjacent candies or drag/swipe to swap • Match 3+ to clear</p>
+        </div>
+        <div class="action-buttons">
+          <button class="btn active-sound" id="soundBtn" type="button" aria-pressed="true">🔊 Sound On</button>
+          <button class="btn" id="shareBtn" type="button">🔗 Share</button>
+          <button class="btn" id="fullscreenBtn" type="button">⛶ Fullscreen</button>
+        </div>
+      </div>
+
+      <!-- Game-Specific Statistics (Inside gameplay section, NOT in Stats Cards) -->
+      <div class="game-substats" aria-label="Candy Crush Game Statistics">
+        <div class="substat-item">
+          <div class="label">Levels Completed</div>
+          <div class="val" id="subLevelsCompleted">0</div>
+        </div>
+        <div class="substat-item">
+          <div class="label">Stars Earned</div>
+          <div class="val" id="subStarsEarned">0</div>
+        </div>
+        <div class="substat-item">
+          <div class="label">Combo Chain</div>
+          <div class="val" id="subCombo">0x</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>How to Play</h3>
+        <p>Swap adjacent candies to form lines of 3 or more matching candies. Matching 4 creates a striped candy, and matching in an L/T shape creates a wrapped candy for bonus clears.</p>
+        <div class="tag-row">
+          <span class="tag">Puzzle</span>
+          <span class="tag">Match-3</span>
+          <span class="tag">Special Candies</span>
+          <span class="tag">Fullscreen Stage</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: EXACT 3 Stats Cards + Leaderboard/Ranking -->
+    <aside class="sidebar-column">
+      <!-- Stats Cards Section: EXACTLY THREE CARDS -->
+      <section class="panel" aria-label="Your Player Stats">
+        <div class="panel-header">
+          <h2 class="panel-title">Your Player Stats</h2>
+          <span class="panel-badge" id="playerRankBadge">Rank #4</span>
+        </div>
+        <div class="stats-grid-3">
+          <!-- Card 1: Best Record -->
+          <article class="stat-card">
+            <div class="stat-card-top">
+              <span>Best Record</span>
+              <span aria-hidden="true">🏆</span>
+            </div>
+            <div class="stat-value" id="statBestRecord">0</div>
+            <div class="stat-desc">Highest Level Completed</div>
+          </article>
+
+          <!-- Card 2: Total Points -->
+          <article class="stat-card">
+            <div class="stat-card-top">
+              <span>Total Points</span>
+              <span aria-hidden="true">⭐</span>
+            </div>
+            <div class="stat-value" id="statTotalPoints">0</div>
+            <div class="stat-desc">Platform-wide cumulative</div>
+          </article>
+
+          <!-- Card 3: Today's Points -->
+          <article class="stat-card">
+            <div class="stat-card-top">
+              <span>Today's Points</span>
+              <span aria-hidden="true">📅</span>
+            </div>
+            <div class="stat-value" id="statTodayPoints">0</div>
+            <div class="stat-desc">Daily platform total</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Leaderboard / Ranking -->
+      <section class="panel" aria-label="Leaderboard and Ranking">
+        <div class="panel-header">
+          <h2 class="panel-title">Leaderboard &amp; Ranking</h2>
+          <span class="panel-sub">Platform Points</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const GRID_SIZE = 8;
+      const CANDY_TYPES = 6;
+      const CANDY_ICONS = ["🍓", "🍋", "🍏", "🫐", "🍇", "🍬"];
+
+      const LEVELS = [
+        { level: 1, target: 600,  moves: 20 },
+        { level: 2, target: 1100, moves: 20 },
+        { level: 3, target: 1700, moves: 22 },
+        { level: 4, target: 2400, moves: 22 },
+        { level: 5, target: 3200, moves: 24 }
+      ];
+
+      // Shared platform-wide keys (local temporary frontend storage)
+      const PLATFORM_TOTAL_KEY = "playsphere_platform_total_points_v1";
+      const PLATFORM_TODAY_KEY = "playsphere_platform_today_points_v1";
+      const CANDY_STATE_KEY    = "playsphere_candy_crush_state_v1";
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function loadPlatformPoints() {
+        const total = Number(localStorage.getItem(PLATFORM_TOTAL_KEY) || "0") || 0;
+        let todayObj = { date: getTodayKey(), points: 0 };
+        try {
+          const parsed = JSON.parse(localStorage.getItem(PLATFORM_TODAY_KEY) || "null");
+          if (parsed && parsed.date === getTodayKey()) {
+            todayObj = { date: parsed.date, points: Number(parsed.points) || 0 };
+          }
+        } catch (_) {}
+        return { total, today: todayObj.points };
+      }
+
+      function savePlatformPoints(total, today) {
+        localStorage.setItem(PLATFORM_TOTAL_KEY, String(Math.max(0, Math.round(total))));
+        localStorage.setItem(PLATFORM_TODAY_KEY, JSON.stringify({ date: getTodayKey(), points: Math.max(0, Math.round(today)) }));
+      }
+
+      function loadCandyState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(CANDY_STATE_KEY) || "null");
+          if (raw && typeof raw === "object") {
+            return {
+              highestLevelCompleted: Number(raw.highestLevelCompleted) || 0,
+              levelsCompleted: Number(raw.levelsCompleted) || 0,
+              starsEarned: Number(raw.starsEarned) || 0,
+              levelStars: raw.levelStars || {}
+            };
+          }
+        } catch (_) {}
+        return { highestLevelCompleted: 0, levelsCompleted: 0, starsEarned: 0, levelStars: {} };
+      }
+
+      function saveCandyState(state) {
+        localStorage.setItem(CANDY_STATE_KEY, JSON.stringify(state));
+      }
+
+      // Web Audio sound effects
+      class SoundFX {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+        ensureCtx() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        playTone(freq, duration = 0.12, type = "sine", gainVal = 0.08) {
+          if (!this.enabled) return;
+          this.ensureCtx();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        }
+        swap() { this.playTone(420, 0.08, "triangle", 0.06); }
+        match(combo) { this.playTone(520 + combo * 90, 0.16, "sine", 0.09); }
+        invalid() { this.playTone(180, 0.14, "sawtooth", 0.05); }
+        win() {
+          [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 0.18, "triangle", 0.08), i * 90));
+        }
+      }
+
+      const sound = new SoundFX();
+      let platformPts = loadPlatformPoints();
+      let candyState = loadCandyState();
+
+      let currentLevelIdx = 0;
+      let board = [];
+      let selected = null;
+      let dragStart = null;
+      let score = 0;
+      let movesLeft = LEVELS[0].moves;
+      let isBusy = false;
+      let comboChain = 0;
+
+      const boardEl = document.getElementById("board");
+      const overlayEl = document.getElementById("overlay");
+      const overlayTitleEl = document.getElementById("overlayTitle");
+      const overlayTextEl = document.getElementById("overlayText");
+      const overlayActionBtn = document.getElementById("overlayActionBtn");
+      const overlayReplayBtn = document.getElementById("overlayReplayBtn");
+      const levelSelectEl = document.getElementById("levelSelect");
+      const stageShellEl = document.getElementById("gameStageShell");
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove("show"), 2200);
+      }
+
+      function populateLevelSelect() {
+        levelSelectEl.innerHTML = "";
+        LEVELS.forEach((lvl, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `Level ${lvl.level}`;
+          levelSelectEl.appendChild(opt);
+        });
+      }
+
+      function renderLeaderboard() {
+        const rivals = [
+          { name: "SkyFlapper", wins: 4, pts: 420 },
+          { name: "PipeDodger", wins: 2, pts: 280 },
+          { name: "CloudHopper", wins: 1, pts: 150 }
+        ];
+        const rows = [
+          ...rivals.map(r => ({ ...r, isPlayer: false })),
+          { name: "You (Player)", wins: candyState.levelsCompleted, pts: platformPts.total, isPlayer: true }
+        ].sort((a, b) => b.pts - a.pts);
+
+        const listEl = document.getElementById("leaderboardList");
+        listEl.innerHTML = "";
+        let playerRank = rows.length;
+
+        rows.forEach((row, i) => {
+          const rank = i + 1;
+          if (row.isPlayer) playerRank = rank;
+          const el = document.createElement("div");
+          el.className = `lb-row ${row.isPlayer ? "is-player" : ""}`;
+          el.innerHTML = `
+            <div class="lb-left">
+              <div class="lb-rank ${rank <= 3 ? "r" + rank : ""}">${rank}</div>
+              <div>
+                <div class="lb-name">${row.name}</div>
+                <div class="lb-meta">${row.wins} levels cleared</div>
+              </div>
+            </div>
+            <div class="lb-score">${row.pts} pts</div>
+          `;
+          listEl.appendChild(el);
+        });
+
+        document.getElementById("playerRankBadge").textContent = `Rank #${playerRank}`;
+      }
+
+      function syncStatsUI() {
+        // Exact 3 Stats Cards
+        document.getElementById("statBestRecord").textContent =
+          candyState.highestLevelCompleted > 0 ? String(candyState.highestLevelCompleted) : "0";
+        document.getElementById("statTotalPoints").textContent = String(platformPts.total);
+        document.getElementById("statTodayPoints").textContent = String(platformPts.today);
+
+        // Top nav mirror (read-only display)
+        document.getElementById("navTotalPts").textContent = String(platformPts.total);
+        document.getElementById("navTodayPts").textContent = String(platformPts.today);
+        document.getElementById("navBestLevel").textContent = String(candyState.highestLevelCompleted);
+
+        // Game-specific stats (inside gameplay section)
+        document.getElementById("subLevelsCompleted").textContent = String(candyState.levelsCompleted);
+        document.getElementById("subStarsEarned").textContent = String(candyState.starsEarned);
+        document.getElementById("subCombo").textContent = `${comboChain}x`;
+
+        // HUD
+        const lvl = LEVELS[currentLevelIdx];
+        document.getElementById("hudScore").textContent = String(score);
+        document.getElementById("hudTarget").textContent = String(lvl.target);
+        document.getElementById("hudMoves").textContent = String(movesLeft);
+        levelSelectEl.value = String(currentLevelIdx);
+
+        renderLeaderboard();
+      }
+
+      function awardPlatformPoints(delta) {
+        if (delta <= 0) return;
+        platformPts.total += delta;
+        platformPts.today += delta;
+        savePlatformPoints(platformPts.total, platformPts.today);
+      }
+
+      function createCandy(type = null, special = null) {
+        return {
+          type: type === null ? Math.floor(Math.random() * CANDY_TYPES) : type,
+          special // null | 'striped-h' | 'striped-v' | 'wrapped'
+        };
+      }
+
+      function initBoard() {
+        board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            let type;
+            do {
+              type = Math.floor(Math.random() * CANDY_TYPES);
+            } while (
+              (c >= 2 && board[r][c - 1].type === type && board[r][c - 2].type === type) ||
+              (r >= 2 && board[r - 1][c].type === type && board[r - 2][c].type === type)
+            );
+            board[r][c] = createCandy(type);
+          }
+        }
+      }
+
+      function renderBoard(matchedSet = new Set()) {
+        // Keep overlay element intact
+        Array.from(boardEl.children).forEach(child => {
+          if (child !== overlayEl) child.remove();
+        });
+
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const cell = board[r][c];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `candy-cell c-${cell.type}`;
+            if (cell.special) btn.classList.add(cell.special);
+            if (selected && selected.r === r && selected.c === c) btn.classList.add("selected");
+            if (matchedSet.has(`${r},${c}`)) btn.classList.add("matched");
+            btn.textContent = CANDY_ICONS[cell.type];
+            btn.setAttribute("aria-label", `Row ${r + 1} Column ${c + 1} ${CANDY_ICONS[cell.type]}`);
+
+            btn.addEventListener("click", () => handleCellClick(r, c));
+            btn.addEventListener("pointerdown", (e) => {
+              if (isBusy) return;
+              dragStart = { r, c, x: e.clientX, y: e.clientY };
+            });
+            btn.addEventListener("pointerup", (e) => {
+              if (!dragStart || isBusy) return;
+              const dx = e.clientX - dragStart.x;
+              const dy = e.clientY - dragStart.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist > 22) {
+                const nr = dragStart.r + (Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 1 : -1) : 0);
+                const nc = dragStart.c + (Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 1 : -1) : 0);
+                if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+                  selected = null;
+                  swapAndResolve(dragStart.r, dragStart.c, nr, nc);
+                }
+              }
+              dragStart = null;
+            });
+
+            boardEl.insertBefore(btn, overlayEl);
+          }
+        }
+      }
+
+      function findMatches() {
+        const groups = [];
+        // Horizontal
+        for (let r = 0; r < GRID_SIZE; r++) {
+          let c = 0;
+          while (c < GRID_SIZE) {
+            const type = board[r][c].type;
+            let end = c + 1;
+            while (end < GRID_SIZE && board[r][end].type === type) end++;
+            if (end - c >= 3) {
+              const cells = [];
+              for (let k = c; k < end; k++) cells.push({ r, c: k });
+              groups.push({ cells, orientation: "h", type });
+            }
+            c = end;
+          }
+        }
+        // Vertical
+        for (let c = 0; c < GRID_SIZE; c++) {
+          let r = 0;
+          while (r < GRID_SIZE) {
+            const type = board[r][c].type;
+            let end = r + 1;
+            while (end < GRID_SIZE && board[end][c].type === type) end++;
+            if (end - r >= 3) {
+              const cells = [];
+              for (let k = r; k < end; k++) cells.push({ r: k, c });
+              groups.push({ cells, orientation: "v", type });
+            }
+            r = end;
+          }
+        }
+        return groups;
+      }
+
+      function expandSpecials(initialSet) {
+        const queue = Array.from(initialSet).map(key => {
+          const [r, c] = key.split(",").map(Number);
+          return { r, c };
+        });
+        const visited = new Set(initialSet);
+
+        while (queue.length > 0) {
+          const { r, c } = queue.shift();
+          const cell = board[r][c];
+          if (!cell || !cell.special) continue;
+
+          if (cell.special === "striped-h") {
+            for (let cc = 0; cc < GRID_SIZE; cc++) {
+              const k = `${r},${cc}`;
+              if (!visited.has(k)) { visited.add(k); queue.push({ r, c: cc }); }
+            }
+          } else if (cell.special === "striped-v") {
+            for (let rr = 0; rr < GRID_SIZE; rr++) {
+              const k = `${rr},${c}`;
+              if (!visited.has(k)) { visited.add(k); queue.push({ r: rr, c }); }
+            }
+          } else if (cell.special === "wrapped") {
+            for (let rr = Math.max(0, r - 1); rr <= Math.min(GRID_SIZE - 1, r + 1); rr++) {
+              for (let cc = Math.max(0, c - 1); cc <= Math.min(GRID_SIZE - 1, c + 1); cc++) {
+                const k = `${rr},${cc}`;
+                if (!visited.has(k)) { visited.add(k); queue.push({ r: rr, c: cc }); }
+              }
+            }
+          }
+        }
+        return visited;
+      }
+
+      function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      async function resolveMatches(swapOrigin = null) {
+        comboChain = 0;
+        let totalCleared = 0;
+
+        while (true) {
+          const groups = findMatches();
+          if (groups.length === 0) break;
+
+          comboChain += 1;
+          sound.match(comboChain);
+
+          const toClear = new Set();
+          const specialsToSpawn = [];
+
+          groups.forEach(g => {
+            g.cells.forEach(({ r, c }) => toClear.add(`${r},${c}`));
+            if (g.cells.length >= 4) {
+              const pivot = swapOrigin && g.cells.some(p => p.r === swapOrigin.r && p.c === swapOrigin.c)
+                ? swapOrigin
+                : g.cells[Math.floor(g.cells.length / 2)];
+              const specialType = g.cells.length >= 5 ? "wrapped" : (g.orientation === "h" ? "striped-v" : "striped-h");
+              specialsToSpawn.push({ r: pivot.r, c: pivot.c, type: g.type, special: specialType });
+            }
+          });
+
+          const expanded = expandSpecials(toClear);
+          totalCleared += expanded.size;
+
+          const gainedScore = expanded.size * 30 * comboChain;
+          score += gainedScore;
+          awardPlatformPoints(Math.max(5, Math.round(expanded.size * 2 * comboChain)));
+
+          renderBoard(expanded);
+          syncStatsUI();
+          await sleep(220);
+
+          expanded.forEach(key => {
+            const [r, c] = key.split(",").map(Number);
+            board[r][c] = null;
+          });
+
+          specialsToSpawn.forEach(sp => {
+            board[sp.r][sp.c] = createCandy(sp.type, sp.special);
+          });
+
+          // Gravity
+          for (let c = 0; c < GRID_SIZE; c++) {
+            let writeRow = GRID_SIZE - 1;
+            for (let r = GRID_SIZE - 1; r >= 0; r--) {
+              if (board[r][c] !== null) {
+                board[writeRow][c] = board[r][c];
+                if (writeRow !== r) board[r][c] = null;
+                writeRow--;
+              }
+            }
+            for (let r = writeRow; r >= 0; r--) {
+              board[r][c] = createCandy();
+            }
+          }
+
+          renderBoard();
+          await sleep(160);
+        }
+
+        return totalCleared;
+      }
+
+      async function swapAndResolve(r1, c1, r2, c2) {
+        if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+        isBusy = true;
+        sound.swap();
+
+        const temp = board[r1][c1];
+        board[r1][c1] = board[r2][c2];
+        board[r2][c2] = temp;
+        renderBoard();
+        await sleep(120);
+
+        const cleared = await resolveMatches({ r: r2, c: c2 });
+        if (cleared === 0) {
+          // Revert invalid swap
+          sound.invalid();
+          const back = board[r1][c1];
+          board[r1][c1] = board[r2][c2];
+          board[r2][c2] = back;
+          renderBoard();
+          isBusy = false;
+          return;
+        }
+
+        movesLeft = Math.max(0, movesLeft - 1);
+        syncStatsUI();
+        checkEndConditions();
+        isBusy = false;
+      }
+
+      function handleCellClick(r, c) {
+        if (isBusy || overlayEl.classList.contains("active")) return;
+        if (!selected) {
+          selected = { r, c };
+          renderBoard();
+          return;
+        }
+        if (selected.r === r && selected.c === c) {
+          selected = null;
+          renderBoard();
+          return;
+        }
+        const prev = selected;
+        selected = null;
+        if (Math.abs(prev.r - r) + Math.abs(prev.c - c) === 1) {
+          swapAndResolve(prev.r, prev.c, r, c);
+        } else {
+          selected = { r, c };
+          renderBoard();
+        }
+      }
+
+      function checkEndConditions() {
+        const lvl = LEVELS[currentLevelIdx];
+        if (score >= lvl.target) {
+          sound.win();
+          const stars = score >= lvl.target * 1.6 ? 3 : (score >= lvl.target * 1.25 ? 2 : 1);
+          const prevStars = candyState.levelStars[lvl.level] || 0;
+          if (stars > prevStars) {
+            candyState.starsEarned += (stars - prevStars);
+            candyState.levelStars[lvl.level] = stars;
+          }
+          if (!candyState.levelStars[`cleared_${lvl.level}`]) {
+            candyState.levelStars[`cleared_${lvl.level}`] = true;
+            candyState.levelsCompleted += 1;
+          }
+          if (lvl.level > candyState.highestLevelCompleted) {
+            candyState.highestLevelCompleted = lvl.level;
+          }
+          // Bonus platform points for clearing level
+          awardPlatformPoints(50 * stars); if(window.PSBridge)PSBridge.complete({score:score});
+          saveCandyState(candyState);
+          syncStatsUI();
+
+          overlayTitleEl.textContent = `Level ${lvl.level} Complete!`;
+          overlayTextEl.textContent = `Score: ${score} • Earned ${"★".repeat(stars)} (+${50 * stars} platform pts)`;
+          overlayActionBtn.style.display = currentLevelIdx < LEVELS.length - 1 ? "inline-flex" : "none";
+          overlayActionBtn.textContent = "Next Level";
+          overlayEl.classList.add("active");
+          return;
+        }
+
+        if (movesLeft <= 0) {
+          sound.invalid();
+          overlayTitleEl.textContent = "Out of Moves";
+          overlayTextEl.textContent = `Score: ${score} / ${lvl.target}. Try again to clear Level ${lvl.level}.`;
+          overlayActionBtn.style.display = "none";
+          overlayEl.classList.add("active");
+        }
+      }
+
+      function startLevel(idx) {
+        currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+        score = 0;
+        movesLeft = LEVELS[currentLevelIdx].moves;
+        selected = null;
+        comboChain = 0;
+        overlayEl.classList.remove("active");
+        initBoard();
+        renderBoard();
+        syncStatsUI();
+      }
+
+      // Controls
+      document.getElementById("restartBtn").addEventListener("click", () => startLevel(currentLevelIdx));
+      levelSelectEl.addEventListener("change", (e) => startLevel(Number(e.target.value)));
+      overlayActionBtn.addEventListener("click", () => startLevel(currentLevelIdx + 1));
+      overlayReplayBtn.addEventListener("click", () => startLevel(currentLevelIdx));
+
+      const soundBtn = document.getElementById("soundBtn");
+      soundBtn.addEventListener("click", () => {
+        sound.enabled = !sound.enabled;
+        soundBtn.textContent = sound.enabled ? "🔊 Sound On" : "🔇 Sound Muted";
+        soundBtn.classList.toggle("active-sound", sound.enabled);
+        soundBtn.setAttribute("aria-pressed", String(sound.enabled));
+        showToast(sound.enabled ? "Sound enabled" : "Sound muted");
+      });
+
+      document.getElementById("shareBtn").addEventListener("click", async () => {
+        const text = `PlaySphere Candy Crush — Best Level: ${candyState.highestLevelCompleted}, Total Points: ${platformPts.total}, Today's Points: ${platformPts.today}`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast("Score summary copied to clipboard!");
+          } else {
+            showToast(text);
+          }
+        } catch (_) {
+          showToast("Share ready: " + text);
+        }
+      });
+
+      const fullscreenBtn = document.getElementById("fullscreenBtn");
+      fullscreenBtn.addEventListener("click", async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await stageShellEl.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (_) {
+          showToast("Fullscreen is not supported in this browser context.");
+        }
+      });
+      document.addEventListener("fullscreenchange", () => {
+        fullscreenBtn.textContent = document.fullscreenElement ? "⛶ Exit Fullscreen" : "⛶ Fullscreen";
+      });
+
+      // Boot
+      populateLevelSelect();
+      startLevel(0);
+    })();
+  </script>
+<script src="ps-bridge.js" data-game="candy-crush"></script></body>
+</html>

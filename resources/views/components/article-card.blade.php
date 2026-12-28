@@ -1,0 +1,2 @@
+@props(['article'])
+<article class="card gm acard" data-category="{{ $article->category->name }}"><img src="{{ App\View\ArticlePage::picture($article) }}" alt="" width="640" height="360" loading="lazy"><div class="in"><p><span class="tag">{{ $article->category->name }}</span></p><h3><a href="{{ route('articles.show', $article->slug) }}">{{ $article->title }}</a></h3><p class="muted">{{ $article->intro }}</p><p class="muted ameta">{{ App\View\ArticlePage::minutes($article) }} min read</p></div></article>

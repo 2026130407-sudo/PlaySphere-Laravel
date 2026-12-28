@@ -1,0 +1,298 @@
+Every automatic test, run on 29 December 2026 in six parallel parts against separate test databases.
+
+245 of 245 passed, 3051 checks.
+
+Admin\ActivityLogTest
+  PASSED  every action is recorded once with person record and time
+  PASSED  refused actions are not recorded
+  PASSED  only a super admin sees the actions of others
+  PASSED  filters by action and malaysian day and pages
+  PASSED  the log is read only
+  PASSED  text in the log is shown as text
+
+Admin\AdminAccountTest
+  PASSED  a super admin can create view and edit an account that can log in
+  PASSED  invalid accounts are refused with data set "no name"
+  PASSED  invalid accounts are refused with data set "no email"
+  PASSED  invalid accounts are refused with data set "wrong email"
+  PASSED  invalid accounts are refused with data set "used email, other letters"
+  PASSED  invalid accounts are refused with data set "no role"
+  PASSED  invalid accounts are refused with data set "super admin role"
+  PASSED  invalid accounts are refused with data set "unknown status"
+  PASSED  invalid accounts are refused with data set "no status"
+  PASSED  invalid accounts are refused with data set "short password"
+  PASSED  invalid accounts are refused with data set "password without numbers"
+  PASSED  invalid accounts are refused with data set "different repeat"
+  PASSED  password hashes are never shown
+  PASSED  a blocked account is logged out and cannot log in until it is unblocked
+  PASSED  one active super admin always remains
+  PASSED  a super admin can edit their own name but other super admins keep role and password
+  PASSED  a password can be reset only with the own password
+  PASSED  everyone can change their own password and stays logged in with data set #0
+  PASSED  everyone can change their own password and stays logged in with data set #1
+  PASSED  everyone can change their own password and stays logged in with data set #2
+  PASSED  other roles and guests cannot reach accounts
+  PASSED  there is no registration and no deletion
+
+Admin\ArticleContentTest
+  PASSED  the nine articles stay exactly the same when opened and saved
+  PASSED  marks line breaks and missing empty lines
+
+Admin\ArticleImageTest
+  PASSED  a picture is stored again shown replaced and removed
+  PASSED  other files are refused and nothing is saved with data set "program"
+  PASSED  other files are refused and nothing is saved with data set "svg"
+  PASSED  other files are refused and nothing is saved with data set "gif"
+  PASSED  other files are refused and nothing is saved with data set "too small"
+  PASSED  other files are refused and nothing is saved with data set "too many pixels"
+  PASSED  other files are refused and nothing is saved with data set "too large"
+  PASSED  other files are refused and nothing is saved with data set "damaged"
+  PASSED  other files are refused and nothing is saved with data set "text"
+  PASSED  a new picture disappears when the article cannot be saved
+  PASSED  players see the picture only when the article is published
+
+Admin\ArticlePdfTest
+  PASSED  the list contains every matching article once and in the order of the page
+  PASSED  the list names its title date filters and number
+  PASSED  an empty result gives a pdf that says so
+  PASSED  a list that is too long is refused and not shortened
+  PASSED  a long article with many sources and special characters is complete
+  PASSED  every role may export what it may read with data set #0
+  PASSED  every role may export what it may read with data set #1
+  PASSED  every role may export what it may read with data set #2
+  PASSED  guests blocked admins and deleted articles are refused
+  PASSED  the export asks the same permission as the pages
+
+Admin\ArticleSearchTest
+  PASSED  search and filters work alone and together
+  PASSED  unusable filter values are ignored
+  PASSED  pages keep the filters
+
+Admin\ArticleTest
+  PASSED  an admin can create view edit and delete a draft
+  PASSED  a deleted article is restored complete
+  PASSED  the status cannot be chosen in a form by anyone
+  PASSED  submitting and published articles need a source but a draft does not
+  PASSED  invalid input is refused and nothing is changed with data set "no title"
+  PASSED  invalid input is refused and nothing is changed with data set "long title"
+  PASSED  invalid input is refused and nothing is changed with data set "title is a list"
+  PASSED  invalid input is refused and nothing is changed with data set "no category"
+  PASSED  invalid input is refused and nothing is changed with data set "unknown category"
+  PASSED  invalid input is refused and nothing is changed with data set "no introduction"
+  PASSED  invalid input is refused and nothing is changed with data set "long introduction"
+  PASSED  invalid input is refused and nothing is changed with data set "no content"
+  PASSED  invalid input is refused and nothing is changed with data set "only a heading"
+  PASSED  invalid input is refused and nothing is changed with data set "only a mark"
+  PASSED  invalid input is refused and nothing is changed with data set "content is a list"
+  PASSED  invalid input is refused and nothing is changed with data set "source without link"
+  PASSED  invalid input is refused and nothing is changed with data set "source without title"
+  PASSED  invalid input is refused and nothing is changed with data set "script as link"
+  PASSED  invalid input is refused and nothing is changed with data set "incomplete link"
+  PASSED  invalid input is refused and nothing is changed with data set "too many sources"
+  PASSED  after an error the form keeps what was typed
+  PASSED  hidden fields cannot change the author or slug
+  PASSED  a title can be used again also when the first article is in the bin
+  PASSED  text is shown as text and never as code
+  PASSED  an admin can only change their own drafts
+  PASSED  a super admin can change every article and the author stays
+  PASSED  moderators can only read and guests see nothing
+
+Admin\CategoryTest
+  PASSED  a category can be created viewed renamed and deleted with data set #0
+  PASSED  a category can be created viewed renamed and deleted with data set #1
+  PASSED  the name is checked
+  PASSED  names that give the same slug both work
+  PASSED  a category with articles is not deleted even if they are in the bin
+  PASSED  moderators and guests are refused
+  PASSED  the list has pages
+
+Admin\DashboardTest
+  PASSED  the figures match the database
+  PASSED  an empty system shows zeros
+  PASSED  each role sees only what it may see
+  PASSED  the figures of each role count only its articles
+  PASSED  the charts count real records in malaysian time
+  PASSED  a category link of an admin opens the articles that were counted
+
+Admin\DatabaseTest
+  PASSED  tests run on the test database only
+  PASSED  the application refuses the real database
+  PASSED  the database account cannot open the real database
+  PASSED  the sample data is complete and can be loaded twice
+  PASSED  no sample accounts without a password setting
+  PASSED  a category or role in use cannot be deleted
+  PASSED  an article stays when its author is removed
+  PASSED  the first super admin is created by the command
+  PASSED  sample accounts are only made for roles that nobody has
+  PASSED  the seeders can run twice without adding anything twice
+
+Admin\LoginTest
+  PASSED  guests are sent to the login page
+  PASSED  an admin can log in and out
+  PASSED  every failed login gives the same message
+  PASSED  the fields are required
+  PASSED  repeated failures are stopped
+  PASSED  an admin who is blocked while logged in is logged out
+  PASSED  forms without a csrf token are refused
+  PASSED  accents do not give new attempts
+  PASSED  an admin who was away too long has to log in again
+  PASSED  keep me logged in lasts until the password is changed
+  PASSED  admin pages are not kept by the browser and cannot be framed
+
+Admin\NotificationTest
+  PASSED  every step informs the right people
+  PASSED  the list the indicator and the links
+  PASSED  nobody reaches the notifications of others
+  PASSED  the author is told what a super admin does with the article
+
+Admin\ReportTest
+  PASSED  the summary matches the database
+  PASSED  the category report and every filter
+  PASSED  submission and review reports list every step
+  PASSED  the pdf contains the same rows as the page
+  PASSED  long reports have pages and too long pdfs are refused
+
+Admin\RoleTest
+  PASSED  each role has exactly its permissions with data set "Super Admin"
+  PASSED  each role has exactly its permissions with data set "Admin"
+  PASSED  each role has exactly its permissions with data set "Moderator"
+  PASSED  role and status cannot be set through a form
+
+Admin\WorkflowTest
+  PASSED  the whole process from draft to publication with one revision
+  PASSED  an article can be written and submitted in one step
+  PASSED  a pending article is locked for everyone
+  PASSED  steps cannot be done twice or in the wrong order
+  PASSED  a reviewer cannot decide about a version they have not read
+  PASSED  returning needs a comment
+  PASSED  an article without sources cannot be submitted or approved
+  PASSED  only a super admin can review
+  PASSED  a blocked super admin cannot review and a blocked author cannot submit
+  PASSED  a moderator reads submissions but changes nothing
+  PASSED  an admin does not see unpublished work of others with data set #0
+  PASSED  an admin does not see unpublished work of others with data set #1
+  PASSED  an admin does not see unpublished work of others with data set #2
+  PASSED  reviewer comments of published articles stay private
+  PASSED  a published article moved to draft needs approval again
+  PASSED  the queue can be searched filtered and paged
+  PASSED  my submissions shows only own articles and filters them
+  PASSED  the preview saves nothing and shows text as text
+  PASSED  the history cannot be changed
+  PASSED  comments are shown as text
+
+Player\AccountTest
+  PASSED  a new player starts with nothing and is logged in
+  PASSED  invalid registrations are refused with data set "no name"
+  PASSED  invalid registrations are refused with data set "short name"
+  PASSED  invalid registrations are refused with data set "long name"
+  PASSED  invalid registrations are refused with data set "markup"
+  PASSED  invalid registrations are refused with data set "dot at the end"
+  PASSED  invalid registrations are refused with data set "reserved"
+  PASSED  invalid registrations are refused with data set "name of a demo profile"
+  PASSED  invalid registrations are refused with data set "no email"
+  PASSED  invalid registrations are refused with data set "wrong email"
+  PASSED  invalid registrations are refused with data set "email as list"
+  PASSED  invalid registrations are refused with data set "short password"
+  PASSED  invalid registrations are refused with data set "only letters"
+  PASSED  invalid registrations are refused with data set "weak password"
+  PASSED  invalid registrations are refused with data set "password is the name"
+  PASSED  invalid registrations are refused with data set "too long for bcrypt"
+  PASSED  invalid registrations are refused with data set "different repeat"
+  PASSED  invalid registrations are refused with data set "no repeat"
+  PASSED  names and emails are unique whatever the case
+  PASSED  a player can log in with name or email and log out
+  PASSED  every failed login gives the same answer
+  PASSED  repeated failures are stopped for 15 minutes
+  PASSED  an account that is disabled is logged out
+  PASSED  a changed password logs out other devices but not this one
+  PASSED  player and admin logins do not touch each other
+  PASSED  an admin account cannot log in as a player
+  PASSED  every private address needs a login
+  PASSED  a page from before the login cannot write into the account
+  PASSED  requests from other websites and plain forms are refused
+  PASSED  unknown addresses and methods get an answer the pages understand
+  PASSED  answers never contain the password or the account number
+  PASSED  the current password cannot be guessed again and again
+  PASSED  a password change ends only the login of that side on other devices
+
+Player\CatalogueTest
+  PASSED  games in the library match the database and have their files
+  PASSED  challenges and achievements match
+  PASSED  the numbers of the rules match
+  PASSED  heroes match and have their artwork
+  PASSED  names of demo profiles are reserved
+
+Player\CommunityTest
+  PASSED  a player can write read edit and delete a post
+  PASSED  nobody can change what belongs to somebody else
+  PASSED  likes count once per player and can be taken back
+  PASSED  texts have limits and stay text
+  PASSED  posting very quickly is stopped
+  PASSED  a private player is anonymous and a disabled one disappears
+  PASSED  the list never shows private data and needs few queries
+  PASSED  the newest 200 comments are shown oldest first
+
+Player\DailyRewardTest
+  PASSED  no challenge can be claimed before its task is done
+  PASSED  each challenge opens with its own task and pays once a day
+  PASSED  the same game twice is not variety
+  PASSED  only the first mood of a day gives xp
+  PASSED  badges are paid with points and never with xp
+  PASSED  achievements and levels come from real activity
+  PASSED  ten games and five challenges have their own achievements
+
+Player\GameRewardTest
+  PASSED  a finished game gives xp and points once a day
+  PASSED  every connected game can be rewarded at both ends of its limits
+  PASSED  no more than six rewards a day
+  PASSED  the day changes at midnight in malaysia
+  PASSED  snaker never gives rewards
+  PASSED  results that cannot be real are refused and logged
+  PASSED  the same result is never counted twice
+  PASSED  a ticket works only for its player and its game
+  PASSED  a game opened more than a day ago has to be restarted
+  PASSED  reopening a game at once is not another start
+  PASSED  the database itself refuses a second reward
+
+Player\LeaderboardTest
+  PASSED  players are ranked by the xp of the period
+  PASSED  equal xp shares a rank and spent points do not matter
+  PASSED  hidden and disabled players are not listed
+  PASSED  imported progress never counts
+  PASSED  the list ends after 50 but always shows the player who asks
+
+Player\LegacyImportTest
+  PASSED  accounts keep their number password progress and texts
+  PASSED  the check saves nothing and a second import is refused
+  PASSED  a wrong file changes nothing and shows no private data
+  PASSED  text that looks like sql stays text
+
+Player\PageTest
+  PASSED  every page opens for guests and players
+  PASSED  local scripts styles and pictures on the pages exist
+  PASSED  old addresses lead to the new ones
+  PASSED  only published articles exist for players
+  PASSED  a new article appears after its approval and its text stays text
+  PASSED  a name cannot break out of the page script
+  PASSED  a forgotten password can be replaced once with the link
+  PASSED  a reset ends the login in this browser so the message is seen
+  PASSED  reset links expire and are not sent to disabled accounts
+  PASSED  the reset link uses the address from the settings and not from the request
+  PASSED  a broken mail server does not show which addresses have an account
+  PASSED  a reset password cannot be the username
+
+Player\ProfileTest
+  PASSED  the profile is saved and checked
+  PASSED  settings keep only known values and can never give xp
+  PASSED  the hero is saved with its look and only known names are accepted
+  PASSED  clear history keeps xp and reset starts from zero
+
+Player\SaveAndImportTest
+  PASSED  a saved game comes back exactly as it was
+  PASSED  a newer save is never overwritten
+  PASSED  saves with other content are refused
+  PASSED  the preview shows exact numbers and changes nothing
+  PASSED  guest progress is added only once
+  PASSED  a day cannot hold more than six imported games and own choices win
+  PASSED  damaged guest data is refused or skipped
+  PASSED  there is no address that takes xp from the browser

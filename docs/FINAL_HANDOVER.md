@@ -1,0 +1,100 @@
+# Final Handover
+
+**29 December 2026**
+
+## A. Project status
+
+| | |
+|---|---|
+| **Existed already** | One Laravel application with player side and admin side, 24 games, 40 characters, articles with approval, import of the old accounts, 29 documents |
+| **Checked** | Code, all 96 addresses, 24 games, roles, database, setup, backup, 486 page views at six widths, every document |
+| **Corrected** | Safety faults, other faults found by testing, and out-of-date statements in the documents: [TESTING_REPORT.md](TESTING_REPORT.md), [SECURITY_REPORT.md](SECURITY_REPORT.md) |
+| **Added** | Check mode of the setup, tests, evidence, report draft, and 17 documents, for example troubleshooting, email, moderator manual, traceability |
+| **Not complete** | Emails to a real mailbox, contact form, parts of the report only the group can write: [GAP_ANALYSIS.md](GAP_ANALYSIS.md), part 3 |
+
+## B. Structure
+
+| | |
+|---|---|
+| Project folder | `D:\laragon\www\PlaySphere-Laravel` |
+| Player side | http://127.0.0.1:8001 |
+| Admin side | http://127.0.0.1:8001/admin |
+| Versions | Laravel 13.49.0, PHP 8.3.33, MySQL 8.4.3 |
+| Database | `playsphere_laravel`; for tests `playsphere_laravel_test` |
+| Needs | PHP 8.3 or newer, MySQL 8, Composer 2; Node.js 22 only to build styles |
+| Start | Double-click `start-playsphere.bat` |
+
+## C. Installation
+
+Start MySQL in Laragon. Then, in the project folder:
+
+1. **Look first. Changes nothing:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File setup\setup-database.ps1 -CheckOnly
+```
+
+2. **Set up. Creates two new databases, a limited MySQL user and `.env`,** and copies the two old accounts. It asks before it starts:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File setup\setup-database.ps1
+```
+
+3. **Create your administrator. Adds one account:**
+
+```powershell
+php artisan admin:create-super
+```
+
+4. Double-click `start-playsphere.bat`.
+
+Every step and all commands: [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), [DATABASE_SETUP_GUIDE.md](DATABASE_SETUP_GUIDE.md).
+
+## D. Accounts
+
+| Who | How |
+|---|---|
+| First Super Admin | `php artisan admin:create-super`. You choose email and password; nothing is included in the project |
+| Other administrators | Super Admin > Administrators > **New account** |
+| Players | **Register** on the website. The two old accounts keep their passwords |
+| Roles | Super Admin: everything. Admin: own articles and categories. Moderator: reads only. See [ROLE_AND_PERMISSION_MATRIX.md](ROLE_AND_PERMISSION_MATRIX.md) |
+
+## E. Tests
+
+- 245 automatic tests with 3,051 checks: all passed.
+- 18 of 24 games played to a win with a stored reward; 5 opened but not won; 1 gives no reward by design.
+- Not tested: real phones, screen reader, other browsers, online games for two, public server, your own MySQL.
+
+Results: [TESTING_REPORT.md](TESTING_REPORT.md). Pictures: [TESTING_EVIDENCE_INDEX.md](TESTING_EVIDENCE_INDEX.md).
+
+## F. Documents
+
+| For | Start with |
+|---|---|
+| Installing | [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
+| Submitting | [IMS566_REQUIREMENTS_MAPPING.md](IMS566_REQUIREMENTS_MAPPING.md), [PROJECT_REPORT.md](PROJECT_REPORT.md) and the Word file in `docs/report` |
+| Presenting | [DEMONSTRATION_GUIDE.md](DEMONSTRATION_GUIDE.md) |
+| Using | Manuals for [players](PLAYER_USER_MANUAL.md), [administrators](ADMIN_USER_MANUAL.md), [moderators](MODERATOR_USER_MANUAL.md) |
+| Understanding the program | [APPLICATION_STRUCTURE.md](APPLICATION_STRUCTURE.md), [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md), [DATABASE_ERD.md](DATABASE_ERD.md) |
+
+The complete list is in the `README.md`.
+
+## G. GitHub
+
+The repository is prepared **on this computer only**. It has no connection to GitHub, and nothing was uploaded. The two old repositories were not changed. See [GITHUB_GUIDE.md](GITHUB_GUIDE.md).
+
+## H. What only you can do
+
+| Action | Why |
+|---|---|
+| Approve and run the setup | It changes your MySQL and needs its password |
+| Before that: make a newer backup, if somebody played on the old website after 28 December 2026, 4:28 PM Malaysia time | Later progress is not in the present backup |
+| Create the Super Admin | Only you should know the password |
+| Decide about the upload to GitHub, private or public, and a licence | It publishes your work |
+| Mail account; target of the contact form | They need your account and a decision |
+| Team roles, contact, reflection, declaration about AI | Only the group can write them |
+| Practise the demonstration once | |
+
+## Keep private
+
+`.env`, the folder `D:\laragon\www\PlaySphere-Backups` and the original ZIP files. They contain a password or personal data. Do not hand them in or upload them.

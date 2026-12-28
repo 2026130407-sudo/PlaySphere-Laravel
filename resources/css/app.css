@@ -1,0 +1,308 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.min.css';
+
+/* PlaySphere colours on top of Bootstrap */
+:root {
+    --bs-body-bg: #f3effb;
+    --bs-body-color: #1c1442;
+    --bs-secondary-color: #4a4075;
+    --bs-secondary-rgb: 74, 64, 117;
+    --bs-link-color-rgb: 107, 33, 168;
+    --bs-link-hover-color-rgb: 76, 20, 125;
+    --bs-border-color: #cfc3e8;
+    --ps-purple: #7e22ce;
+    --ps-purple-dark: #6b21a8;
+    --ps-night: #1c1442;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--ps-purple);
+    --bs-btn-border-color: var(--ps-purple);
+    --bs-btn-hover-bg: var(--ps-purple-dark);
+    --bs-btn-hover-border-color: var(--ps-purple-dark);
+    --bs-btn-active-bg: var(--ps-purple-dark);
+    --bs-btn-active-border-color: var(--ps-purple-dark);
+}
+
+.form-control:focus,
+.form-check-input:focus {
+    border-color: var(--ps-purple);
+    box-shadow: 0 0 0 .25rem rgba(126, 34, 206, .25);
+}
+
+.form-check-input:checked {
+    background-color: var(--ps-purple);
+    border-color: var(--ps-purple);
+}
+
+/* page frame: menu beside the content on large screens, slide-in menu on small ones */
+.app {
+    min-height: 100vh;
+}
+
+.app-menu {
+    --bs-offcanvas-width: 17rem;
+    background: var(--ps-night);
+    color: #fff;
+}
+
+@media (min-width: 992px) {
+    .app {
+        display: grid;
+        grid-template-columns: 17rem minmax(0, 1fr);
+    }
+
+    .app-menu {
+        /* Bootstrap makes this menu transparent on large screens */
+        background: var(--ps-night) !important;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+    }
+}
+
+.app-menu .nav-link {
+    color: #ddd3f5;
+    border-radius: .5rem;
+    padding: .65rem .9rem;
+}
+
+.app-menu .nav-link:hover,
+.app-menu .nav-link:focus-visible {
+    color: #fff;
+    background: rgba(255, 255, 255, .1);
+}
+
+.app-menu .nav-link.active {
+    color: #fff;
+    background: var(--ps-purple);
+}
+
+.skip-link:not(:focus) {
+    position: absolute;
+    left: -999px;
+}
+
+:focus-visible {
+    outline: 3px solid #a855f7;
+    outline-offset: 2px;
+}
+
+/* white panels and fields stand out from the lavender page */
+.card {
+    --bs-card-bg: #fff;
+}
+
+.form-control,
+.form-select,
+.form-check-input:not(:checked) {
+    background-color: #fff;
+}
+
+.form-control,
+.form-select,
+.form-check-input {
+    border-color: #8362c2;
+}
+
+.form-control.is-invalid {
+    border-color: var(--bs-form-invalid-border-color);
+}
+
+.article-tip {
+    background: var(--bs-body-bg);
+    border-left: 4px solid var(--ps-purple);
+    border-radius: .25rem;
+    padding: .75rem 1rem;
+}
+
+/* outline buttons and page numbers in the site's purple */
+.btn-outline-primary {
+    --bs-btn-color: var(--ps-purple-dark);
+    --bs-btn-border-color: var(--ps-purple);
+    --bs-btn-hover-bg: var(--ps-purple);
+    --bs-btn-hover-border-color: var(--ps-purple);
+    --bs-btn-active-bg: var(--ps-purple-dark);
+    --bs-btn-active-border-color: var(--ps-purple-dark);
+    --bs-btn-disabled-color: var(--ps-purple-dark);
+    --bs-btn-disabled-border-color: var(--ps-purple);
+}
+
+.pagination {
+    --bs-pagination-active-bg: var(--ps-purple);
+    --bs-pagination-active-border-color: var(--ps-purple);
+    --bs-pagination-bg: #fff;
+    --bs-pagination-color: var(--ps-purple-dark);
+    --bs-pagination-hover-color: var(--ps-purple-dark);
+    --bs-pagination-focus-color: var(--ps-purple-dark);
+}
+
+.form-select:focus {
+    border-color: var(--ps-purple);
+    box-shadow: 0 0 0 .25rem rgba(126, 34, 206, .25);
+}
+
+/* white tables like the other panels, and outline buttons dark enough to read on lavender */
+.table,
+.list-group {
+    --bs-table-bg: #fff;
+    --bs-table-hover-bg: #f8f5fd;
+    --bs-list-group-bg: #fff;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #4a4075;
+    --bs-btn-border-color: #4a4075;
+    --bs-btn-hover-bg: #4a4075;
+    --bs-btn-hover-border-color: #4a4075;
+    --bs-btn-active-bg: #4a4075;
+    --bs-btn-active-border-color: #4a4075;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #b02a37;
+    --bs-btn-border-color: #b02a37;
+}
+
+.modal {
+    --bs-modal-bg: #fff;
+}
+
+code {
+    color: var(--ps-purple-dark);
+    font-weight: 700;
+}
+
+/* dashboard: one colour, the length shows the number of articles */
+.category-bar {
+    height: .5rem;
+    background: var(--ps-purple);
+    border-radius: 0 4px 4px 0;
+}
+
+/* filled filter tabs, for example in "My submissions" and the reports */
+.status-tabs {
+    --bs-nav-pills-link-active-bg: var(--ps-purple);
+    --bs-nav-link-color: var(--ps-purple-dark);
+    --bs-nav-link-hover-color: var(--ps-purple-dark);
+}
+
+.status-tabs .nav-link:not(.active) {
+    background: #fff;
+}
+
+.article-picture {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: .5rem;
+}
+
+/* comments keep the line breaks of the reviewer */
+.review-note {
+    border-left: 4px solid #b02a37;
+    padding-left: .75rem;
+}
+
+.review-note,
+.review-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.notification-new {
+    border-left: 4px solid var(--ps-purple);
+}
+
+.notification-text {
+    flex: 1 1 16rem;
+}
+
+.text-bg-primary {
+    background-color: var(--ps-purple) !important;
+}
+
+.report-small {
+    max-width: 30rem;
+}
+
+/* wide tables become one block per row on small screens, each value with the name of its column */
+@media (max-width: 991.98px) {
+    .table-stack thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .table-stack tr {
+        display: block;
+        padding: .75rem;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .table-stack td {
+        display: flex;
+        gap: .75rem;
+        border: 0;
+        padding: .2rem 0;
+    }
+
+    .table-stack td:not([data-label]) {
+        display: block;
+    }
+
+    .table-stack td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 8rem;
+        color: var(--bs-secondary-color);
+    }
+}
+
+/* dashboard: columns that stand on one line, with the number above and the day or month below */
+.columns {
+    display: flex;
+    gap: 2px;
+    height: 12rem;
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0;
+}
+
+.columns li {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.columns-value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.columns-bar {
+    /* the number above and the label below keep 3.25rem of the height */
+    height: calc((100% - 3.25rem) * var(--share));
+    width: min(1.5rem, 80%);
+    background: var(--ps-purple);
+    border-radius: 4px 4px 0 0;
+}
+
+.columns li:hover .columns-bar {
+    background: #a855f7;
+}
+
+.columns-label {
+    width: 100%;
+    border-top: 1px solid var(--bs-border-color);
+    color: var(--bs-secondary-color);
+    font-size: .8rem;
+    padding-top: .25rem;
+    text-align: center;
+}

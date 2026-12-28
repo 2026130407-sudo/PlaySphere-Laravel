@@ -1,0 +1,166 @@
+{
+ "canvas": [
+  864,
+  1152
+ ],
+ "base": [
+  {
+   "id": "base_body",
+   "file": "../../avatars/original/seraphine.png",
+   "z": 2
+  }
+ ],
+ "slots": [
+  {
+   "id": "hairdye",
+   "label": "Hair Colour",
+   "z": 9,
+   "items": [
+    {
+     "id": "hair-raven",
+     "name": "Raven Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-raven.png",
+     "files": [
+      "hairdye/raven.png"
+     ]
+    },
+    {
+     "id": "hair-gold",
+     "name": "Golden Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-gold.png",
+     "files": [
+      "hairdye/gold.png"
+     ]
+    },
+    {
+     "id": "hair-crimson",
+     "name": "Crimson Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-crimson.png",
+     "files": [
+      "hairdye/crimson.png"
+     ]
+    },
+    {
+     "id": "hair-azure",
+     "name": "Azure Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-azure.png",
+     "files": [
+      "hairdye/azure.png"
+     ]
+    },
+    {
+     "id": "hair-chestnut",
+     "name": "Chestnut Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-chestnut.png",
+     "files": [
+      "hairdye/chestnut.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "capedye",
+   "label": "Cape Dye",
+   "z": 5,
+   "items": [
+    {
+     "id": "cape-crimson",
+     "name": "Crimson Cape",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own cape, recoloured directly from the original painting.",
+     "thumb": "thumbs/capedye-crimson.png",
+     "files": [
+      "capedye/crimson.png"
+     ]
+    },
+    {
+     "id": "cape-emerald",
+     "name": "Emerald Cape",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own cape, recoloured directly from the original painting.",
+     "thumb": "thumbs/capedye-emerald.png",
+     "files": [
+      "capedye/emerald.png"
+     ]
+    },
+    {
+     "id": "cape-violet",
+     "name": "Violet Cape",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own cape, recoloured directly from the original painting.",
+     "thumb": "thumbs/capedye-violet.png",
+     "files": [
+      "capedye/violet.png"
+     ]
+    },
+    {
+     "id": "cape-amber",
+     "name": "Amber Cape",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own cape, recoloured directly from the original painting.",
+     "thumb": "thumbs/capedye-amber.png",
+     "files": [
+      "capedye/amber.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tunicdye",
+   "label": "Tunic Dye",
+   "z": 5,
+   "items": [
+    {
+     "id": "tunic-crimson",
+     "name": "Crimson Tunic",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own tunic, recoloured directly from the original painting.",
+     "thumb": "thumbs/tunicdye-crimson.png",
+     "files": [
+      "tunicdye/crimson.png"
+     ]
+    },
+    {
+     "id": "tunic-azure",
+     "name": "Azure Tunic",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own tunic, recoloured directly from the original painting.",
+     "thumb": "thumbs/tunicdye-azure.png",
+     "files": [
+      "tunicdye/azure.png"
+     ]
+    },
+    {
+     "id": "tunic-violet",
+     "name": "Violet Tunic",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own tunic, recoloured directly from the original painting.",
+     "thumb": "thumbs/tunicdye-violet.png",
+     "files": [
+      "tunicdye/violet.png"
+     ]
+    },
+    {
+     "id": "tunic-amber",
+     "name": "Amber Tunic",
+     "rarity": "uncommon",
+     "desc": "Colourway of Seraphine's own tunic, recoloured directly from the original painting.",
+     "thumb": "thumbs/tunicdye-amber.png",
+     "files": [
+      "tunicdye/amber.png"
+     ]
+    }
+   ]
+  }
+ ]
+}

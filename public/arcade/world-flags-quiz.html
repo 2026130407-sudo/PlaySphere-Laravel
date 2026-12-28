@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>World Flags Quiz — Clumsy Bird PlaySphere (800×600)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      --bg-main: #0f1117;
+      --bg-panel: #171a23;
+      --bg-card: #1e2330;
+      --bg-hover: #262c3d;
+      --border: #2a3042;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #6c5ce7;
+      --accent-hover: #7d6ff0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Clumsy Bird Portal Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(23, 26, 35, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #0099cc, #38bdf8);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .breadcrumb {
+      color: var(--text-muted);
+      font-size: 13px;
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .breadcrumb {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+    }
+
+    .top-stats-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .top-stats-pill strong { color: var(--text-main); }
+
+    /* Main Workspace Layout: Game on Left, Stats/Leaderboard/Info on Right */
+    .page-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .page-shell {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+    }
+
+    .left-column, .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .game-stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-viewport {
+      position: relative;
+      background: #0099cc;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 620px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .game-stage-card:fullscreen {
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #141720;
+    }
+
+    .game-stage-card:fullscreen .game-viewport { flex: 1; }
+
+    /* Exact reference aspect ratio: 800 x 600 */
+    .canvas-shell {
+      position: relative;
+      width: 800px;
+      max-width: 100%;
+      aspect-ratio: 800 / 600;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+      background: linear-gradient(180deg, #4ec0ca 0%, #a7f3d0 78%, #73bf2e 78%, #ded895 100%);
+      border: 3px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 26px 24px;
+    }
+
+    .quiz-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 10px 16px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .flag-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .flag-frame {
+      width: 290px;
+      max-width: 84%;
+      aspect-ratio: 3 / 2;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 4px solid #0f172a;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.35);
+      background: #fff;
+      position: relative;
+    }
+
+    .flag-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .quiz-prompt {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .canvas-shell {
+        aspect-ratio: auto;
+        min-height: 540px;
+        padding: 14px;
+      }
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 3px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #1e293b;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #fef9c3;
+      transform: translateY(-1px);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1e293b;
+    }
+
+    .option-btn.correct {
+      background: #10b981;
+      color: #fff;
+      border-color: #064e3b;
+    }
+
+    .option-btn.wrong {
+      background: #ef4444;
+      color: #fff;
+      border-color: #7f1d1d;
+    }
+
+    .key-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #0f172a;
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .game-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+    }
+
+    .game-title-meta h2 { margin: 0; font-size: 17px; font-weight: 700; }
+    .game-title-meta span { font-size: 12px; color: var(--text-muted); }
+
+    .action-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover { background: var(--bg-hover); border-color: #3c4560; }
+    .tool-btn.active {
+      background: rgba(108, 92, 231, 0.2);
+      border-color: var(--accent);
+      color: #c4b5fd;
+    }
+
+    .flap-card, .info-card, .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .flap-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .flap-btn:hover { background: var(--accent-hover); }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .panel-header h3 { margin: 0; font-size: 15px; font-weight: 700; }
+
+    .rank-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value { font-size: 20px; font-weight: 800; color: #fff; }
+
+    .leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .lb-row.is-you {
+      border-color: var(--accent);
+      background: rgba(108, 92, 231, 0.14);
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
+  
+    /* Standardized 3-Card Player Stats System (PlaySphere) */
+    .ps-std-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 640px) {
+      .ps-std-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ps-std-stat-card {
+      background: var(--bg-card, #1e2330);
+      border: 1px solid var(--border, #2a3042);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .ps-std-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .ps-std-stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted, #9ca3af);
+      font-weight: 700;
+    }
+    .ps-std-stat-icon {
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.9;
+    }
+    .ps-std-stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .ps-std-stat-desc {
+      font-size: 11px;
+      color: var(--text-muted, #9ca3af);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Top Bar (Clumsy Bird Portal Layout) -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <a class="brand-logo" href="#">
+        <span>PLAYSPHERE</span>
+        <span class="brand-badge">FLAGS QUIZ</span>
+      </a>
+      <div class="breadcrumb">
+        <span>Games</span>
+        <span>/</span>
+        <span>Trivia</span>
+        <span>/</span>
+        <strong style="color:#e5e7eb;">World Flags Quiz (800×600)</strong>
+      </div>
+    </div>
+
+    <div class="top-stats-pill">
+      <span>Rank: <strong id="topRank">#4</strong></span>
+      <span>•</span>
+      <span>Wins: <strong id="topWins">0</strong></span>
+      <span>•</span>
+      <span>Best: <strong id="topBest">0</strong></span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Left Column: 800x600 Stage + Action Bar + Quick Strip + How to Play -->
+    <section class="left-column">
+      <div class="game-stage-card" id="gameStageCard">
+        <div class="game-viewport">
+          <div class="canvas-shell" id="canvasShell">
+            <div class="quiz-hud">
+              <div>Score: <span id="hudScore" class="text-amber-300">0</span></div>
+              <div>Streak: <span id="hudStreak" class="text-emerald-300">0</span></div>
+              <div>Lives: <span id="hudLives" class="text-rose-300">❤️❤️❤️</span></div>
+              <div>Time: <span id="hudTimer" class="text-sky-300">15s</span></div>
+            </div>
+
+            <div class="flag-stage">
+              <div class="flag-frame" id="flagFrame"></div>
+              <div class="quiz-prompt" id="quizPrompt">Which country does this flag belong to?</div>
+            </div>
+
+            <div class="options-grid" id="optionsGrid"></div>
+          </div>
+        </div>
+
+        <div class="game-action-bar">
+          <div class="game-title-meta">
+            <h2>World Flags Quiz</h2>
+            <span>Ref: 800×600 WebGL stage • Keys 1–4 to answer • 25 pts = Win</span>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" class="tool-btn" id="restartBtn">↻ New Run</button>
+            <button type="button" class="tool-btn active" id="soundBtn">🔊 Sound On</button>
+            <button type="button" class="tool-btn" id="embedBtn">🖥️ Original Y8 Embed</button>
+            <button type="button" class="tool-btn" id="shareBtn">🔗 Share</button>
+            <button type="button" class="tool-btn" id="fsBtn">⛶ Fullscreen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flap-card flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <strong class="text-sm">Quick Quiz Controls</strong>
+          <div class="text-xs text-gray-400">
+            Click any flag option or press keys <strong>1</strong>, <strong>2</strong>, <strong>3</strong>, <strong>4</strong>.
+          </div>
+        </div>
+        <button type="button" class="flap-btn" id="skipBtn">⏭️ Next Flag</button>
+      </div>
+
+      <div class="info-card">
+        <h3 class="text-base font-bold mb-2">How to Play</h3>
+        <p class="text-sm text-gray-400 leading-relaxed m-0">
+          Identify each world flag before the 15-second timer runs out. Building a streak awards bonus points, and reaching <strong>25 points</strong> records a <strong>Win</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Column: Player Stats & Leaderboard -->
+    <aside class="right-column">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>Your Player Stats</h3>
+          <span class="rank-pill" id="rankBadge">Rank #4</span>
+        </div>
+        <div id="psStdStatsMount"></div>
+        <div class="stats-grid" style="display:none;" aria-hidden="true">
+          <div class="stat-tile"><div class="stat-label">Win Count (25+ Pts)</div><div class="stat-value" id="winsStat">0</div></div>
+          <div class="stat-tile"><div class="stat-label">Best Streak</div><div class="stat-value" id="bestStreakStat">0</div></div>
+          <div class="stat-tile"><div class="stat-label">Accuracy</div><div class="stat-value" id="accuracyStat">0%</div></div>
+          <div class="stat-tile"><div class="stat-label">Best Score</div><div class="stat-value" id="bestScoreStat">0</div></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>Leaderboard &amp; Ranking</h3>
+          <span class="text-xs text-gray-400">Live Best Score</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "world_flags_quiz_clumsy_v1";
+      var WIN_THRESHOLD = 25;
+
+      var FLAGS = [
+        { code: "JP", name: "Japan", svg: '<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#fff"/><circle cx="150" cy="100" r="56" fill="#bc002d"/></svg>' },
+        { code: "FR", name: "France", svg: '<svg viewBox="0 0 300 200"><rect width="100" height="200" fill="#0055a4"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ef4135"/></svg>' },
+        { code: "DE", name: "Germany", svg: '<svg viewBox="0 0 300 200"><rect y="0" width="300" height="66.7" fill="#111827"/><rect y="66.7" width="300" height="66.7" fill="#dd0000"/><rect y="133.3" width="300" height="66.7" fill="#ffce00"/></svg>' },
+        { code: "IT", name: "Italy", svg: '<svg viewBox="0 0 300 200"><rect width="100" height="200" fill="#009246"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ce2b37"/></svg>' },
+        { code: "SE", name: "Sweden", svg: '<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#006aa7"/><rect x="90" width="36" height="200" fill="#fecc00"/><rect y="82" width="300" height="36" fill="#fecc00"/></svg>' },
+        { code: "UA", name: "Ukraine", svg: '<svg viewBox="0 0 300 200"><rect width="300" height="100" fill="#0057b7"/><rect y="100" width="300" height="100" fill="#ffd700"/></svg>' },
+        { code: "ID", name: "Indonesia", svg: '<svg viewBox="0 0 300 200"><rect width="300" height="100" fill="#ce1126"/><rect y="100" width="300" height="100" fill="#fff"/></svg>' },
+        { code: "PL", name: "Poland", svg: '<svg viewBox="0 0 300 200"><rect width="300" height="100" fill="#fff"/><rect y="100" width="300" height="100" fill="#dc143c"/></svg>' },
+        { code: "NG", name: "Nigeria", svg: '<svg viewBox="0 0 300 200"><rect width="100" height="200" fill="#008751"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#008751"/></svg>' },
+        { code: "IE", name: "Ireland", svg: '<svg viewBox="0 0 300 200"><rect width="100" height="200" fill="#169b62"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ff883e"/></svg>' },
+        { code: "BE", name: "Belgium", svg: '<svg viewBox="0 0 300 200"><rect width="100" height="200" fill="#111827"/><rect x="100" width="100" height="200" fill="#fae042"/><rect x="200" width="100" height="200" fill="#ed2939"/></svg>' },
+        { code: "CH", name: "Switzerland", svg: '<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#da291c"/><rect x="134" y="45" width="32" height="110" fill="#fff"/><rect x="95" y="84" width="110" height="32" fill="#fff"/></svg>' },
+        { code: "TH", name: "Thailand", svg: '<svg viewBox="0 0 300 200"><rect y="0" width="300" height="33" fill="#a51931"/><rect y="33" width="300" height="33" fill="#fff"/><rect y="66" width="300" height="68" fill="#2d2a4a"/><rect y="134" width="300" height="33" fill="#fff"/><rect y="167" width="300" height="33" fill="#a51931"/></svg>' },
+        { code: "AR", name: "Argentina", svg: '<svg viewBox="0 0 300 200"><rect y="0" width="300" height="67" fill="#74acdf"/><rect y="67" width="300" height="66" fill="#fff"/><rect y="133" width="300" height="67" fill="#74acdf"/><circle cx="150" cy="100" r="22" fill="#f6b40e"/></svg>' },
+        { code: "CO", name: "Colombia", svg: '<svg viewBox="0 0 300 200"><rect width="300" height="100" fill="#fcd116"/><rect y="100" width="300" height="50" fill="#003893"/><rect y="150" width="300" height="50" fill="#ce1126"/></svg>' },
+        { code: "AT", name: "Austria", svg: '<svg viewBox="0 0 300 200"><rect y="0" width="300" height="67" fill="#ed2939"/><rect y="67" width="300" height="66" fill="#fff"/><rect y="133" width="300" height="67" fill="#ed2939"/></svg>' }
+      ];
+
+      var saved = { bestScore: 0, bestStreak: 0, wins: 0, right: 0, total: 0 };
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) saved = Object.assign(saved, JSON.parse(raw));
+      } catch (e) {}
+
+      function persist() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
+      }
+
+      function toast(msg) {
+        var el = document.getElementById("toastMsg");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(function () { el.classList.remove("show"); }, 2000);
+      }
+
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      var actx = null;
+      var soundOn = true;
+      function sfx(f1, f2, dur, type) {
+        if (!soundOn) return;
+        try {
+          if (!actx && AudioCtx) actx = new AudioCtx();
+          if (!actx) return;
+          if (actx.state === "suspended") actx.resume().catch(function () {});
+          var now = actx.currentTime;
+          var osc = actx.createOscillator();
+          var g = actx.createGain();
+          osc.type = type || "triangle";
+          osc.frequency.setValueAtTime(f1, now);
+          if (f2) osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+          g.gain.setValueAtTime(0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(g); g.connect(actx.destination);
+          osc.start(now); osc.stop(now + dur);
+        } catch (e) {}
+      }
+
+      var score = 0, streak = 0, lives = 3, timeLeft = 15;
+      var currentFlag = null, choices = [], locked = false, wonThisRun = false;
+      var timerId = null;
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+        }
+        return copy;
+      }
+
+      function nextQuestion() {
+        locked = false;
+        timeLeft = 15;
+        var pool = shuffle(FLAGS);
+        currentFlag = pool[0];
+        choices = shuffle(pool.slice(0, 4));
+
+        document.getElementById("flagFrame").innerHTML = currentFlag.svg;
+        document.getElementById("quizPrompt").textContent = "Which country does this flag belong to?";
+
+        var grid = document.getElementById("optionsGrid");
+        grid.innerHTML = "";
+        choices.forEach(function (item, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.dataset.code = item.code;
+          btn.innerHTML = '<span class="key-badge">' + (idx + 1) + '</span><span>' + item.name + '</span>';
+          btn.addEventListener("click", function () { answer(item, btn); });
+          grid.appendChild(btn);
+        });
+        syncUI();
+      }
+
+      function answer(item, btn) {
+        if (locked || lives <= 0) return;
+        locked = true;
+        saved.total += 1;
+
+        var buttons = document.querySelectorAll(".option-btn");
+        buttons.forEach(function (b) { b.disabled = true; });
+
+        if (item.code === currentFlag.code) {
+          btn.classList.add("correct");
+          saved.right += 1;
+          streak += 1;
+          var bonus = streak >= 3 ? 2 : 1;
+          score += bonus;
+          if (streak > saved.bestStreak) saved.bestStreak = streak;
+          if (score > saved.bestScore) saved.bestScore = score;
+          if (score >= WIN_THRESHOLD && !wonThisRun) {
+            wonThisRun = true;
+            saved.wins += 1;
+            toast("🏆 Victory! 25+ pts recorded as a Win!");
+            if (window.__playsphereEmitWfqResult) window.__playsphereEmitWfqResult(score, streak, true, saved);
+          }
+          sfx(587, 880, 0.14, "sine");
+        } else {
+          btn.classList.add("wrong");
+          buttons.forEach(function (b) {
+            if (b.dataset.code === currentFlag.code) b.classList.add("correct");
+          });
+          streak = 0;
+          lives -= 1;
+          sfx(190, 80, 0.22, "sawtooth");
+          toast("It was " + currentFlag.name + "!");
+        }
+
+        persist();
+        syncUI();
+
+        setTimeout(function () {
+          if (lives <= 0) {
+            document.getElementById("quizPrompt").textContent = "Game Over! Final Score: " + score + " — Press New Run";
+          } else {
+            nextQuestion();
+          }
+        }, 850);
+      }
+
+      function resetRun() {
+        score = 0; streak = 0; lives = 3; wonThisRun = false;
+        nextQuestion();
+      }
+
+      function syncUI() {
+        document.getElementById("hudScore").textContent = score;
+        document.getElementById("hudStreak").textContent = streak;
+        document.getElementById("hudLives").textContent = "❤️".repeat(Math.max(0, lives)) || "💀";
+        document.getElementById("hudTimer").textContent = timeLeft + "s";
+
+        document.getElementById("topBest").textContent = saved.bestScore;
+        document.getElementById("topWins").textContent = saved.wins;
+        document.getElementById("winsStat").textContent = saved.wins;
+        document.getElementById("bestStreakStat").textContent = saved.bestStreak;
+        document.getElementById("bestScoreStat").textContent = saved.bestScore;
+        var acc = saved.total ? Math.round((saved.right / saved.total) * 100) : 0;
+        document.getElementById("accuracyStat").textContent = acc + "%";
+
+        var rivals = [
+          { name: "GlobeFlapper", score: 40, wins: 4, you: false },
+          { name: "AtlasBird", score: 26, wins: 2, you: false },
+          { name: "MapHopper", score: 12, wins: 0, you: false },
+          { name: "You (Player)", score: saved.bestScore, wins: saved.wins, you: true }
+        ].sort(function (a, b) { return b.score - a.score; });
+
+        var rank = "#" + (rivals.findIndex(function (r) { return r.you; }) + 1);
+        document.getElementById("topRank").textContent = rank;
+        document.getElementById("rankBadge").textContent = "Rank " + rank;
+
+        var list = document.getElementById("leaderboardList");
+        list.innerHTML = "";
+        rivals.forEach(function (r, i) {
+          var row = document.createElement("div");
+          row.className = "lb-row" + (r.you ? " is-you" : "");
+          row.innerHTML =
+            '<div class="flex items-center gap-2.5">' +
+              '<span class="w-6 h-6 rounded bg-[#2b3246] flex items-center justify-center text-xs font-extrabold">' + (i + 1) + '</span>' +
+              '<div><div class="font-semibold">' + r.name + '</div><div class="text-[11px] text-gray-400">' + r.wins + ' wins</div></div>' +
+            '</div>' +
+            '<div class="font-extrabold">' + r.score + ' pts</div>';
+          list.appendChild(row);
+        });
+      }
+
+      timerId = setInterval(function () {
+        if (locked || lives <= 0) return;
+        timeLeft -= 1;
+        document.getElementById("hudTimer").textContent = timeLeft + "s";
+        if (timeLeft <= 0) {
+          locked = true;
+          streak = 0;
+          lives -= 1;
+          sfx(180, 75, 0.2, "sawtooth");
+          toast("Time's up! Flag: " + currentFlag.name);
+          syncUI();
+          setTimeout(function () {
+            if (lives <= 0) {
+              document.getElementById("quizPrompt").textContent = "Game Over! Final Score: " + score + " — Press New Run";
+            } else {
+              nextQuestion();
+            }
+          }, 800);
+        }
+      }, 1000);
+
+      window.addEventListener("keydown", function (e) {
+        var idx = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code);
+        if (idx >= 0) {
+          var btns = document.querySelectorAll(".option-btn");
+          if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+        }
+      });
+
+      document.getElementById("restartBtn").addEventListener("click", resetRun);
+      document.getElementById("skipBtn").addEventListener("click", function () {
+        if (lives > 0) nextQuestion();
+      });
+
+      var soundBtn = document.getElementById("soundBtn");
+      soundBtn.addEventListener("click", function () {
+        soundOn = !soundOn;
+        soundBtn.classList.toggle("active", soundOn);
+        soundBtn.textContent = soundOn ? "🔊 Sound On" : "🔇 Muted";
+      });
+
+      var embedFrame = null, embedOn = false;
+      document.getElementById("embedBtn").addEventListener("click", function () {
+        embedOn = !embedOn;
+        this.classList.toggle("active", embedOn);
+        var shell = document.getElementById("canvasShell");
+        if (embedOn) {
+          if (!embedFrame) {
+            embedFrame = document.createElement("iframe");
+            embedFrame.src = "https://y8.com/embed/world_flags_quiz_webgl";
+            embedFrame.scrolling = "no";
+            embedFrame.style.cssText = "position:absolute;inset:0;width:800px;height:600px;max-width:100%;max-height:100%;border:0;margin:0;padding:0;z-index:20;background:#000;";
+            shell.appendChild(embedFrame);
+          }
+          embedFrame.style.display = "block";
+          toast("Showing original Y8 WebGL embed");
+        } else if (embedFrame) {
+          embedFrame.style.display = "none";
+          toast("Returned to playable World Flags Quiz");
+        }
+      });
+
+      document.getElementById("shareBtn").addEventListener("click", function () {
+        var text = "World Flags Quiz — Best: " + saved.bestScore + " pts, Streak: " + saved.bestStreak;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {});
+        }
+        toast("Score summary copied!");
+      });
+
+      var stageCard = document.getElementById("gameStageCard");
+      document.getElementById("fsBtn").addEventListener("click", function () {
+        if (!document.fullscreenElement && stageCard.requestFullscreen) {
+          stageCard.requestFullscreen().catch(function () { toast("Fullscreen blocked"); });
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+
+      nextQuestion();
+    })();
+  
+      // =========================================================================
+      // PlaySphere Frontend Telemetry & Future PHP/MySQL Integration Hook
+      // =========================================================================
+      const PLAYSPHERE_CONFIG = {
+        platform: 'PlaySphere',
+        gameId: 'world_flags_quiz',
+        gameType: 'quiz_match_based',
+        version: '1.0.0'
+      };
+
+      function getTodayKey() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getPlayerRef() {
+        try {
+          const ref = localStorage.getItem('playsphere_player_ref');
+          if (ref) return ref;
+        } catch (_) {}
+        return window.PLAYSPHERE_PLAYER_REF || null;
+      }
+
+      function loadUniversalStats() {
+        const defaults = {
+          total_points_provisional: 0,
+          today_points_provisional: 0,
+          today_key: getTodayKey(),
+          total_games_played: 0
+        };
+        try {
+          const raw = localStorage.getItem('playsphere_universal_stats_v1');
+          const parsed = raw ? Object.assign({}, defaults, JSON.parse(raw)) : defaults;
+          if (parsed.today_key !== getTodayKey()) {
+            parsed.today_key = getTodayKey();
+            parsed.today_points_provisional = 0;
+          }
+          return parsed;
+        } catch (_) {
+          return defaults;
+        }
+      }
+
+      function saveUniversalStats(stats) {
+        try {
+          localStorage.setItem('playsphere_universal_stats_v1', JSON.stringify(stats));
+        } catch (_) {}
+      }
+
+      function buildPlaySphereResultPayload(payload) {
+        return {
+          game_id: PLAYSPHERE_CONFIG.gameId,
+          player_id: getPlayerRef(),
+          game_type: PLAYSPHERE_CONFIG.gameType,
+          result: payload.result,
+          score: typeof payload.score === 'number' ? payload.score : null,
+          points_earned: typeof payload.points_earned === 'number' ? payload.points_earned : 0,
+          provisional_points: true,
+          played_at: new Date().toISOString(),
+          game_stats: payload.game_stats || {}
+        };
+      }
+
+      function recordPlaySphereUniversalPoints(provisionalPoints, incrementGames = true) {
+        const u = loadUniversalStats();
+        const pts = Math.max(0, Number(provisionalPoints) || 0);
+        u.total_points_provisional += pts;
+        u.today_points_provisional += pts;
+        if (incrementGames) u.total_games_played += 1;
+        saveUniversalStats(u);
+        return u;
+      }
+
+      // Temporary demonstration hook: bind window.PlaySphereSubmitResult when
+      // the PHP/MySQL endpoint is ready (e.g. fetch(endpoint, { method: 'POST', ... })).
+      function submitPlaySphereResult(payload) {
+        const record = buildPlaySphereResultPayload(payload);
+        if (typeof window.PlaySphereSubmitResult === 'function') {
+          try {
+            return window.PlaySphereSubmitResult(record);
+          } catch (err) {
+            console.warn('[PlaySphere] Custom submit hook error:', err);
+          }
+        }
+        return record;
+      }
+
+
+      window.__playsphereEmitWfqResult = function(finalScore, finalStreak, wonFlag, savedObj) {
+        const provisional = finalScore * 10 + (wonFlag ? 100 : 0);
+        recordPlaySphereUniversalPoints(provisional, true);
+        const accuracy = savedObj.total > 0 ? Math.round((savedObj.right / savedObj.total) * 100) : 0;
+        window.dispatchEvent(new CustomEvent('playsphere:game_result', { detail: { result: wonFlag ? 'win' : 'game_over', score: finalScore } }));
+        return submitPlaySphereResult({
+          result: wonFlag ? 'win' : 'game_over',
+          score: finalScore,
+          points_earned: provisional,
+          game_stats: {
+            correct_answers: savedObj.right,
+            total_questions: savedObj.total,
+            accuracy: accuracy,
+            best_streak: savedObj.bestStreak,
+            current_streak: finalStreak,
+            wins: savedObj.wins,
+            best_score: savedObj.bestScore
+          }
+        });
+      };
+
+</script>
+
+<script id="playsphere-standardized-stats-cards">
+(function (global) {
+  'use strict';
+
+  var UNIVERSAL_KEY = 'playsphere_universal_stats_v1';
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function readUniversalPoints() {
+    var today = todayKey();
+    var out = { totalPoints: 0, todayPoints: 0, hasBackend: false };
+    try {
+      var raw = global.localStorage.getItem(UNIVERSAL_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (typeof parsed.total_points === 'number') out.totalPoints = parsed.total_points;
+        else if (typeof parsed.total_points_provisional === 'number') out.totalPoints = parsed.total_points_provisional;
+
+        var dateField = parsed.today_date || parsed.today_key || '';
+        if (dateField && dateField !== today) {
+          out.todayPoints = 0;
+        } else if (typeof parsed.today_points === 'number') {
+          out.todayPoints = parsed.today_points;
+        } else if (typeof parsed.today_points_provisional === 'number') {
+          out.todayPoints = parsed.today_points_provisional;
+        }
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  function renderStandardStatsCards(containerId, config) {
+    var container = document.getElementById(containerId);
+    if (!container) return;
+
+    var uni = readUniversalPoints();
+    var bestVal = (config && config.bestRecordValue !== undefined && config.bestRecordValue !== null && config.bestRecordValue !== '')
+      ? config.bestRecordValue : '–';
+    var bestDesc = (config && config.bestRecordDesc) ? config.bestRecordDesc : 'Personal record';
+
+    container.innerHTML =
+      '<div class="ps-std-stats-grid" role="region" aria-label="Player Stats">' +
+        '<div class="ps-std-stat-card">' +
+          '<div class="ps-std-stat-top"><span class="ps-std-stat-label">Best Record</span><span class="ps-std-stat-icon" aria-hidden="true">🏆</span></div>' +
+          '<div class="ps-std-stat-value" id="psStdBestRecord">' + String(bestVal) + '</div>' +
+          '<div class="ps-std-stat-desc">' + String(bestDesc) + '</div>' +
+        '</div>' +
+        '<div class="ps-std-stat-card">' +
+          '<div class="ps-std-stat-top"><span class="ps-std-stat-label">Total Points</span><span class="ps-std-stat-icon" aria-hidden="true">⭐</span></div>' +
+          '<div class="ps-std-stat-value" id="psStdTotalPoints">' + String(uni.totalPoints) + '</div>' +
+          '<div class="ps-std-stat-desc">Platform-wide (provisional local)</div>' +
+        '</div>' +
+        '<div class="ps-std-stat-card">' +
+          '<div class="ps-std-stat-top"><span class="ps-std-stat-label">Today’s Points</span><span class="ps-std-stat-icon" aria-hidden="true">📅</span></div>' +
+          '<div class="ps-std-stat-value" id="psStdTodayPoints">' + String(uni.todayPoints) + '</div>' +
+          '<div class="ps-std-stat-desc">Daily platform total (provisional)</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  global.PlaySphereStandardStats = {
+    render: renderStandardStatsCards,
+    readUniversalPoints: readUniversalPoints
+  };
+})(window);
+</script>
+
+<script>
+(function () {
+  function refresh() {
+    if (!window.PlaySphereStandardStats) return;
+    var best = parseInt((document.getElementById('bestScoreStat') || {}).textContent, 10) || 0;
+    window.PlaySphereStandardStats.render('psStdStatsMount', {
+      bestRecordValue: best > 0 ? best : '–',
+      bestRecordDesc: 'Highest Quiz Score'
+    });
+  }
+  window.addEventListener('playsphere:game_result', refresh);
+  document.addEventListener('DOMContentLoaded', refresh);
+  setInterval(refresh, 600);
+  refresh();
+})();
+</script>
+<script src="ps-bridge.js" data-game="world-flags-quiz"></script></body>
+</html>

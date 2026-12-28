@@ -1,0 +1,62 @@
+{
+ "canvas": [
+  864,
+  1152
+ ],
+ "base": [
+  {
+   "id": "base_body",
+   "file": "../../avatars/original/solaris.png",
+   "z": 2
+  }
+ ],
+ "slots": [
+  {
+   "id": "clothdye",
+   "label": "Cloak & Tunic Dye",
+   "z": 5,
+   "items": [
+    {
+     "id": "cloth-crimson",
+     "name": "Crimson Cloak",
+     "rarity": "uncommon",
+     "desc": "Colourway of Solaris's own cloak, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-crimson.png",
+     "files": [
+      "clothdye/crimson.png"
+     ]
+    },
+    {
+     "id": "cloth-azure",
+     "name": "Azure Cloak",
+     "rarity": "uncommon",
+     "desc": "Colourway of Solaris's own cloak, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-azure.png",
+     "files": [
+      "clothdye/azure.png"
+     ]
+    },
+    {
+     "id": "cloth-violet",
+     "name": "Violet Cloak",
+     "rarity": "uncommon",
+     "desc": "Colourway of Solaris's own cloak, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-violet.png",
+     "files": [
+      "clothdye/violet.png"
+     ]
+    },
+    {
+     "id": "cloth-amber",
+     "name": "Amber Cloak",
+     "rarity": "uncommon",
+     "desc": "Colourway of Solaris's own cloak, recoloured directly from the original painting.",
+     "thumb": "thumbs/clothdye-amber.png",
+     "files": [
+      "clothdye/amber.png"
+     ]
+    }
+   ]
+  }
+ ]
+}

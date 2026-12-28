@@ -1,0 +1,21 @@
+# Project History
+
+The dates come from the Git history of the two earlier projects and from the files of this one.
+
+| Date | Step |
+|---|---|
+| 28 December 2026, 00:58 | First saved version of the PlaySphere website: pages and games, progress kept in the browser |
+| 28 December, 01:05 to 01:58 | Audit repairs: safe saving, honest game rewards, links, readability; unverified contact details removed |
+| 28 December, 02:36 to 03:10 | Accounts, MySQL database, rewards decided by the server, saved games, real leaderboard |
+| 28 December, 16:15 to 17:46 | Labelled demo profiles, Play & Learn, nine wellness articles, Soft Lavender light theme, repository prepared for GitHub |
+| 28 December, 22:52 | PlaySphere Admin: article submission and approval system in Laravel 13 |
+| 28 and 29 December | This project: both sides in one Laravel application |
+
+## What happened in this project
+
+1. Both ZIP files were unpacked into a temporary folder and compared with the project prompt. Backups were made.
+2. The admin project became the base and moved to `/admin`, with its own login.
+3. The player database was designed again as Laravel migrations, and the plain PHP server code was rewritten as Laravel services with the same answers.
+4. The player pages became Blade views. Design, scripts, games and artwork stayed.
+5. Added: editing posts, password reset, "Member since", pictures for articles, dashboard charts, import of the old accounts.
+6. Tested with automatic tests and in the browser, then documented.

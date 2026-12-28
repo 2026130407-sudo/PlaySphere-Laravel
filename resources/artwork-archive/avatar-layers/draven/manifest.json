@@ -1,0 +1,130 @@
+{
+ "canvas": [
+  864,
+  1152
+ ],
+ "base": [
+  {
+   "id": "base_body",
+   "file": "base/base_body.png",
+   "z": 2
+  }
+ ],
+ "slots": [
+  {
+   "id": "weapon",
+   "label": "Battleaxe",
+   "z": 11,
+   "items": [
+    {
+     "id": "weapon-own",
+     "name": "Rune Battleaxe",
+     "rarity": "common",
+     "desc": "Draven's own battleaxe, cut out of his painting.",
+     "default": true,
+     "thumb": "thumbs/weapon-own.png",
+     "files": [
+      "weapon/weapon-own.png"
+     ]
+    },
+    {
+     "id": "weapon-1",
+     "name": "Jade Battleaxe",
+     "rarity": "uncommon",
+     "desc": "Re-fitted from the original item illustration.",
+     "thumb": "../../avatar/norse/weapon-1.png",
+     "files": [
+      "weapon/weapon-1.png"
+     ]
+    },
+    {
+     "id": "weapon-2",
+     "name": "Frostbite Axe",
+     "rarity": "uncommon",
+     "desc": "Re-fitted from the original item illustration.",
+     "thumb": "../../avatar/norse/weapon-2.png",
+     "files": [
+      "weapon/weapon-2.png"
+     ]
+    },
+    {
+     "id": "weapon-3",
+     "name": "Bloodwing Axe",
+     "rarity": "uncommon",
+     "desc": "Re-fitted from the original item illustration.",
+     "thumb": "../../avatar/norse/weapon-3.png",
+     "files": [
+      "weapon/weapon-3.png"
+     ]
+    },
+    {
+     "id": "weapon-4",
+     "name": "Stormcaller Axe",
+     "rarity": "uncommon",
+     "desc": "Re-fitted from the original item illustration.",
+     "thumb": "../../avatar/norse/weapon-4.png",
+     "files": [
+      "weapon/weapon-4.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hairdye",
+   "label": "Hair Colour",
+   "z": 9,
+   "items": [
+    {
+     "id": "hair-raven",
+     "name": "Raven Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Draven Ash's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-raven.png",
+     "files": [
+      "hairdye/raven-v2.png"
+     ]
+    },
+    {
+     "id": "hair-gold",
+     "name": "Golden Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Draven Ash's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-gold.png",
+     "files": [
+      "hairdye/gold-v2.png"
+     ]
+    },
+    {
+     "id": "hair-silver",
+     "name": "Silver Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Draven Ash's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-silver.png",
+     "files": [
+      "hairdye/silver-v2.png"
+     ]
+    },
+    {
+     "id": "hair-crimson",
+     "name": "Crimson Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Draven Ash's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-crimson.png",
+     "files": [
+      "hairdye/crimson-v2.png"
+     ]
+    },
+    {
+     "id": "hair-azure",
+     "name": "Azure Hair",
+     "rarity": "uncommon",
+     "desc": "Colourway of Draven Ash's own hair, recoloured directly from the original painting.",
+     "thumb": "thumbs/hairdye-azure.png",
+     "files": [
+      "hairdye/azure-v2.png"
+     ]
+    }
+   ]
+  }
+ ]
+}

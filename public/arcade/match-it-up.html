@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Match It Up! - Arcade Hub</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Clear+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-main: #0f1117;
+      --bg-panel: #171a23;
+      --bg-card: #1e2330;
+      --bg-hover: #262c3d;
+      --border: #2a3042;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #6c5ce7;
+      --accent-hover: #7d6ff0;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', 'Clear Sans', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+    }
+
+    /* Top Navigation Bar (Portal-style header without sidebar) */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(23, 26, 35, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .breadcrumb {
+      color: var(--text-muted);
+      font-size: 13px;
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .breadcrumb {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+    }
+
+    .top-stats-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .top-stats-pill strong {
+      color: var(--text-main);
+    }
+
+    /* Main Workspace Layout: Game on Left, Stats/Leaderboard/Info on Right */
+    .page-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .page-shell {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+    }
+
+    /* Left Column: Game Stage + Action Toolbar + Details Below */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .game-stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Classic 2048 Stage inside Left Card */
+    .game-viewport {
+      position: relative;
+      background: #faf8ef;
+      color: #776e65;
+      font-family: "Clear Sans", "Helvetica Neue", Arial, sans-serif;
+      padding: 26px 20px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 675px;
+    }
+
+    .game-stage-card:fullscreen {
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #141720;
+    }
+
+    .game-stage-card:fullscreen .game-viewport {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .g2048-container {
+      width: 500px;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .g2048-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1.g2048-title {
+      font-size: 72px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1;
+      color: #776e65;
+    }
+
+    .g2048-scores {
+      display: flex;
+      gap: 8px;
+    }
+
+    .g2048-score-box {
+      position: relative;
+      min-width: 84px;
+      background: #bbada0;
+      padding: 24px 16px 8px;
+      border-radius: 4px;
+      color: #fff;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .g2048-score-box::before {
+      position: absolute;
+      top: 7px;
+      left: 0;
+      width: 100%;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #eee4da;
+    }
+
+    .g2048-score-box.score-box::before {
+      content: "SCORE";
+    }
+
+    .g2048-score-box.best-box::before {
+      content: "BEST";
+    }
+
+    .g2048-score-val {
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .g2048-score-addition {
+      position: absolute;
+      right: 12px;
+      top: 14px;
+      font-size: 18px;
+      font-weight: 800;
+      color: rgba(119, 110, 101, 0.92);
+      animation: g2048-move-up 600ms ease-in forwards;
+      pointer-events: none;
+    }
+
+    @keyframes g2048-move-up {
+      0% { transform: translateY(10px); opacity: 1; }
+      100% { transform: translateY(-28px); opacity: 0; }
+    }
+
+    .g2048-above {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .g2048-intro {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.4;
+      color: #776e65;
+    }
+
+    .g2048-restart-btn {
+      background: #8f7a66;
+      color: #f9f6f2;
+      border: none;
+      border-radius: 4px;
+      padding: 0 18px;
+      height: 40px;
+      line-height: 40px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .g2048-restart-btn:hover {
+      background: #7c6855;
+    }
+
+    .g2048-board-wrap {
+      position: relative;
+      width: 500px;
+      height: 500px;
+      padding: 15px;
+      background: #bbada0;
+      border-radius: 6px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .g2048-grid {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .g2048-row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .g2048-cell {
+      width: 106.25px;
+      height: 106.25px;
+      border-radius: 3px;
+      background: rgba(238, 228, 218, 0.35);
+    }
+
+    .g2048-tiles {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      right: 15px;
+      bottom: 15px;
+      z-index: 2;
+    }
+
+    .tile, .tile .tile-inner {
+      width: 106.25px;
+      height: 106.25px;
+      line-height: 106.25px;
+    }
+
+    .tile {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: transform 100ms ease-in-out;
+    }
+
+    .tile-position-1-1 { transform: translate(0px, 0px); }
+    .tile-position-1-2 { transform: translate(0px, 121.25px); }
+    .tile-position-1-3 { transform: translate(0px, 242.5px); }
+    .tile-position-1-4 { transform: translate(0px, 363.75px); }
+    .tile-position-2-1 { transform: translate(121.25px, 0px); }
+    .tile-position-2-2 { transform: translate(121.25px, 121.25px); }
+    .tile-position-2-3 { transform: translate(121.25px, 242.5px); }
+    .tile-position-2-4 { transform: translate(121.25px, 363.75px); }
+    .tile-position-3-1 { transform: translate(242.5px, 0px); }
+    .tile-position-3-2 { transform: translate(242.5px, 121.25px); }
+    .tile-position-3-3 { transform: translate(242.5px, 242.5px); }
+    .tile-position-3-4 { transform: translate(242.5px, 363.75px); }
+    .tile-position-4-1 { transform: translate(363.75px, 0px); }
+    .tile-position-4-2 { transform: translate(363.75px, 121.25px); }
+    .tile-position-4-3 { transform: translate(363.75px, 242.5px); }
+    .tile-position-4-4 { transform: translate(363.75px, 363.75px); }
+
+    .tile .tile-inner {
+      border-radius: 3px;
+      background: #eee4da;
+      color: #776e65;
+      text-align: center;
+      font-weight: 700;
+      font-size: 52px;
+    }
+
+    .tile.tile-2 .tile-inner { background: #eee4da; color: #776e65; }
+    .tile.tile-4 .tile-inner { background: #ede0c8; color: #776e65; }
+    .tile.tile-8 .tile-inner { background: #f2b179; color: #f9f6f2; }
+    .tile.tile-16 .tile-inner { background: #f59563; color: #f9f6f2; }
+    .tile.tile-32 .tile-inner { background: #f67c5f; color: #f9f6f2; }
+    .tile.tile-64 .tile-inner { background: #f65e3b; color: #f9f6f2; }
+    .tile.tile-128 .tile-inner { background: #edcf72; color: #f9f6f2; font-size: 42px; box-shadow: 0 0 24px 6px rgba(243, 215, 116, 0.25); }
+    .tile.tile-256 .tile-inner { background: #edcc61; color: #f9f6f2; font-size: 42px; box-shadow: 0 0 24px 6px rgba(243, 215, 116, 0.32); }
+    .tile.tile-512 .tile-inner { background: #edc850; color: #f9f6f2; font-size: 42px; box-shadow: 0 0 24px 6px rgba(243, 215, 116, 0.4); }
+    .tile.tile-1024 .tile-inner { background: #edc53f; color: #f9f6f2; font-size: 32px; box-shadow: 0 0 24px 6px rgba(243, 215, 116, 0.48); }
+    .tile.tile-2048 .tile-inner { background: #edc22e; color: #f9f6f2; font-size: 32px; box-shadow: 0 0 24px 6px rgba(243, 215, 116, 0.56); }
+    .tile.tile-super .tile-inner { background: #3c3a32; color: #f9f6f2; font-size: 28px; }
+
+    .tile-new .tile-inner {
+      animation: g2048-appear 180ms ease 80ms backwards;
+    }
+
+    @keyframes g2048-appear {
+      0% { opacity: 0; transform: scale(0); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .tile-merged .tile-inner {
+      z-index: 20;
+      animation: g2048-pop 180ms ease 80ms backwards;
+    }
+
+    @keyframes g2048-pop {
+      0% { transform: scale(0); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .game-message {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(238, 228, 218, 0.72);
+      z-index: 100;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      animation: g2048-fade 400ms ease forwards;
+    }
+
+    @keyframes g2048-fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .game-message.game-won,
+    .game-message.game-over {
+      display: flex;
+    }
+
+    .game-message.game-won {
+      background: rgba(237, 194, 46, 0.65);
+      color: #f9f6f2;
+    }
+
+    .game-message p {
+      font-size: 48px;
+      font-weight: 800;
+      margin: 0 0 20px;
+    }
+
+    .game-message .lower {
+      display: flex;
+      gap: 10px;
+    }
+
+    .game-message a {
+      display: inline-block;
+      background: #8f7a66;
+      color: #f9f6f2;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 0 18px;
+      height: 40px;
+      line-height: 40px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .game-message .keep-playing-button {
+      display: none;
+    }
+
+    .game-message.game-won .keep-playing-button {
+      display: inline-block;
+    }
+
+    /* Mobile responsive scaling for 500px board */
+    @media (max-width: 560px) {
+      .game-viewport {
+        min-height: 460px;
+        padding: 16px 12px 20px;
+      }
+      h1.g2048-title {
+        font-size: 46px;
+      }
+      .g2048-board-wrap {
+        width: 300px;
+        height: 300px;
+        padding: 10px;
+      }
+      .g2048-grid {
+        gap: 10px;
+      }
+      .g2048-row {
+        gap: 10px;
+      }
+      .g2048-cell {
+        width: 62.5px;
+        height: 62.5px;
+      }
+      .tile, .tile .tile-inner {
+        width: 62.5px;
+        height: 62.5px;
+        line-height: 62.5px;
+      }
+      .tile .tile-inner {
+        font-size: 28px;
+      }
+      .tile.tile-128 .tile-inner,
+      .tile.tile-256 .tile-inner,
+      .tile.tile-512 .tile-inner {
+        font-size: 22px;
+      }
+      .tile.tile-1024 .tile-inner,
+      .tile.tile-2048 .tile-inner {
+        font-size: 17px;
+      }
+      .tile.tile-position-1-1 { transform: translate(0px, 0px); }
+      .tile.tile-position-1-2 { transform: translate(0px, 72.5px); }
+      .tile.tile-position-1-3 { transform: translate(0px, 145px); }
+      .tile.tile-position-1-4 { transform: translate(0px, 217.5px); }
+      .tile.tile-position-2-1 { transform: translate(72.5px, 0px); }
+      .tile.tile-position-2-2 { transform: translate(72.5px, 72.5px); }
+      .tile.tile-position-2-3 { transform: translate(72.5px, 145px); }
+      .tile.tile-position-2-4 { transform: translate(72.5px, 217.5px); }
+      .tile.tile-position-3-1 { transform: translate(145px, 0px); }
+      .tile.tile-position-3-2 { transform: translate(145px, 72.5px); }
+      .tile.tile-position-3-3 { transform: translate(145px, 145px); }
+      .tile.tile-position-3-4 { transform: translate(145px, 217.5px); }
+      .tile.tile-position-4-1 { transform: translate(217.5px, 0px); }
+      .tile.tile-position-4-2 { transform: translate(217.5px, 72.5px); }
+      .tile.tile-position-4-3 { transform: translate(217.5px, 145px); }
+      .tile.tile-position-4-4 { transform: translate(217.5px, 217.5px); }
+    }
+
+    /* Action Bar Below Game Stage (like CrazyGames control strip) */
+    .game-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+    }
+
+    .game-title-meta h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .game-title-meta span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-hover);
+      border-color: #3c4560;
+    }
+
+    .tool-btn.active {
+      background: rgba(108, 92, 231, 0.2);
+      border-color: var(--accent);
+      color: #c4b5fd;
+    }
+
+    /* On-screen D-Pad / Arrow Pad for quick mouse/touch testing */
+    .dpad-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(2, 36px);
+      gap: 5px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .dpad-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dpad-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .dpad-spacer {
+      width: 38px;
+      height: 36px;
+    }
+
+    /* About & How-to-Play Card below game on Left */
+    .info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .info-card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .info-card p {
+      margin: 0 0 10px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    /* Right Column: Ranking, Win Count, Player Stats, Leaderboard */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .panel-header h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .rank-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .lb-row.is-you {
+      border-color: var(--accent);
+      background: rgba(108, 92, 231, 0.14);
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lb-pos {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      background: #2b3246;
+      color: #e5e7eb;
+    }
+
+    .lb-row:nth-child(1) .lb-pos {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    .lb-row:nth-child(2) .lb-pos {
+      background: #9ca3af;
+      color: #111827;
+    }
+
+    .lb-row:nth-child(3) .lb-pos {
+      background: #b45309;
+      color: #fff;
+    }
+
+    .lb-name {
+      font-weight: 600;
+    }
+
+    .lb-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .lb-score {
+      font-weight: 800;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+<style>
+.star-frame-wrap{width:100%;height:min(82vh,900px);min-height:680px;background:#0f2a78;overflow:hidden}
+.star-frame{display:block;width:100%;height:100%;border:0;background:#0f2a78}
+.star-info{padding:18px 20px;background:var(--bg-panel);border-top:1px solid var(--border)}
+.star-info h2{font-size:17px;margin:0 0 6px}.star-info p{font-size:13px;color:var(--text-muted);margin:0}
+.stats-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.stat-tile{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px}
+.stat-label{font-size:12px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat-value{font-size:28px;font-weight:800;margin:5px 0}
+.stat-description{font-size:12px;color:var(--text-muted)}
+.points-data-note{font-size:11px;color:var(--text-muted);line-height:1.5;margin-top:14px}
+@media(max-width:1024px){.star-frame-wrap{height:82vh;min-height:650px}}
+@media(max-width:560px){.top-bar{padding:10px 12px;flex-wrap:wrap}.top-stats-pill{font-size:11px;gap:7px;padding:5px 9px}.star-frame-wrap{height:80vh;min-height:620px}}
+</style>
+</head>
+<body>
+<header class="top-bar">
+<div class="brand-group">
+<a class="brand-logo" href="#"><span>ARCADE HUB</span><span class="brand-badge">MATCH IT UP!</span></a>
+<div class="breadcrumb"><span>Games</span><span>/</span><strong style="color:#e5e7eb;">Match It up!</strong></div>
+</div>
+<div class="top-stats-pill"><span>Total Pts: <strong id="topTotalPoints">0</strong></span><span>•</span><span>Today: <strong id="topTodayPoints">0</strong></span></div>
+</header>
+<main class="page-shell">
+<section class="left-column">
+<div class="game-stage-card" id="gameStageCard">
+<div class="star-frame-wrap feather-frame-wrap"><iframe class="star-frame" title="MATCH IT UP! memory game" allow="fullscreen" loading="eager" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;MATCH IT UP! - Memory Game&lt;/title&gt;&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;&lt;style&gt;
+:root{color-scheme:light;--bg:#fff9fc;--panel:#fff;--ink:#352b38;--muted:#887b89;--pink:#d96c9d;--pink2:#f7d8e7;--line:#f0dce6;--good:#2eaa72}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Nunito,system-ui,sans-serif;background:linear-gradient(135deg,#fff7fb,#f8eaf2);color:var(--ink)}
+body{padding:clamp(10px,2vw,24px)}button{font:inherit;cursor:pointer;border:0}
+.app{max-width:1050px;margin:auto}.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.logo{display:flex;gap:12px;align-items:center}.logo-icon{width:44px;height:44px;border-radius:14px;background:var(--pink2);display:grid;place-items:center;color:#b4487b;font-size:25px}.logo h1{font-size:clamp(20px,3vw,27px);margin:0;font-weight:900;letter-spacing:-.6px}.logo h1 span,.welcome h2 span{color:var(--pink)}.logo p{margin:2px 0 0;color:var(--muted);font-size:13px}.theme-toggle{width:42px;height:42px;border-radius:50%;background:white;color:#76556a;box-shadow:0 3px 12px #6c345015;font-size:20px}
+.welcome{text-align:center;margin:16px 0 20px}.eyebrow{font-size:11px;font-weight:900;letter-spacing:2px;color:#b44f80}.welcome h2{font-size:clamp(24px,4vw,34px);margin:8px 0 5px}.welcome p{color:var(--muted);margin:0;font-size:14px}
+.game-panel{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,2.5vw,24px);box-shadow:0 12px 35px #71304c12}
+.difficulty-section{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.difficulty-section h3,.game-heading h3{margin:0;font-size:17px}.difficulty-section p,.game-heading p{margin:3px 0 0;color:var(--muted);font-size:13px}.difficulty-buttons{display:flex;gap:7px}.level-btn{background:#fff4f8;border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:#77586a;font-weight:800;font-size:13px}.level-btn small{display:block;font-size:10px;font-weight:700}.level-btn.active{background:var(--pink);border-color:var(--pink);color:white}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.stat-box{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);background:#fffafd;border-radius:14px}.stat-icon{font-size:20px;color:var(--pink)}.stat-box p,.win-stats p{font-size:9px;letter-spacing:1.3px;font-weight:900;color:var(--muted);margin:0}.stat-box h3,.win-stats h3{font-size:19px;margin:2px 0 0;font-weight:900}
+.game-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.restart-btn{border:1px solid var(--line);background:#fff4f8;color:#a84e79;border-radius:10px;padding:8px 12px;font-weight:800}
+.game-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto}.memory-card{aspect-ratio:1.28/1;border-radius:15px;background:linear-gradient(145deg,#e58bb2,#c95d91);color:white;box-shadow:0 4px 0 #b34d7c;display:grid;place-items:center;font-size:clamp(22px,4vw,34px);font-weight:900;transition:transform .15s,background .15s;user-select:none}.memory-card:hover{transform:translateY(-2px)}.memory-card.flipped,.memory-card.matched{background:#fff2f8;color:#594052;border:2px solid #edbfd5;box-shadow:none}.memory-card.matched{background:#e7f8ef;border-color:#a9e3c3;color:#258658}.memory-card:disabled{cursor:default}.game-footer{text-align:center;color:var(--muted);font-size:12px;margin-top:15px}.game-footer p{margin:0}
+footer{text-align:center;color:#a28c9a;font-size:10px;font-weight:900;letter-spacing:1.5px;margin:16px}.modal-overlay{display:none;position:fixed;inset:0;background:#24152299;z-index:10;align-items:center;justify-content:center;padding:16px}.modal-overlay.show{display:flex}.modal{width:min(420px,100%);background:white;border-radius:24px;padding:26px;text-align:center;box-shadow:0 20px 60px #180d1b55}.win-icon{font-size:42px}.modal h2{margin:8px 0}.win-description{color:var(--muted);margin:0}.win-stars{font-size:28px;margin:12px}.win-stats{display:flex;justify-content:center;gap:45px;margin:16px}.reward-text{color:#b44f80;font-weight:900}.play-again-btn{background:var(--pink);color:white;padding:12px 22px;border-radius:12px;font-weight:900}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.difficulty-section{align-items:flex-start}.difficulty-buttons{width:100%}.level-btn{flex:1;padding:8px 5px}.game-board{gap:7px}.memory-card{border-radius:11px;aspect-ratio:1.12/1}.game-panel{border-radius:17px}}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+
+&lt;div class=&quot;app&quot;&gt;
+
+    &lt;!-- HEADER --&gt;
+    &lt;header class=&quot;header&quot;&gt;
+        &lt;div class=&quot;logo&quot;&gt;
+            &lt;div class=&quot;logo-icon&quot;&gt;✦&lt;/div&gt;
+            &lt;div&gt;
+                &lt;h1&gt;MATCH IT UP&lt;span&gt;!&lt;/span&gt;&lt;/h1&gt;
+                &lt;p&gt;Challenge your memory&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;button class=&quot;theme-toggle&quot; id=&quot;themeToggle&quot; aria-label=&quot;Toggle theme&quot;&gt;
+            &lt;span id=&quot;themeIcon&quot;&gt;☾&lt;/span&gt;
+        &lt;/button&gt;
+    &lt;/header&gt;
+
+    &lt;!-- MAIN CONTENT --&gt;
+    &lt;main&gt;
+
+        &lt;section class=&quot;welcome&quot;&gt;
+            &lt;span class=&quot;eyebrow&quot;&gt;✦ MEMORY CHALLENGE&lt;/span&gt;
+            &lt;h2&gt;Ready to &lt;span&gt;match it up?&lt;/span&gt;&lt;/h2&gt;
+            &lt;p&gt;Flip the cards, find the pairs, and test how good your memory is!&lt;/p&gt;
+        &lt;/section&gt;
+
+        &lt;!-- GAME SETTINGS --&gt;
+        &lt;section class=&quot;game-panel&quot;&gt;
+
+            &lt;div class=&quot;difficulty-section&quot;&gt;
+                &lt;div&gt;
+                    &lt;h3&gt;Choose your level&lt;/h3&gt;
+                    &lt;p&gt;Select your challenge&lt;/p&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;difficulty-buttons&quot;&gt;
+                    &lt;button class=&quot;level-btn active&quot; data-level=&quot;easy&quot;&gt;
+                        Easy &lt;small&gt;4 × 3&lt;/small&gt;
+                    &lt;/button&gt;
+
+                    &lt;button class=&quot;level-btn&quot; data-level=&quot;medium&quot;&gt;
+                        Medium &lt;small&gt;4 × 4&lt;/small&gt;
+                    &lt;/button&gt;
+
+                    &lt;button class=&quot;level-btn&quot; data-level=&quot;hard&quot;&gt;
+                        Hard &lt;small&gt;6 × 4&lt;/small&gt;
+                    &lt;/button&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- SCOREBOARD --&gt;
+            &lt;div class=&quot;stats&quot;&gt;
+                &lt;div class=&quot;stat-box&quot;&gt;
+                    &lt;span class=&quot;stat-icon&quot;&gt;⏱&lt;/span&gt;
+                    &lt;div&gt;
+                        &lt;p&gt;TIME&lt;/p&gt;
+                        &lt;h3 id=&quot;timer&quot;&gt;00:00&lt;/h3&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;stat-box&quot;&gt;
+                    &lt;span class=&quot;stat-icon&quot;&gt;↗&lt;/span&gt;
+                    &lt;div&gt;
+                        &lt;p&gt;MOVES&lt;/p&gt;
+                        &lt;h3 id=&quot;moves&quot;&gt;0&lt;/h3&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;stat-box&quot;&gt;
+                    &lt;span class=&quot;stat-icon&quot;&gt;♡&lt;/span&gt;
+                    &lt;div&gt;
+                        &lt;p&gt;MATCHED&lt;/p&gt;
+                        &lt;h3 id=&quot;matched&quot;&gt;0/6&lt;/h3&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;stat-box&quot;&gt;
+                    &lt;span class=&quot;stat-icon&quot;&gt;★&lt;/span&gt;
+                    &lt;div&gt;
+                        &lt;p&gt;STARS&lt;/p&gt;
+                        &lt;h3 id=&quot;stars&quot;&gt;0&lt;/h3&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- GAME TITLE --&gt;
+            &lt;div class=&quot;game-heading&quot;&gt;
+                &lt;div&gt;
+                    &lt;h3&gt;Find the matching pairs&lt;/h3&gt;
+                    &lt;p id=&quot;levelDescription&quot;&gt;Match all 6 pairs to win!&lt;/p&gt;
+                &lt;/div&gt;
+
+                &lt;button class=&quot;restart-btn&quot; id=&quot;restartBtn&quot;&gt;
+                    ↻ &lt;span&gt;Restart&lt;/span&gt;
+                &lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;!-- MEMORY CARDS --&gt;
+            &lt;div class=&quot;game-board&quot; id=&quot;gameBoard&quot;&gt;&lt;/div&gt;
+
+            &lt;div class=&quot;game-footer&quot;&gt;
+                &lt;p&gt;✦ Take your time and trust your memory!&lt;/p&gt;
+            &lt;/div&gt;
+
+        &lt;/section&gt;
+
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+        &lt;p&gt;MADE FOR FUN &lt;span&gt;✦&lt;/span&gt; MATCH IT UP!&lt;/p&gt;
+    &lt;/footer&gt;
+
+&lt;/div&gt;
+
+&lt;!-- WINNING POPUP --&gt;
+&lt;div class=&quot;modal-overlay&quot; id=&quot;winModal&quot;&gt;
+    &lt;div class=&quot;modal&quot;&gt;
+        &lt;div class=&quot;win-icon&quot;&gt;🏆&lt;/div&gt;
+        &lt;span class=&quot;eyebrow&quot;&gt;LEVEL COMPLETED&lt;/span&gt;
+        &lt;h2&gt;Amazing job!&lt;/h2&gt;
+        &lt;p class=&quot;win-description&quot;&gt;You matched all the cards!&lt;/p&gt;
+
+        &lt;div class=&quot;win-stars&quot; id=&quot;winStars&quot;&gt;⭐⭐⭐&lt;/div&gt;
+
+        &lt;div class=&quot;win-stats&quot;&gt;
+            &lt;div&gt;
+                &lt;p&gt;TIME&lt;/p&gt;
+                &lt;h3 id=&quot;finalTime&quot;&gt;00:00&lt;/h3&gt;
+            &lt;/div&gt;
+            &lt;div&gt;
+                &lt;p&gt;MOVES&lt;/p&gt;
+                &lt;h3 id=&quot;finalMoves&quot;&gt;0&lt;/h3&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;p class=&quot;reward-text&quot; id=&quot;rewardText&quot;&gt;You earned 3 stars!&lt;/p&gt;
+
+        &lt;button class=&quot;play-again-btn&quot; id=&quot;playAgainBtn&quot;&gt;
+            Play Again ✦
+        &lt;/button&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+
+
+&lt;script&gt;
+(()=&gt;{
+const symbols=[&#x27;🍓&#x27;,&#x27;🍋&#x27;,&#x27;🍇&#x27;,&#x27;🍉&#x27;,&#x27;🍒&#x27;,&#x27;🥝&#x27;,&#x27;🍍&#x27;,&#x27;🍊&#x27;,&#x27;🫐&#x27;,&#x27;🥑&#x27;,&#x27;🍑&#x27;,&#x27;🥥&#x27;];
+const levels={easy:{pairs:6,cols:4},medium:{pairs:8,cols:4},hard:{pairs:12,cols:6}};
+let level=&#x27;easy&#x27;,deck=[],first=null,lock=false,matches=0,moves=0,seconds=0,timer=null,started=false,stars=0;
+const $=id=&gt;document.getElementById(id);
+const board=$(&#x27;gameBoard&#x27;);
+function timeText(){return String(Math.floor(seconds/60)).padStart(2,&#x27;0&#x27;)+&#x27;:&#x27;+String(seconds%60).padStart(2,&#x27;0&#x27;)}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function startTimer(){if(timer)return;timer=setInterval(()=&gt;{seconds++;$(&#x27;timer&#x27;).textContent=timeText()},1000)}
+function update(){ $(&#x27;moves&#x27;).textContent=moves;$(&#x27;matched&#x27;).textContent=matches+&#x27;/&#x27;+levels[level].pairs;$(&#x27;stars&#x27;).textContent=stars;$(&#x27;timer&#x27;).textContent=timeText()}
+function shuffle(a){for(let i=a.length-1;i&gt;0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function begin(next=level){
+ level=next;stopTimer();seconds=0;moves=0;matches=0;stars=0;first=null;lock=false;started=false;
+ const cfg=levels[level];$(&#x27;levelDescription&#x27;).textContent=&#x27;Match all &#x27;+cfg.pairs+&#x27; pairs to win!&#x27;;$(&#x27;winModal&#x27;).classList.remove(&#x27;show&#x27;);
+ document.querySelectorAll(&#x27;.level-btn&#x27;).forEach(b=&gt;b.classList.toggle(&#x27;active&#x27;,b.dataset.level===level));
+ board.style.gridTemplateColumns=`repeat(${cfg.cols},minmax(0,1fr))`;
+ deck=shuffle([...symbols.slice(0,cfg.pairs),...symbols.slice(0,cfg.pairs)]);
+ board.innerHTML=&#x27;&#x27;;
+ deck.forEach((symbol,i)=&gt;{const b=document.createElement(&#x27;button&#x27;);b.className=&#x27;memory-card&#x27;;b.type=&#x27;button&#x27;;b.setAttribute(&#x27;aria-label&#x27;,&#x27;Hidden card&#x27;);b.dataset.symbol=symbol;b.dataset.index=i;b.textContent=&#x27;✦&#x27;;b.addEventListener(&#x27;click&#x27;,()=&gt;flip(b));board.appendChild(b)});
+ update();
+}
+function flip(card){
+ if(lock||card.classList.contains(&#x27;flipped&#x27;)||card.classList.contains(&#x27;matched&#x27;))return;
+ if(!started){started=true;startTimer()}
+ card.classList.add(&#x27;flipped&#x27;);card.textContent=card.dataset.symbol;card.setAttribute(&#x27;aria-label&#x27;,&#x27;Card &#x27;+card.dataset.symbol);
+ if(!first){first=card;return}
+ moves++;const second=card;const one=first;first=null;
+ if(one.dataset.symbol===second.dataset.symbol){
+  one.classList.add(&#x27;matched&#x27;);second.classList.add(&#x27;matched&#x27;);one.disabled=true;second.disabled=true;matches++;
+  if(matches===levels[level].pairs)finish();else update();
+ }else{
+  lock=true;update();setTimeout(()=&gt;{[one,second].forEach(c=&gt;{c.classList.remove(&#x27;flipped&#x27;);c.textContent=&#x27;✦&#x27;;c.setAttribute(&#x27;aria-label&#x27;,&#x27;Hidden card&#x27;)});lock=false},850)
+ }
+}
+function finish(){
+ stopTimer();stars=(moves&lt;=levels[level].pairs+3)?3:(moves&lt;=levels[level].pairs+7?2:1);update();parent.postMessage({type:'psgame:complete',score:stars},'*');
+ $(&#x27;finalTime&#x27;).textContent=timeText();$(&#x27;finalMoves&#x27;).textContent=moves;$(&#x27;winStars&#x27;).textContent=&#x27;⭐&#x27;.repeat(stars);$(&#x27;rewardText&#x27;).textContent=&#x27;You earned &#x27;+stars+&#x27; star&#x27;+(stars===1?&#x27;&#x27;:&#x27;s&#x27;)+&#x27;!&#x27;;
+ $(&#x27;winModal&#x27;).classList.add(&#x27;show&#x27;);
+ try{
+  const key=&#x27;match-it-up-hub-1&#x27;;let data=JSON.parse(localStorage.getItem(key)||&#x27;{}&#x27;);if(!data||typeof data!==&#x27;object&#x27;)data={};if(!data.stars||typeof data.stars!==&#x27;object&#x27;)data.stars={};
+  const arr=Array.isArray(data.stars[&#x27;match-it-up&#x27;])?data.stars[&#x27;match-it-up&#x27;]:[0,0,0];
+  const idx={easy:0,medium:1,hard:2}[level];arr[idx]=Math.max(Number(arr[idx])||0,stars);data.stars[&#x27;match-it-up&#x27;]=arr;localStorage.setItem(key,JSON.stringify(data));
+ }catch(e){}
+}
+document.querySelectorAll(&#x27;.level-btn&#x27;).forEach(b=&gt;b.addEventListener(&#x27;click&#x27;,()=&gt;begin(b.dataset.level)));
+$(&#x27;restartBtn&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;begin(level));$(&#x27;playAgainBtn&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;begin(level));
+$(&#x27;themeToggle&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{
+ const dark=document.body.classList.toggle(&#x27;dark&#x27;);$(&#x27;themeIcon&#x27;).textContent=dark?&#x27;☀&#x27;:&#x27;☾&#x27;;
+ if(dark){document.documentElement.style.setProperty(&#x27;--bg&#x27;,&#x27;#19151b&#x27;);document.documentElement.style.setProperty(&#x27;--panel&#x27;,&#x27;#26202a&#x27;);document.documentElement.style.setProperty(&#x27;--ink&#x27;,&#x27;#f7edf3&#x27;);document.documentElement.style.setProperty(&#x27;--muted&#x27;,&#x27;#c2aebb&#x27;);document.documentElement.style.setProperty(&#x27;--line&#x27;,&#x27;#493746&#x27;);document.querySelector(&#x27;.game-panel&#x27;).style.background=&#x27;#241e27&#x27;;document.querySelectorAll(&#x27;.stat-box&#x27;).forEach(x=&gt;x.style.background=&#x27;#2d2430&#x27;);document.querySelectorAll(&#x27;.level-btn&#x27;).forEach(x=&gt;{if(!x.classList.contains(&#x27;active&#x27;)){x.style.background=&#x27;#342936&#x27;;x.style.color=&#x27;#f4dce9&#x27;}});document.querySelectorAll(&#x27;.memory-card.flipped,.memory-card.matched&#x27;).forEach(x=&gt;x.style.background=&#x27;#443344&#x27;)}
+ else{document.documentElement.style.setProperty(&#x27;--bg&#x27;,&#x27;#fff9fc&#x27;);document.documentElement.style.setProperty(&#x27;--panel&#x27;,&#x27;#fff&#x27;);document.documentElement.style.setProperty(&#x27;--ink&#x27;,&#x27;#352b38&#x27;);document.documentElement.style.setProperty(&#x27;--muted&#x27;,&#x27;#887b89&#x27;);document.documentElement.style.setProperty(&#x27;--line&#x27;,&#x27;#f0dce6&#x27;);document.querySelector(&#x27;.game-panel&#x27;).style.background=&#x27;rgba(255,255,255,.9)&#x27;;document.querySelectorAll(&#x27;.stat-box&#x27;).forEach(x=&gt;x.style.background=&#x27;#fffafd&#x27;);document.querySelectorAll(&#x27;.level-btn&#x27;).forEach(x=&gt;{x.style.background=x.classList.contains(&#x27;active&#x27;)?&#x27;var(--pink)&#x27;:&#x27;#fff4f8&#x27;;x.style.color=x.classList.contains(&#x27;active&#x27;)?&#x27;white&#x27;:&#x27;#77586a&#x27;});document.querySelectorAll(&#x27;.memory-card.flipped,.memory-card.matched&#x27;).forEach(x=&gt;x.style.background=&#x27;&#x27;)}
+});
+begin(&#x27;easy&#x27;);
+})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+<div class="star-info"><h2>Match It Up!</h2><p>Flip the cards, find every pair, and earn Arcade Hub points for each level you clear.</p></div>
+</div>
+</section>
+<aside class="right-column">
+<div class="panel-card">
+<div class="panel-header"><h3>Your Player Stats</h3><span class="rank-pill">Arcade Hub</span></div>
+<div class="stats-grid">
+<div class="stat-tile"><div class="stat-label">Best Record</div><div class="stat-value" id="bestRecordStat">—</div><div class="stat-description">Levels cleared</div></div>
+<div class="stat-tile"><div class="stat-label">Total Points</div><div class="stat-value" id="totalPointsStat">0</div><div class="stat-description">Across all games</div></div>
+<div class="stat-tile"><div class="stat-label">Today's Points</div><div class="stat-value" id="todayPointsStat">0</div><div class="stat-description">Across all games today</div></div>
+</div>
+<div class="points-data-note">Earn 100 Arcade Hub points the first time you clear each level.</div>
+</div>
+</aside>
+</main>
+<script>
+(function(){
+ const totalKey='portal_total_points_hub', todayKey='portal_today_points_hub';
+ const gameKey='match-it-up-hub-1', awardedKey='portal_clatter_street_awarded_shifts';
+ /* older versions kept these stars inside the Clatter Street save: copy them once, leave that save untouched */
+ try{if(localStorage.getItem(gameKey)===null){const old=JSON.parse(localStorage.getItem('clatter-street-1')||'null'),s=old&&old.stars&&old.stars['match-it-up'];if(Array.isArray(s))localStorage.setItem(gameKey,JSON.stringify({stars:{'match-it-up':s}}))}}catch(e){}
+ const today=()=>new Date().toLocaleDateString('en-CA');
+ const readNum=(key)=>{const n=Number(localStorage.getItem(key)||0);return Number.isFinite(n)&&n>=0?n:0};
+ function readToday(){try{const v=JSON.parse(localStorage.getItem(todayKey)||'null');return v&&v.date===today()?Number(v.points)||0:0}catch(e){return 0}}
+ function readAwarded(){try{const v=JSON.parse(localStorage.getItem(awardedKey)||'[]');return new Set(Array.isArray(v)?v:[])}catch(e){return new Set()}}
+ function readCleared(g){
+   const out=[];
+   if(!g||!g.stars||typeof g.stars!=='object')return out;
+   Object.entries(g.stars).forEach(([venue,levels])=>{
+     if(!Array.isArray(levels))return;
+     levels.forEach((stars,level)=>{
+       if(Number(stars)>0)out.push(String(venue)+':'+String(level));
+     });
+   });
+   return out;
+ }
+ function render(){
+   const total=readNum(totalKey), daily=readToday();
+   document.getElementById('topTotalPoints').textContent=total;
+   document.getElementById('totalPointsStat').textContent=total;
+   document.getElementById('topTodayPoints').textContent=daily;
+   document.getElementById('todayPointsStat').textContent=daily;
+   let progress=0;
+   try{const g=JSON.parse(localStorage.getItem(gameKey)||'null');progress=Math.min(200,readCleared(g).length)}catch(e){}
+   document.getElementById('bestRecordStat').textContent=progress+'/3 levels';
+ }
+ function awardNewLevels(){
+   try{
+     const g=JSON.parse(localStorage.getItem(gameKey)||'null');
+     if(!g)return;
+     const cleared=readCleared(g), awarded=readAwarded();
+     const newlyCleared=cleared.filter(id=>!awarded.has(id));
+     if(newlyCleared.length){
+       const points=newlyCleared.length*100;
+       localStorage.setItem(totalKey,String(readNum(totalKey)+points));
+       localStorage.setItem(todayKey,JSON.stringify({date:today(),points:readToday()+points}));
+       newlyCleared.forEach(id=>awarded.add(id));
+       localStorage.setItem(awardedKey,JSON.stringify([...awarded]));
+     }
+   }catch(e){}
+   render();
+ }
+ render();
+ awardNewLevels();
+ setInterval(awardNewLevels,1000);
+ window.addEventListener('storage',awardNewLevels);
+})();
+</script>
+<script src="ps-bridge.js" data-game="match-it-up"></script></body></html>

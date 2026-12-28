@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clumsy Bird - Arcade Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-main: #0f1117;
+      --bg-panel: #171a23;
+      --bg-card: #1e2330;
+      --bg-hover: #262c3d;
+      --border: #2a3042;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #6c5ce7;
+      --accent-hover: #7d6ff0;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+    }
+
+    /* Top Navigation Bar (Portal-style header without sidebar) */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(23, 26, 35, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #0099cc, #38bdf8);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .breadcrumb {
+      color: var(--text-muted);
+      font-size: 13px;
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .breadcrumb {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+    }
+
+    .top-stats-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .top-stats-pill strong {
+      color: var(--text-main);
+    }
+
+    /* Main Workspace Layout: Game on Left, Stats/Leaderboard/Info on Right */
+    .page-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .page-shell {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+    }
+
+    /* Left Column */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .game-stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-viewport {
+      position: relative;
+      background: #0099cc;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 620px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .game-stage-card:fullscreen {
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #141720;
+    }
+
+    .game-stage-card:fullscreen .game-viewport {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 900px;
+      max-width: 100%;
+      aspect-ratio: 900 / 560;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      background: #4ec0ca;
+    }
+
+    #clumsyCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Action Bar Below Game Stage */
+    .game-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+    }
+
+    .game-title-meta h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .game-title-meta span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-hover);
+      border-color: #3c4560;
+    }
+
+    .tool-btn.active {
+      background: rgba(108, 92, 231, 0.2);
+      border-color: var(--accent);
+      color: #c4b5fd;
+    }
+
+    /* Flap Control Strip */
+    .flap-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .flap-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .flap-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Info Card below game on Left */
+    .info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .info-card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .info-card p {
+      margin: 0 0 10px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    /* Right Column: Ranking, Win Count, Stats, Leaderboard */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .panel-header h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .rank-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .lb-row.is-you {
+      border-color: var(--accent);
+      background: rgba(108, 92, 231, 0.14);
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lb-pos {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      background: #2b3246;
+      color: #e5e7eb;
+    }
+
+    .lb-row:nth-child(1) .lb-pos {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    .lb-row:nth-child(2) .lb-pos {
+      background: #9ca3af;
+      color: #111827;
+    }
+
+    .lb-row:nth-child(3) .lb-pos {
+      background: #b45309;
+      color: #fff;
+    }
+
+    .lb-name {
+      font-weight: 600;
+    }
+
+    .lb-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .lb-score {
+      font-weight: 800;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  
+    /* Standardized 3-Card Player Stats System (PlaySphere) */
+    .ps-std-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 640px) {
+      .ps-std-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ps-std-stat-card {
+      background: var(--bg-card, #1e2330);
+      border: 1px solid var(--border, #2a3042);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .ps-std-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .ps-std-stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted, #9ca3af);
+      font-weight: 700;
+    }
+    .ps-std-stat-icon {
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.9;
+    }
+    .ps-std-stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .ps-std-stat-desc {
+      font-size: 11px;
+      color: var(--text-muted, #9ca3af);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand-group">
+      <a class="brand-logo" href="#">
+        <span>PlaySphere</span>
+        <span class="brand-badge">CLUMSY BIRD</span>
+      </a>
+      <div class="breadcrumb">
+        <span>Games</span>
+        <span>/</span>
+        <span>Arcade</span>
+        <span>/</span>
+        <strong style="color:#e5e7eb;">Clumsy Bird</strong>
+      </div>
+    </div>
+
+    <div class="top-stats-pill"><span>PlaySphere Pts: <strong id="psTotalPoints">0</strong></span><span>•</span><span>Today: <strong id="psTodayPoints">0</strong></span><span>•</span><span>Played: <strong id="psTotalGames">0</strong></span><span>•</span>
+      <span>Rank: <strong id="topRank">#4</strong></span>
+      <span>•</span>
+      <span>Wins: <strong id="topWins">0</strong></span>
+      <span>•</span>
+      <span>Best: <strong id="topBest">0</strong></span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- LEFT COLUMN: Game Stage + Action Toolbar + Controls + How to Play -->
+    <section class="left-column">
+      <div class="game-stage-card" id="gameStageCard">
+        <div class="game-viewport">
+          <div class="canvas-shell">
+            <canvas id="clumsyCanvas" width="900" height="560" tabindex="0"></canvas>
+          </div>
+        </div>
+
+        <div class="game-action-bar">
+          <div class="game-title-meta">
+            <h2>Clumsy Bird</h2>
+            <span>Click / Tap / Space / Up Arrow to flap • Score 25+ pipes per run for a Win</span>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" class="tool-btn" id="restartRunBtn" title="Restart Run">
+              <span>↻</span>
+              <span>New Run</span>
+            </button>
+            <button type="button" class="tool-btn active" id="soundToggleBtn" title="Toggle Sound">
+              <span id="soundIcon">🔊</span>
+              <span id="soundLabel">Sound On</span>
+            </button>
+            <button type="button" class="tool-btn" id="shareBtn" title="Share Score & Link">
+              <span>🔗</span>
+              <span>Share</span>
+            </button>
+            <button type="button" class="tool-btn" id="fullscreenBtn" title="Toggle Fullscreen">
+              <span>⛶</span>
+              <span id="fullscreenLabel">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flap-card">
+        <div>
+          <strong style="font-size:14px;">Quick Flap Control</strong>
+          <div style="font-size:12px; color:var(--text-muted);">
+            Press <strong>Space</strong>, <strong>Up Arrow</strong>, click the sky canvas, or press Flap.
+          </div>
+        </div>
+        <button type="button" class="flap-btn" id="flapBtn">🕊️ Flap Wing</button>
+      </div>
+
+      <div class="info-card">
+        <h3>How to Play</h3>
+        <p>
+          Guide the bird through the green pipe gaps without hitting a pipe or the ground. Each pipe cleared adds
+          <strong>+1 point</strong> to your score, and clearing <strong>25 pipes</strong> in a run counts as a <strong>Win</strong>.
+        </p>
+        <div class="tag-row">
+          <span class="tag">Arcade</span>
+          <span class="tag">Endless Runner</span>
+          <span class="tag">HTML5 Canvas</span>
+          <span class="tag">Laravel Ready</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Ranking, Win Count, Stats, Leaderboard -->
+    <aside class="right-column">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>Your Player Stats</h3>
+          <span class="rank-pill" id="playerRankBadge">Rank #4</span>
+        </div>
+        <div id="psStdStatsMount"></div>
+        <div class="stats-grid" style="display:none;" aria-hidden="true">
+          <div class="stat-tile"><div class="stat-label">Win Count (25+ Pts)</div><div class="stat-value" id="winCountStat">0</div></div>
+          <div class="stat-tile"><div class="stat-label">Runs Played</div><div class="stat-value" id="runsPlayedStat">0</div></div>
+          <div class="stat-tile"><div class="stat-label">Current Score</div><div class="stat-value" id="currentScoreStat">0</div></div>
+          <div class="stat-tile"><div class="stat-label">Medal Tier</div><div class="stat-value" id="medalStat">None</div></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>Leaderboard & Ranking</h3>
+          <span style="font-size:12px; color:var(--text-muted);">Live Best Score</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "clumsy_bird_portal_v1";
+      var WIN_THRESHOLD = 25;
+
+      var SoundFX = {
+        enabled: true,
+        ctx: null,
+        ensureCtx: function () {
+          if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+            var AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(function () {});
+          }
+        },
+        playTone: function (freq, endFreq, duration, type) {
+          if (!this.enabled) return;
+          try {
+            this.ensureCtx();
+            if (!this.ctx) return;
+            var now = this.ctx.currentTime;
+            var osc = this.ctx.createOscillator();
+            var gain = this.ctx.createGain();
+            osc.type = type || "triangle";
+            osc.frequency.setValueAtTime(freq, now);
+            if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+          } catch (e) {}
+        },
+        flap: function () { this.playTone(320, 560, 0.09, "triangle"); },
+        score: function () { this.playTone(587.33, 880, 0.12, "sine"); },
+        hit: function () { this.playTone(170, 65, 0.22, "sawtooth"); }
+      };
+
+      function showToast(msg) {
+        var toast = document.getElementById("toastMsg");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2200);
+      }
+
+      function loadSavedData() {
+        var defaults = { bestScore: 0, wins: 0, runsPlayed: 0 };
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          return Object.assign(defaults, JSON.parse(raw));
+        } catch (e) {
+          return defaults;
+        }
+      }
+
+      function saveData(data) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      var saved = loadSavedData();
+
+      var canvas = document.getElementById("clumsyCanvas");
+      var ctx = canvas.getContext("2d");
+
+      var W = canvas.width;
+      var H = canvas.height;
+      var GROUND_H = 88;
+      var PLAY_H = H - GROUND_H;
+
+      var state = "MENU";
+      var score = 0;
+      var runCounted = false;
+      var runWonCounted = false;
+      var groundScroll = 0;
+      var frameCount = 0;
+
+      var bird = {
+        x: 210,
+        y: PLAY_H * 0.45,
+        vy: 0,
+        radius: 17,
+        gravity: 0.42,
+        flapImpulse: -7.8,
+        rotation: 0
+      };
+
+      var pipes = [];
+      var pipeSpawnTimer = 0;
+      var PIPE_WIDTH = 68;
+      var PIPE_GAP = 148;
+      var PIPE_SPEED = 3.1;
+
+      var clouds = [
+        { x: 110, y: 95, s: 1.0 },
+        { x: 430, y: 65, s: 0.8 },
+        { x: 730, y: 115, s: 1.1 }
+      ];
+
+      function blurActiveButton() {
+        var el = document.activeElement;
+        if (el && el.tagName === "BUTTON" && typeof el.blur === "function") {
+          el.blur();
+        }
+      }
+
+      function focusGameCanvas() {
+        try {
+          window.focus();
+          canvas.focus({ preventScroll: true });
+        } catch (e) {}
+      }
+
+      function getMedal(pts) {
+        if (pts >= 50) return "Platinum";
+        if (pts >= 25) return "Gold";
+        if (pts >= 12) return "Silver";
+        if (pts >= 5) return "Bronze";
+        return "None";
+      }
+
+      function syncUI() {
+        var bestEl = document.getElementById("bestValue");
+        if (bestEl) bestEl.textContent = saved.bestScore;
+        document.getElementById("topBest").textContent = saved.bestScore;
+        document.getElementById("winCountStat").textContent = saved.wins;
+        document.getElementById("topWins").textContent = saved.wins;
+        document.getElementById("runsPlayedStat").textContent = saved.runsPlayed;
+        document.getElementById("currentScoreStat").textContent = score;
+        document.getElementById("medalStat").textContent = getMedal(Math.max(score, saved.bestScore));
+
+        var rivals = [
+          { name: "SkyFlapper", score: 42, wins: 4, isYou: false },
+          { name: "PipeDodger", score: 26, wins: 2, isYou: false },
+          { name: "CloudHopper", score: 11, wins: 0, isYou: false },
+          { name: "You (Player)", score: saved.bestScore, wins: saved.wins, isYou: true }
+        ];
+
+        rivals.sort(function (a, b) { return b.score - a.score; });
+
+        var idx = rivals.findIndex(function (r) { return r.isYou; });
+        var rankStr = "#" + (idx + 1);
+        document.getElementById("playerRankBadge").textContent = "Rank " + rankStr;
+        document.getElementById("topRank").textContent = rankStr;
+
+        var listEl = document.getElementById("leaderboardList");
+        listEl.innerHTML = "";
+        rivals.forEach(function (item, i) {
+          var row = document.createElement("div");
+          row.className = "lb-row" + (item.isYou ? " is-you" : "");
+          row.innerHTML =
+            '<div class="lb-left">' +
+              '<span class="lb-pos">' + (i + 1) + '</span>' +
+              '<div>' +
+                '<div class="lb-name">' + item.name + '</div>' +
+                '<div class="lb-sub">' + item.wins + (item.wins === 1 ? ' win' : ' wins') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="lb-score">' + item.score + ' pts</div>';
+          listEl.appendChild(row);
+        });
+      }
+
+      function resetRun(toMenu) {
+        score = 0;
+        runCounted = false;
+        runWonCounted = false;
+        pipes = [];
+        pipeSpawnTimer = 0;
+        bird.x = 210;
+        bird.y = PLAY_H * 0.45;
+        bird.vy = 0;
+        bird.rotation = 0;
+        state = toMenu ? "MENU" : "PLAYING";
+        if (!toMenu) {
+          runCounted = true;
+          saved.runsPlayed += 1;
+          saveData(saved);
+          bird.vy = bird.flapImpulse;
+          SoundFX.flap();
+        }
+        syncUI();
+        blurActiveButton();
+        focusGameCanvas();
+      }
+
+      function triggerFlap() {
+        if (state === "MENU" || state === "GAMEOVER") {
+          resetRun(false);
+          return;
+        }
+        bird.vy = bird.flapImpulse;
+        SoundFX.flap();
+      }
+
+      function finishRun() {
+        if (state === "GAMEOVER") return;
+        state = "GAMEOVER";
+        SoundFX.hit();
+        if (score > saved.bestScore) {
+          saved.bestScore = score;
+        }
+        saveData(saved);
+        syncUI();
+        // Report this run once, with its own score, at the crash.
+        if (window.psRunOver) window.psRunOver(score, saved.runsPlayed, saved.bestScore);
+      }
+
+      function spawnPipe() {
+        var margin = 64;
+        var minTop = margin;
+        var maxTop = PLAY_H - PIPE_GAP - margin;
+        var topHeight = Math.floor(minTop + Math.random() * (maxTop - minTop));
+        pipes.push({
+          x: W + 20,
+          topH: topHeight,
+          passed: false
+        });
+      }
+
+      function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
+        var closestX = Math.max(rx, Math.min(cx, rx + rw));
+        var closestY = Math.max(ry, Math.min(cy, ry + rh));
+        var dx = cx - closestX;
+        var dy = cy - closestY;
+        return (dx * dx + dy * dy) < (cr * cr);
+      }
+
+      function update() {
+        frameCount++;
+        groundScroll = (groundScroll + PIPE_SPEED) % 36;
+
+        clouds.forEach(function (c) {
+          c.x -= 0.45 * c.s;
+          if (c.x < -120) c.x = W + 90;
+        });
+
+        if (state === "MENU") {
+          bird.y = PLAY_H * 0.45 + Math.sin(frameCount * 0.08) * 10;
+          bird.rotation = 0;
+          return;
+        }
+
+        if (state === "PLAYING") {
+          bird.vy += bird.gravity;
+          bird.y += bird.vy;
+          bird.rotation = Math.max(-0.45, Math.min(1.1, bird.vy * 0.08));
+
+          if (bird.y - bird.radius < 0) {
+            bird.y = bird.radius;
+            bird.vy = 0;
+          }
+
+          if (bird.y + bird.radius >= PLAY_H) {
+            bird.y = PLAY_H - bird.radius;
+            finishRun();
+            return;
+          }
+
+          pipeSpawnTimer++;
+          if (pipeSpawnTimer >= 105) {
+            pipeSpawnTimer = 0;
+            spawnPipe();
+          }
+
+          for (var i = pipes.length - 1; i >= 0; i--) {
+            var p = pipes[i];
+            p.x -= PIPE_SPEED;
+
+            var bottomY = p.topH + PIPE_GAP;
+            var hitTop = circleRectCollide(bird.x, bird.y, bird.radius - 2, p.x, 0, PIPE_WIDTH, p.topH);
+            var hitBot = circleRectCollide(bird.x, bird.y, bird.radius - 2, p.x, bottomY, PIPE_WIDTH, PLAY_H - bottomY);
+
+            if (hitTop || hitBot) {
+              finishRun();
+              return;
+            }
+
+            if (!p.passed && p.x + PIPE_WIDTH < bird.x) {
+              p.passed = true;
+              score += 1;
+              SoundFX.score();
+
+              if (score > saved.bestScore) {
+                saved.bestScore = score;
+              }
+              if (score >= WIN_THRESHOLD && !runWonCounted) {
+                runWonCounted = true;
+                saved.wins += 1;
+              }
+              saveData(saved);
+              syncUI();
+            }
+
+            if (p.x + PIPE_WIDTH < -40) {
+              pipes.splice(i, 1);
+            }
+          }
+        } else if (state === "GAMEOVER") {
+          if (bird.y + bird.radius < PLAY_H) {
+            bird.vy += bird.gravity;
+            bird.y = Math.min(PLAY_H - bird.radius, bird.y + bird.vy);
+            bird.rotation = Math.min(1.4, bird.rotation + 0.08);
+          }
+        }
+      }
+
+      function drawCloud(c) {
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 22 * c.s, 0, Math.PI * 2);
+        ctx.arc(c.x + 20 * c.s, c.y - 6 * c.s, 26 * c.s, 0, Math.PI * 2);
+        ctx.arc(c.x + 44 * c.s, c.y, 20 * c.s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPipe(p) {
+        var bottomY = p.topH + PIPE_GAP;
+        var botH = PLAY_H - bottomY;
+
+        ctx.save();
+        ctx.fillStyle = "#73bf2e";
+        ctx.fillRect(p.x, 0, PIPE_WIDTH, p.topH);
+        ctx.strokeStyle = "#2d4c13";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(p.x, 0, PIPE_WIDTH, p.topH);
+
+        ctx.fillStyle = "#85d638";
+        ctx.fillRect(p.x - 5, p.topH - 24, PIPE_WIDTH + 10, 24);
+        ctx.strokeRect(p.x - 5, p.topH - 24, PIPE_WIDTH + 10, 24);
+
+        ctx.fillStyle = "#73bf2e";
+        ctx.fillRect(p.x, bottomY, PIPE_WIDTH, botH);
+        ctx.strokeRect(p.x, bottomY, PIPE_WIDTH, botH);
+
+        ctx.fillStyle = "#85d638";
+        ctx.fillRect(p.x - 5, bottomY, PIPE_WIDTH + 10, 24);
+        ctx.strokeRect(p.x - 5, bottomY, PIPE_WIDTH + 10, 24);
+        ctx.restore();
+      }
+
+      function drawBird() {
+        ctx.save();
+        ctx.translate(bird.x, bird.y);
+        ctx.rotate(bird.rotation);
+
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(0, 0, bird.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#78350f";
+        ctx.stroke();
+
+        var wingOffset = Math.sin(frameCount * 0.35) * 4;
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.ellipse(-4, 2 + wingOffset, 9, 6, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(6, -5, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(8, -5, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.moveTo(13, -1);
+        ctx.lineTo(24, 3);
+        ctx.lineTo(13, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawScene() {
+        var grad = ctx.createLinearGradient(0, 0, 0, PLAY_H);
+        grad.addColorStop(0, "#4ec0ca");
+        grad.addColorStop(1, "#a7f3d0");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, PLAY_H);
+
+        clouds.forEach(drawCloud);
+        pipes.forEach(drawPipe);
+
+        ctx.fillStyle = "#ded895";
+        ctx.fillRect(0, PLAY_H, W, GROUND_H);
+        ctx.fillStyle = "#73bf2e";
+        ctx.fillRect(0, PLAY_H, W, 16);
+        ctx.strokeStyle = "#2d4c13";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, PLAY_H);
+        ctx.lineTo(W, PLAY_H);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#558b2f";
+        ctx.lineWidth = 3;
+        for (var gx = -groundScroll; gx < W + 36; gx += 36) {
+          ctx.beginPath();
+          ctx.moveTo(gx, PLAY_H + 15);
+          ctx.lineTo(gx - 12, PLAY_H);
+          ctx.stroke();
+        }
+
+        drawBird();
+
+        if (state === "PLAYING" || state === "GAMEOVER") {
+          ctx.save();
+          ctx.font = "800 44px Inter, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = "rgba(17, 24, 39, 0.85)";
+          ctx.strokeText(String(score), W / 2, 66);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(String(score), W / 2, 66);
+          ctx.restore();
+        }
+
+        if (state === "MENU") {
+          ctx.save();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+          ctx.fillRect(0, 0, W, PLAY_H);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 46px Inter, Arial, sans-serif";
+          ctx.fillText("CLUMSY BIRD", W / 2, PLAY_H * 0.25);
+          ctx.font = "600 18px Inter, Arial, sans-serif";
+          ctx.fillText("Press Space, Up Arrow, or Click to Start Flapping", W / 2, PLAY_H * 0.68);
+          ctx.restore();
+        }
+
+        if (state === "GAMEOVER") {
+          ctx.save();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+          ctx.fillRect(0, 0, W, PLAY_H);
+
+          var boxW = 340, boxH = 190;
+          var bx = (W - boxW) / 2, by = (PLAY_H - boxH) / 2;
+          ctx.fillStyle = "#f8fafc";
+          ctx.strokeStyle = "#1e293b";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, boxW, boxH, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#0f172a";
+          ctx.textAlign = "center";
+          ctx.font = "800 28px Inter, Arial, sans-serif";
+          ctx.fillText("GAME OVER", W / 2, by + 44);
+
+          ctx.font = "600 17px Inter, Arial, sans-serif";
+          ctx.fillStyle = "#334155";
+          ctx.fillText("Score: " + score + "   •   Best: " + saved.bestScore, W / 2, by + 88);
+
+          ctx.font = "700 15px Inter, Arial, sans-serif";
+          ctx.fillStyle = "#6c5ce7";
+          ctx.fillText("Click or Press Space to Flap Again", W / 2, by + 138);
+          ctx.restore();
+        }
+      }
+
+      function loop() {
+        update();
+        drawScene();
+        window.requestAnimationFrame(loop);
+      }
+
+      window.addEventListener("keydown", function (e) {
+        var el = document.activeElement;
+        var activeTag = el && el.tagName;
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
+        if (e.code === "Space" || e.key === " " || e.key === "ArrowUp" || e.keyCode === 38) {
+          e.preventDefault();
+          e.stopPropagation();
+          blurActiveButton();
+          triggerFlap();
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        focusGameCanvas();
+        triggerFlap();
+      });
+
+      document.getElementById("flapBtn").addEventListener("click", function () {
+        triggerFlap();
+        blurActiveButton();
+        focusGameCanvas();
+      });
+
+      document.getElementById("restartRunBtn").addEventListener("click", function () {
+        resetRun(false);
+      });
+
+      var soundBtn = document.getElementById("soundToggleBtn");
+      soundBtn.addEventListener("click", function () {
+        SoundFX.enabled = !SoundFX.enabled;
+        soundBtn.classList.toggle("active", SoundFX.enabled);
+        document.getElementById("soundIcon").textContent = SoundFX.enabled ? "🔊" : "🔇";
+        document.getElementById("soundLabel").textContent = SoundFX.enabled ? "Sound On" : "Muted";
+        showToast(SoundFX.enabled ? "Sound enabled" : "Sound muted");
+        blurActiveButton();
+        focusGameCanvas();
+      });
+
+      document.getElementById("shareBtn").addEventListener("click", function () {
+        var shareText = "My Clumsy Bird best is " + saved.bestScore + " pts (" + saved.wins + " wins)! " + window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText).then(function () {
+            showToast("Score & link copied to clipboard!");
+          }).catch(function () {
+            showToast("Copy link: " + window.location.href);
+          });
+        } else {
+          showToast("Copy link: " + window.location.href);
+        }
+        blurActiveButton();
+        focusGameCanvas();
+      });
+
+      var stageCard = document.getElementById("gameStageCard");
+      var fsBtn = document.getElementById("fullscreenBtn");
+      var fsLabel = document.getElementById("fullscreenLabel");
+
+      fsBtn.addEventListener("click", function () {
+        blurActiveButton();
+        if (!document.fullscreenElement) {
+          if (stageCard.requestFullscreen) {
+            stageCard.requestFullscreen().catch(function () {
+              showToast("Fullscreen not supported in this frame");
+            });
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+
+      document.addEventListener("fullscreenchange", function () {
+        var isFs = document.fullscreenElement === stageCard;
+        fsBtn.classList.toggle("active", isFs);
+        fsLabel.textContent = isFs ? "Exit Fullscreen" : "Fullscreen";
+        blurActiveButton();
+        focusGameCanvas();
+      });
+
+      syncUI();
+      window.requestAnimationFrame(loop);
+    })();
+  </script>
+
+  <script>
+(function (global) {
+  'use strict';
+
+  const STORAGE_PREFIX = 'playsphere_stats_v1_';
+  const UNIVERSAL_KEY = 'playsphere_universal_stats_v1';
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function loadUniversalStats() {
+    const today = todayKey();
+    const defaults = {
+      total_points: 0,
+      today_date: today,
+      today_points: 0,
+      total_games_played: 0,
+      updated_at: new Date().toISOString()
+    };
+    try {
+      const raw = global.localStorage.getItem(UNIVERSAL_KEY);
+      if (!raw) return defaults;
+      const parsed = Object.assign({}, defaults, JSON.parse(raw));
+      if (parsed.today_date !== today) {
+        parsed.today_date = today;
+        parsed.today_points = 0;
+      }
+      return parsed;
+    } catch (_) {
+      return defaults;
+    }
+  }
+
+  function saveUniversalStats(stats) {
+    try {
+      global.localStorage.setItem(UNIVERSAL_KEY, JSON.stringify(stats));
+    } catch (_) {}
+  }
+
+  function loadGameStats(gameId, defaults) {
+    try {
+      const raw = global.localStorage.getItem(STORAGE_PREFIX + gameId);
+      if (!raw) return Object.assign({}, defaults);
+      return Object.assign({}, defaults, JSON.parse(raw));
+    } catch (_) {
+      return Object.assign({}, defaults);
+    }
+  }
+
+  function saveGameStats(gameId, stats) {
+    try {
+      global.localStorage.setItem(STORAGE_PREFIX + gameId, JSON.stringify(stats));
+    } catch (_) {}
+  }
+
+  function getPlayerId() {
+    try {
+      return global.localStorage.getItem('playsphere_player_id') || 'guest_player';
+    } catch (_) {
+      return 'guest_player';
+    }
+  }
+
+  function buildResultPayload(options) {
+    return {
+      game_id: options.game_id,
+      game_type: options.game_type,
+      player_id: options.player_id || getPlayerId(),
+      result: options.result,
+      score: typeof options.score === 'number' ? options.score : undefined,
+      points_earned: typeof options.provisional_points === 'number' ? options.provisional_points : 0,
+      points_authority: 'backend_pending',
+      played_at: new Date().toISOString(),
+      game_specific: options.game_specific || {}
+    };
+  }
+
+  function dispatchGameResult(payload, provisionalPoints) {
+    const universal = loadUniversalStats();
+    universal.total_games_played += 1;
+    if (typeof provisionalPoints === 'number' && provisionalPoints > 0) {
+      universal.total_points += provisionalPoints;
+      universal.today_points += provisionalPoints;
+    }
+    universal.updated_at = new Date().toISOString();
+    saveUniversalStats(universal);
+
+    try {
+      global.dispatchEvent(new CustomEvent('playsphere:game_result', { detail: payload }));
+    } catch (_) {}
+
+    return universal;
+  }
+
+  global.PlaySphereIntegration = {
+    brandName: 'PlaySphere',
+    loadUniversalStats,
+    saveUniversalStats,
+    loadGameStats,
+    saveGameStats,
+    buildResultPayload,
+    dispatchGameResult
+  };
+})(window);
+
+  </script>
+  <script>
+    (function () {
+      const PS = window.PlaySphereIntegration;
+      if (!PS) return;
+      const stats = PS.loadGameStats('clumsy_bird', { best_score: 0, runs_played: 0, wins_25_plus: 0 });
+      window.psRunOver = function (score, runs, best) {
+        stats.runs_played = runs;
+        stats.best_score = Math.max(stats.best_score, best);
+        if (score >= 25) stats.wins_25_plus += 1;
+        PS.saveGameStats('clumsy_bird', stats);
+        const payload = PS.buildResultPayload({
+          game_id: 'clumsy_bird',
+          game_type: 'best_score',
+          result: score >= 25 ? 'win' : 'game_over',
+          score: score,
+          provisional_points: Math.max(5, score * 2),
+          game_specific: { best_score: stats.best_score, runs_played: stats.runs_played, wins_25_plus: stats.wins_25_plus }
+        });
+        PS.dispatchGameResult(payload, payload.points_earned);
+      };
+    })();
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+      const PS = window.PlaySphereIntegration;
+      if (!PS) return;
+      function syncBadges() {
+        const u = PS.loadUniversalStats();
+        const tp = document.getElementById('psTotalPoints');
+        const td = document.getElementById('psTodayPoints');
+        const tg = document.getElementById('psTotalGames');
+        if (tp) tp.textContent = String(u.total_points);
+        if (td) td.textContent = String(u.today_points);
+        if (tg) tg.textContent = String(u.total_games_played);
+      }
+      window.addEventListener('playsphere:game_result', syncBadges);
+      document.addEventListener('DOMContentLoaded', syncBadges);
+      syncBadges();
+    })();
+  </script>
+
+<script id="playsphere-standardized-stats-cards">
+(function (global) {
+  'use strict';
+
+  var UNIVERSAL_KEY = 'playsphere_universal_stats_v1';
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function readUniversalPoints() {
+    var today = todayKey();
+    var out = { totalPoints: 0, todayPoints: 0, hasBackend: false };
+    try {
+      var raw = global.localStorage.getItem(UNIVERSAL_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (typeof parsed.total_points === 'number') out.totalPoints = parsed.total_points;
+        else if (typeof parsed.total_points_provisional === 'number') out.totalPoints = parsed.total_points_provisional;
+
+        var dateField = parsed.today_date || parsed.today_key || '';
+        if (dateField && dateField !== today) {
+          out.todayPoints = 0;
+        } else if (typeof parsed.today_points === 'number') {
+          out.todayPoints = parsed.today_points;
+        } else if (typeof parsed.today_points_provisional === 'number') {
+          out.todayPoints = parsed.today_points_provisional;
+        }
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  function renderStandardStatsCards(containerId, config) {
+    var container = document.getElementById(containerId);
+    if (!container) return;
+
+    var uni = readUniversalPoints();
+    var bestVal = (config && config.bestRecordValue !== undefined && config.bestRecordValue !== null && config.bestRecordValue !== '')
+      ? config.bestRecordValue : '–';
+    var bestDesc = (config && config.bestRecordDesc) ? config.bestRecordDesc : 'Personal record';
+
+    container.innerHTML =
+      '<div class="ps-std-stats-grid" role="region" aria-label="Player Stats">' +
+        '<div class="ps-std-stat-card">' +
+          '<div class="ps-std-stat-top"><span class="ps-std-stat-label">Best Record</span><span class="ps-std-stat-icon" aria-hidden="true">🏆</span></div>' +
+          '<div class="ps-std-stat-value" id="psStdBestRecord">' + String(bestVal) + '</div>' +
+          '<div class="ps-std-stat-desc">' + String(bestDesc) + '</div>' +
+        '</div>' +
+        '<div class="ps-std-stat-card">' +
+          '<div class="ps-std-stat-top"><span class="ps-std-stat-label">Total Points</span><span class="ps-std-stat-icon" aria-hidden="true">⭐</span></div>' +
+          '<div class="ps-std-stat-value" id="psStdTotalPoints">' + String(uni.totalPoints) + '</div>' +
+          '<div class="ps-std-stat-desc">Platform-wide (provisional local)</div>' +
+        '</div>' +
+        '<div class="ps-std-stat-card">' +
+          '<div class="ps-std-stat-top"><span class="ps-std-stat-label">Today’s Points</span><span class="ps-std-stat-icon" aria-hidden="true">📅</span></div>' +
+          '<div class="ps-std-stat-value" id="psStdTodayPoints">' + String(uni.todayPoints) + '</div>' +
+          '<div class="ps-std-stat-desc">Daily platform total (provisional)</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  global.PlaySphereStandardStats = {
+    render: renderStandardStatsCards,
+    readUniversalPoints: readUniversalPoints
+  };
+})(window);
+</script>
+
+<script>
+(function () {
+  function refresh() {
+    if (!window.PlaySphereStandardStats) return;
+    var bestEl = document.getElementById('topBest');
+    var bestVal = bestEl ? (parseInt(bestEl.textContent, 10) || 0) : 0;
+    window.PlaySphereStandardStats.render('psStdStatsMount', {
+      bestRecordValue: bestVal > 0 ? bestVal : '–',
+      bestRecordDesc: 'Highest Score (Pipes)'
+    });
+  }
+  window.addEventListener('playsphere:game_result', refresh);
+  document.addEventListener('DOMContentLoaded', refresh);
+  setInterval(refresh, 600);
+  refresh();
+})();
+</script>
+<script src="ps-bridge.js" data-game="clumsy-bird"></script></body>
+</html>
