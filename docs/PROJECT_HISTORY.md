@@ -23,3 +23,4 @@ The dates come from the Git history of the two earlier projects and from the fil
 8. The setup got a check mode that changes nothing.
 9. Documents compared with the program, evidence collected, report draft written.
 10. Git repository made on this computer. Nothing was uploaded.
+11. After the owner's approval on 29 December 2026: new backup of the old database, checked and compared; setup in the owner's MySQL; first Super Admin created by the owner.

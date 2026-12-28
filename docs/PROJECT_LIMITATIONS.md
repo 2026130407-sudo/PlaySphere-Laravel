@@ -6,7 +6,6 @@
 |---|---|---|
 | No mail account | Reset links are only written into `storage\logs\laravel.log` | [MAIL_AND_CONTACT_GUIDE.md](MAIL_AND_CONTACT_GUIDE.md) |
 | Contact form is a demonstration | Messages are not stored or sent; the page says so | Decide who reads them and for how long |
-| Setup not yet run in the owner's MySQL | PlaySphere does not start before | [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md) |
 | No licence chosen | Without one, nobody else may copy or change the code | [GITHUB_GUIDE.md](GITHUB_GUIDE.md) |
 
 ## Functions that do not exist

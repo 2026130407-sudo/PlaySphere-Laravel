@@ -2,7 +2,7 @@
 
 **Date:** 29 December 2026. **Computer:** Windows 11, PHP 8.3.33, MySQL 8.4.3, Laravel 13.49.0, Chrome.
 
-**Where:** only in temporary MySQL servers made for testing. The owner's MySQL was never changed. Pictures and lists of results: [TESTING_EVIDENCE_INDEX.md](TESTING_EVIDENCE_INDEX.md).
+**Where:** in temporary MySQL servers made for testing. After the owner's approval, the setup also ran in the owner's MySQL; there, tests use only `playsphere_laravel_test`. Pictures and lists of results: [TESTING_EVIDENCE_INDEX.md](TESTING_EVIDENCE_INDEX.md).
 
 **Words used:** *Passed* and *Failed* were carried out. *Blocked* means that something outside the project is missing. *Not tested* means nobody tried.
 
@@ -77,7 +77,9 @@ For all 23 games with rewards, automatic tests check what the server does with a
 | Backup and restore into another database: 32 tables, 34 foreign keys | **Passed**, identical |
 | All 15 migrations undone and run again in a test database | **Passed** |
 | MySQL user cannot delete tables or reach other databases | **Passed** |
-| Setup in the owner's MySQL | **Not tested:** the owner decides about it |
+| Setup in the owner's MySQL, after approval | **Passed:** 32 tables, 15 migrations, 278 values of the 2 old accounts equal, all 246 tests passed there |
+| Old database and the other databases before and after | **Passed:** old database identical (221 rows); the others have the same number of tables |
+| Login with an old player account in the owner's database | **Not tested:** only the players know their passwords |
 | Apache refuses `.env`, code, logs, documents and backups | **Passed** |
 | 547 picture files equal the originals (SHA-256) | **Passed** |
 | Script from another website with a wrong hash | Refused by the browser, as intended: **Passed** |

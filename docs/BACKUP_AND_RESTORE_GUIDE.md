@@ -47,7 +47,7 @@ This way was tested on 29 December 2026 with test databases: all 32 tables and 3
 4. PlaySphere accepts only the name `playsphere_laravel`. So the damaged database has to be replaced: delete it, create it again and load the good backup into it. **This cannot be undone.** Do it only when step 2 is done and somebody has checked the backup from step 3.
 5. The MySQL user keeps its rights. Start PlaySphere and check a login, a profile and an article.
 
-Step 4 was not tried in the owner's MySQL.
+The restore was tried on temporary servers, not in the owner's MySQL.
 
 ## The backups that exist
 

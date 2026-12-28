@@ -1,8 +1,24 @@
 # Migration Report
 
-**Date:** 29 December 2026. **Source:** database backup of 28 December 2026, 08:28:24 (UTC), taken from the ZIP file of the website.
+**Date:** 29 December 2026.
 
-**Important:** these runs were made in temporary MySQL servers for testing. Your own database `playsphere_laravel` is created when you run `setup\setup-database.ps1`.
+## Final import in the owner's MySQL
+
+| | |
+|---|---|
+| Source | `playsphere-20261228-190843.sql`, a new backup of the old database, made on 29 December 2026, 3:08 AM Malaysia time |
+| Size and SHA-256 | 45,096 bytes, `3d1c1160896f0d0a693a8f3c43cf6e24c97f2fb7494d42da0ded65b39b0a1fac` |
+| Backup compared with the old database | 19 tables, 221 rows, 818 values: no difference |
+| Created | `playsphere_laravel` with 32 tables and 34 foreign keys, `playsphere_laravel_test`, user `playsphere_app` |
+| Copied | 2 accounts with 7 characters, 7 opened games, 9 saved game entries and 5 rewards |
+| Compared with the old database afterwards | 278 values: no difference. XP and points equal the sum of the rewards |
+| Rights of `playsphere_app` | Only the two new databases; five attempts to read others were refused |
+| Old database before and after | Identical |
+| Not copied on purpose | Old logins, counters of requests, list of old migrations |
+
+## Earlier test import
+
+Made in temporary MySQL servers with the older backup of 28 December 2026, 08:28:24 (UTC), from the ZIP file of the website.
 
 | Table | Rows in the file | Rows copied |
 |---|---|---|
@@ -21,7 +37,7 @@
 | `guest_imports` | 1 | 1 |
 | Community tables | 0 | 0 |
 
-## Checks
+### Checks of the test import
 
 | Check | Result |
 |---|---|
@@ -37,4 +53,4 @@
 
 ## Limit
 
-Accounts or progress created on the old website after 28 December 2026, 08:28 (UTC) are not in this backup. Make a newer one before the setup, see [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), step 4.
+What happens on the old website after the final backup is not copied. Use only the new one.

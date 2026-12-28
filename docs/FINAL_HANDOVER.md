@@ -26,7 +26,9 @@
 
 ## C. Installation
 
-Start MySQL in Laragon. Then, in the project folder:
+**On the owner's computer this is done** (29 December 2026), with the old accounts and a first Super Admin. Do not run the setup there again; it would refuse. To use PlaySphere, start MySQL in Laragon and double-click `start-playsphere.bat`.
+
+**On another computer:** start MySQL in Laragon. Then, in the project folder:
 
 1. **Look first. Changes nothing:**
 
@@ -63,7 +65,8 @@ Every step and all commands: [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), [DA
 
 - 246 automatic tests with 3,054 checks: all passed.
 - 18 of 24 games played to a win with a stored reward; 5 opened but not won; 1 gives no reward by design.
-- Not tested: real phones, screen reader, other browsers, online games for two, public server, your own MySQL.
+- Not tested: real phones, screen reader, other browsers, online games for two, public server.
+- The setup in the owner's MySQL was checked: 32 tables, 2 old accounts with 278 equal values, limited rights, original database unchanged. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md).
 
 Results: [TESTING_REPORT.md](TESTING_REPORT.md). Pictures: [TESTING_EVIDENCE_INDEX.md](TESTING_EVIDENCE_INDEX.md).
 
@@ -87,9 +90,8 @@ The repository is prepared **on this computer only**. It has no connection to Gi
 
 | Action | Why |
 |---|---|
-| Approve and run the setup | It changes your MySQL and needs its password |
-| Before that: decide about a new backup of the old accounts, [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), step 4 | The old website was used once after the present backup (28 December 2026, 5:17 PM Malaysia time): one saved game and one setting are missing in it, no XP or points |
-| Create the Super Admin | Only you should know the password |
+| Use only the new website from now on | Progress on the old website is not copied any more |
+| Log in once on both sides, also with an old player account | Only the owners know these passwords |
 | Decide about the upload to GitHub, private or public, and a licence | It publishes your work |
 | Mail account; target of the contact form | They need your account and a decision |
 | Team roles, contact, reflection, declaration about AI | Only the group can write them |
@@ -97,4 +99,4 @@ The repository is prepared **on this computer only**. It has no connection to Gi
 
 ## Keep private
 
-`.env`, the folder `D:\laragon\www\PlaySphere-Backups` and the original ZIP files. They contain a password or personal data. Do not hand them in or upload them.
+`.env`, the folder `D:\laragon\www\PlaySphere-Backups`, the backups in `server\storage\backups` of the old project and the original ZIP files. They contain a password or personal data. Do not hand them in or upload them.

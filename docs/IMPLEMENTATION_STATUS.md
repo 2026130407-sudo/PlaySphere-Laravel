@@ -6,7 +6,7 @@
 |---|---|
 | Player side | Complete and tested, except the contact form (demonstration) and emails to a real mailbox (blocked) |
 | Admin side | Complete and tested |
-| Database, setup, import, backup | Complete and tested on temporary servers; not yet run in the owner's MySQL |
+| Database, setup, import, backup | Complete and tested. Set up in the owner's MySQL on 29 December 2026: [MIGRATION_REPORT.md](MIGRATION_REPORT.md) |
 | Documents and evidence | Complete, except the parts only the group can write |
 | GitHub | Prepared on this computer, nothing uploaded |
 
@@ -14,7 +14,7 @@
 
 | Point | Who |
 |---|---|
-| Approve and run the setup in the own MySQL, create the first Super Admin | Owner, [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md) |
+| Log in once on both sides, also with an old player account | Owner |
 | Decide about GitHub and a licence | Owner, [GITHUB_GUIDE.md](GITHUB_GUIDE.md) |
 | Mail account, target of the contact form | Owner, [MAIL_AND_CONTACT_GUIDE.md](MAIL_AND_CONTACT_GUIDE.md) |
 | Team roles, contact information, reflection | Group, [PROJECT_REPORT.md](PROJECT_REPORT.md) |
@@ -24,7 +24,7 @@
 | Risk | What was done | What is left |
 |---|---|---|
 | Damage to old data | Backups, read-only sources, own database, limited MySQL user, summary and question before the setup | None known |
-| Newer progress on the old website is missing | Setup accepts a newer backup. The log of the old website shows one use after the present backup: a saved game and a setting, no XP or points | Owner decides about a new backup |
+| Newer progress on the old website is missing | A new backup was made just before the setup and imported completely | Use only the new website from now on |
 | Games depend on other websites | Hash for scripts with a fixed version; list of the games | A game may fail without internet |
 | Invented scores | Limits and log | Six rewards a day remain possible |
 | Private data gets published | `.gitignore`, search for secrets, warnings in the guides | Old ZIP files must stay private |

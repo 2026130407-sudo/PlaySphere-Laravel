@@ -51,13 +51,13 @@ It asks for the password of the MySQL user `root`. In Laragon it is usually empt
 
 The check shows what the setup would do: the server, the new databases, the MySQL user, the file with the old accounts, and the list of your other databases under **Not touched**. Details: [DATABASE_SETUP_GUIDE.md](DATABASE_SETUP_GUIDE.md).
 
-**Old accounts:** the present backup is from 28 December 2026, 4:28 PM Malaysia time. The old website was used once after that: at 5:17 PM somebody logged in, changed a setting, opened a game and saved its state. No XP or points were earned. To keep this too, make a new backup first. The command reads the old database and writes one new file into `server/storage/backups` of the old project:
+**Old accounts:** if the old website is used until the setup, make a new backup of it first. The command only reads the old database and writes one new file:
 
 ```powershell
 php D:\laragon\www\playspheree\server\cli.php backup
 ```
 
-It shows the path of the file. Add it to the next command: `-PlayerBackup "path\file.sql"`.
+It shows the path of the file. Add it to the next command: `-PlayerBackup "path\file.sql"`. Without this, the setup takes the newest file `player-database-*.sql` in `PlaySphere-Backups`. Never import such a file into the old database itself: it replaces the tables there.
 
 ### 5. Run the setup
 
@@ -72,6 +72,8 @@ powershell -ExecutionPolicy Bypass -File setup\setup-database.ps1
 ```powershell
 php artisan admin:create-super
 ```
+
+Enter the command once and then only answer its questions. Nothing appears while you type the password; that is normal. If you type the command again while it asks for the name, it becomes the name: press Ctrl+C and start again.
 
 It asks for name, email and password. No account is included in the project.
 
