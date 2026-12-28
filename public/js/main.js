@@ -137,11 +137,15 @@ function demoShow(n){const u=dmUser(n);if(!u)return;const D=document.createEleme
 const needLogin=()=>{if(PSA.on)return false;toast('Please log in to talk with other players.');return true};
 let gf='All',lbp='weekly',gs=0,gStart=0,cur=null;
 const put=(s,h)=>{const e=$(s);if(e)e.innerHTML=h};
-const gcard=g=>{if(!g)return"";const ic=`${PSB}assets/icons/${ICON[g.c]||"star"}.svg`;return `<div class="card gm reveal"><div class="cover" style="--h:${HUE[g.c]||"#a855f7,#22d3ee"}"><img src="${ic}" alt=""><b>${g.t}</b></div><div class="in"><h3>${g.t}</h3><p><span class="tag">${g.c}</span> ${g.mp?`<span class="tag">Multiplayer</span> `:""}${g.conn?`<span class="tag ok-t">Earns rewards</span>`:`<span class="tag demo">No rewards yet</span>`}</p><p class="muted">${g.d}</p><p class="muted">${g.dur}${g.cdn?" | needs internet":""}</p><a class="btn s" href="${PSB}games?play=${g.id}">Play</a></div></div>`};
+/* cover art of a game: public/assets/images/games/<game id>.webp, sources in docs/ARTWORK_ATTRIBUTION.md; the colours show until the picture is there */
+const gcover=g=>`<div class="cover" style="--h:${HUE[g.c]||"#a855f7,#22d3ee"}"><img src="${PSB}assets/images/games/${g.id}.webp" width="960" height="576" alt="${esc(g.t)} cover art" loading="lazy" decoding="async"></div>`;
+const gcard=g=>{if(!g)return"";return `<div class="card gm reveal">${gcover(g)}<div class="in"><h3>${g.t}</h3><p><span class="tag">${g.c}</span> ${g.mp?`<span class="tag">Multiplayer</span> `:""}${g.conn?`<span class="tag ok-t">Earns rewards</span>`:`<span class="tag demo">No rewards yet</span>`}</p><p class="muted">${g.d}</p><p class="muted">${g.dur}${g.cdn?" | needs internet":""}</p><a class="btn s" href="${PSB}games?play=${g.id}">Play</a></div></div>`};
 const ptxt=(q,p)=>`${p[0]} / ${p[1]}`;
 function renderAll(){
- put('#featured',['match-it-up','candy-crush','sudoku'].map(gameById).map(gcard).join(''));
- put('#popular',CATALOG.map(gcard).join(''));
+ if($('#featured')&&!$('#featured .gm')){ // the games never change: drawn once, so the covers do not flicker
+  put('#featured',['match-it-up','candy-crush','sudoku'].map(gameById).map(gcard).join(''));
+  put('#popular',CATALOG.map(gcard).join(''));
+ }
  if($('#lb'))put('#lb',lbHtml('weekly',5));
  put('#lbTabs',[['weekly','Weekly'],['monthly','Monthly'],['alltime','All Time']].map(t=>`<button class="chip${t[0]===lbp?' on':''}" data-p="${t[0]}">${t[1]}</button>`).join(''));
  if($('#lbFull'))put('#lbFull',lbHtml(lbp));

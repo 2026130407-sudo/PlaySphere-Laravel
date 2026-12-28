@@ -26,3 +26,4 @@ The dates come from the Git history of the two earlier projects and from the fil
 11. After the owner's approval on 29 December 2026: new backup of the old database, checked and compared; setup in the owner's MySQL; first Super Admin created by the owner.
 12. Final test of the whole running application on 29 December 2026: 526 checks by direct requests, games, six widths, documents. Small faults repaired, see [TESTING_REPORT.md](TESTING_REPORT.md), part 6.
 13. After the final test, uploaded to a new private GitHub repository of the owner, with the owner's approval.
+14. The symbols on the game cards were replaced by 24 covers made for this project, see [ARTWORK_ATTRIBUTION.md](ARTWORK_ATTRIBUTION.md). Games, names and rewards were not changed.

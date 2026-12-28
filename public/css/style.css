@@ -165,10 +165,12 @@ a.ncard{display:block;padding:18px;text-decoration:none}.ncard .ico{margin-botto
 @media(max-width:560px){.pid{grid-template-columns:1fr;text-align:center}.pid-art{max-width:180px;margin:0 auto}.pid .gr{justify-content:center}.pid-lvl{grid-template-columns:auto 1fr auto;gap:10px}.ptabs a{padding:10px 12px;font-size:.7rem}.ptabs-row{flex-wrap:wrap}.ngoal{grid-template-columns:1fr 60px}.ngoal .btn{grid-column:1/-1}.sc-row{grid-template-columns:90px 1fr}.tl .tag{min-width:0}}
 
 /* ===== Game Library & launcher ===== */
-.gm .cover{aspect-ratio:5/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(#060a248c,#060a248c),linear-gradient(135deg,var(--h));position:relative;overflow:hidden}
-.gm .cover:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#ffffff30,transparent 55%)}
-.gm .cover img{width:46px;height:46px;filter:brightness(0) invert(1);opacity:.9;position:relative;z-index:1}
-.gm .cover b{font:800 1.15rem Orbitron,sans-serif;color:#fff;text-align:center;padding:0 12px;position:relative;z-index:1;text-shadow:0 2px 10px #0008}
+/* game cover art: 960 x 576 pictures, always 5:3; the two colours of the category show while a picture loads */
+.gm .cover{aspect-ratio:5/3;position:relative;overflow:hidden;background:linear-gradient(#060a248c,#060a248c),linear-gradient(135deg,var(--h));border-bottom:1px solid var(--line)}
+.gm .cover img{display:block;width:100%;height:100%;object-fit:cover;color:#fff;transition:transform .4s ease}
+@media(hover:hover){.gm:hover .cover img{transform:scale(1.045)}}
+.gm:focus-within .cover img{transform:scale(1.045)}
+.gm .tag{white-space:nowrap}
 .tag.ok-t{background:#22c55e22;color:#4ade80;border-color:#22c55e66}
 
 .libbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}.libbar input{max-width:340px;margin:0}

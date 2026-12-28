@@ -20,7 +20,7 @@ PlaySphere is **one** Laravel application. There is no second PHP server and no 
 | `resources/js`, `resources/css` | Scripts and styles of the admin side, built with Vite |
 | `public/js`, `public/css` | Scripts and styles of the player side |
 | `public/arcade` | The 24 games and `ps-bridge.js`, which reports a win to the page |
-| `public/assets` | Pictures |
+| `public/assets` | Pictures; the covers of the games are in `images/games` |
 | `routes/player.php`, `routes/admin.php` | All addresses |
 | `tests` | Automatic tests |
 | `setup`, `start-playsphere.bat` | Setup and start on Windows |

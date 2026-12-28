@@ -12,6 +12,7 @@
 | PHPUnit, Laravel Pint | 12.5.51, 1.33.0 | Automatic tests, code style |
 | Built-in browser of the Claude app, Google Chrome | | Browser tests, screenshots. Scripts played the games in Chrome with real key and mouse events |
 | Mermaid | | Diagrams |
+| three.js, Google Chrome | 0.170 | Drawing the 24 game covers from scenes written as program code, see [ARTWORK_ATTRIBUTION.md](ARTWORK_ATTRIBUTION.md). Not part of the website |
 
 ## Abilities of Claude Code
 

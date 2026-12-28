@@ -8,7 +8,7 @@
 
 ## 1. Automatic tests
 
-**247 tests with 3,078 checks: all passed.** They run in a separate test database (`php artisan test`).
+**248 tests with 3,177 checks: all passed.** They run in a separate test database (`php artisan test`).
 
 | Player side | Tests | Admin side | Tests |
 |---|---|---|---|
@@ -17,9 +17,9 @@
 | GameRewardTest, DailyRewardTest | 11 + 7 | ArticleImageTest, ArticleSearchTest | 4 + 3 |
 | SaveAndImportTest, LegacyImportTest | 8 + 4 | WorkflowTest, NotificationTest | 18 + 4 |
 | CommunityTest, LeaderboardTest | 8 + 5 | ActivityLogTest, CategoryTest | 6 + 6 |
-| PageTest, CatalogueTest | 12 + 6 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
+| PageTest, CatalogueTest | 12 + 7 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
 
-The numbers count test functions. Some run several times with different data, which gives 247.
+The numbers count test functions. Some run several times with different data, which gives 248.
 
 ## 2. Games
 
@@ -95,7 +95,7 @@ On 29 December 2026 the running application was tested once more from outside, w
 | Backup and restore into another database: 32 tables, 34 foreign keys | **Passed**, identical |
 | All 15 migrations undone and run again in a test database | **Passed** |
 | MySQL user cannot delete tables or reach other databases | **Passed** |
-| Setup in the owner's MySQL, after approval | **Passed:** 32 tables, 15 migrations, 278 values of the 2 old accounts equal, all 247 tests passed there |
+| Setup in the owner's MySQL, after approval | **Passed:** 32 tables, 15 migrations, 278 values of the 2 old accounts equal, all 247 tests of that time passed there |
 | Old database and the other databases before and after | **Passed:** old database identical (221 rows); the others have the same number of tables |
 | Login with an old player account in the owner's database | **Passed** for one account: the owner logged in and played, and the game was saved. The second account: **Not tested** |
 | Apache refuses `.env`, code, logs, documents and backups | **Passed** |
@@ -104,6 +104,21 @@ On 29 December 2026 the running application was tested once more from outside, w
 | `composer audit`, `npm audit` | **Passed:** no known problems |
 | Page time with the start file | About 0.06 seconds in one measurement on this computer |
 | Another computer, public server, many visitors at once, professional security test | **Not tested** |
+
+### Test of the new game covers
+
+Made on 29 December 2026, after the 24 covers replaced the symbols. Everything that writes data ran in temporary databases.
+
+| Test | Result |
+|---|---|
+| 24 games, 24 different covers of 960 × 576 pixels, each under its own game; no missing picture | **Passed** |
+| Library, Play & Learn, home page and guide at 320, 375, 414, 768, 1024 and 1440 pixels, dark and light: picture, proportions, corners, readable title, button free | **Passed**, 60 views without a remark, no script error |
+| 9 category buttons with their numbers, search, zoom under the mouse, "reduced motion" | **Passed** |
+| All 24 games started with the button on their card | **Passed**, no error |
+| Two games won in the browser (Tic-Tac-Toe, Match It Up!) | **Passed:** 150 XP and 75 points each |
+| New player: register, log in and out, avatar, game reward, mood, post, comment, 4 daily challenges, ledger, ranking, refused double claims | **Passed**, 30 of 30 checks |
+| Admin side: 3 roles, article from draft to publication, Wellness Articles, 3 kinds of PDF, forbidden pages | **Passed**, 44 of 44 |
+| Real phone or tablet | **Not tested**, only window sizes |
 
 ## 6. Faults found by testing and repaired
 
@@ -125,6 +140,8 @@ On 29 December 2026 the running application was tested once more from outside, w
 | A second double-click on the start file started a second server on the same address | The start file notices it and says that PlaySphere is already running |
 | `ASSET_INVENTORY.md` said that all game files are unchanged | Counted again and corrected |
 | Tab left the open menu | It stays inside |
+| The home page drew its game cards twice while loading, so the new covers could flicker | They are drawn once |
+| The label "Earns rewards" broke into two lines at 320 pixels | It stays in one line |
 | Safety faults | See [SECURITY_REPORT.md](SECURITY_REPORT.md) |
 
 What is left: [PROJECT_LIMITATIONS.md](PROJECT_LIMITATIONS.md).

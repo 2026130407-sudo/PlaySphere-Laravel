@@ -163,7 +163,7 @@ Four reports can be filtered by date, status, category and author. The PDF conta
 - Passwords are stored as bcrypt hashes. After five wrong logins a person has to wait 15 minutes.
 - Roles are checked on the server for every request. A forbidden page answers 403.
 - A game only reports a result. The server checks it and books each reward once.
-- 247 automatic tests with 3,078 checks passed on 29 December 2026. 18 of the 24 games were also played to a win.
+- 248 automatic tests with 3,177 checks passed on 29 December 2026. 18 of the 24 games were also played to a win.
 - Not tested: real phones, other browsers than Chrome, a public server. Emails to a real mailbox need a mail account.
 
 Details: `docs/SECURITY_REPORT.md`, `docs/TESTING_REPORT.md`, `docs/PROJECT_LIMITATIONS.md`.
@@ -214,5 +214,7 @@ The project turned a website and a separate admin system into one Laravel applic
 - OWASP Cheat Sheet Series, https://cheatsheetseries.owasp.org
 - Bootstrap 5.3 documentation, https://getbootstrap.com/docs/5.3/
 - W3C, Web Content Accessibility Guidelines 2.2, https://www.w3.org/TR/WCAG22/
+
+The covers of the 24 games were made for this project with AI assistance; ten contain free 3D models by Kenney (CC0) or map data by Natural Earth (public domain). Every source and licence: `docs/ARTWORK_ATTRIBUTION.md`.
 
 All sources with their findings: `docs/RESEARCH_REFERENCES.md`. The sources of the wellness articles are shown below each article.

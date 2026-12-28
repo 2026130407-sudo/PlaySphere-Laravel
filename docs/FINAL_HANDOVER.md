@@ -63,7 +63,7 @@ Every step and all commands: [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), [DA
 
 ## E. Tests
 
-- 247 automatic tests with 3,078 checks: all passed.
+- 248 automatic tests with 3,177 checks: all passed.
 - 18 of 24 games played to a win with a stored reward; 5 opened but not won; 1 gives no reward by design.
 - Not tested: real phones, screen reader, other browsers, online games for two, public server.
 - The setup in the owner's MySQL was checked: 32 tables, 2 old accounts with 278 equal values, limited rights, original database unchanged. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md).

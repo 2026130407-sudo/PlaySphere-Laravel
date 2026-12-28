@@ -30,6 +30,5 @@ const CATALOG=[
  {id:'till-town',t:'Till Town',c:'Strategy',dur:'5-10 min',d:'Run a corner shop: stock shelves, serve customers and make a profit.',how:'WASD/drag to look and move, E to interact; see How to play.',goal:'End a trading day in profit',conn:true,cdn:true},
  {id:'world-flags-quiz',t:'World Flags Quiz',c:'Quiz',dur:'3-6 min',d:'Name the country for each flag before the timer runs out.',how:'Click an answer or press 1-4.',goal:'Score 25 points in one run',conn:true,cdn:true}
 ];
-const ICON={Arcade:'bolt',Puzzle:'target',Strategy:'shield',Sports:'trophy',Memory:'heart',Quiz:'star',Casual:'users'};
 const HUE={Arcade:'#a855f7,#22d3ee',Puzzle:'#2563eb,#22d3ee',Strategy:'#7c3aed,#2563eb',Sports:'#0891b2,#22c55e',Memory:'#ec4899,#a855f7',Quiz:'#f59e0b,#ec4899',Casual:'#14b8a6,#2563eb'};
 const gameById=id=>CATALOG.find(g=>g.id===id);

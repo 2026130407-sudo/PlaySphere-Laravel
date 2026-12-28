@@ -7,7 +7,6 @@
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}};
  const state=g=>{const v=TUTORIALS[g.id].v;return !v?'soon':v.ext?'ext':'yes'};
  const LABEL={yes:'Tutorial Available',soon:'Tutorial Coming Soon',ext:'External Video'},CLS={yes:'ok-t',soon:'demo',ext:''};
- const cover=g=>`<div class="cover" style="--h:${HUE[g.c]}"><img src="${PSB}assets/icons/${ICON[g.c]}.svg" alt=""><b>${esc(g.t)}</b></div>`;
  const tags=g=>`<span class="tag">${LEVELS[TUTORIALS[g.id].lv]}</span> <span class="tag ${CLS[state(g)]}">${LABEL[state(g)]}</span>${seen[g.id]?' <span class="tag ok-t">&#10003; Learned</span>':''}`;
  const g=gameById(new URLSearchParams(location.search).get('game'));
 
@@ -21,7 +20,7 @@
   const draw=()=>{
    put('#tutCats',cats.map(c=>`<button class="chip${c===cat?' on':''}" data-cat="${c}" type="button" aria-pressed="${c===cat}">${c}</button>`).join(''));
    const list=CATALOG.filter(x=>(cat==='All'||x.c===cat)&&(!q||x.t.toLowerCase().includes(q))&&(lv.value===''||TUTORIALS[x.id].lv==lv.value)&&(av.value===''||state(x)===av.value));
-   put('#tut',list.length?list.map(x=>`<article class="card gm">${cover(x)}<div class="in"><h3>${esc(x.t)}</h3><p>${tags(x)}</p><p class="muted">${esc(TUTORIALS[x.id].why)}</p><a class="btn s" href="${PSB}learn?game=${x.id}" aria-label="${state(x)==='yes'?'Watch tutorial':'Learn more'}: ${esc(x.t)}">${state(x)==='yes'?'Watch Tutorial':'Learn More'}</a></div></article>`).join(''):'<p class="muted">No guides match your search. Try another word or clear a filter.</p>');
+   put('#tut',list.length?list.map(x=>`<article class="card gm">${gcover(x)}<div class="in"><h3>${esc(x.t)}</h3><p>${tags(x)}</p><p class="muted">${esc(TUTORIALS[x.id].why)}</p><a class="btn s" href="${PSB}learn?game=${x.id}" aria-label="${state(x)==='yes'?'Watch tutorial':'Learn more'}: ${esc(x.t)}">${state(x)==='yes'?'Watch Tutorial':'Learn More'}</a></div></article>`).join(''):'<p class="muted">No guides match your search. Try another word or clear a filter.</p>');
    $('#tutCount').textContent=`${list.length} of ${CATALOG.length} games`;
   };
   $('#tutCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;draw();$(`#tutCats [data-cat="${cat}"]`).focus()}});
@@ -44,7 +43,7 @@
 <section class="gsec"><div class="wrap gview"><div class="gmain">${video}
 ${v?`<div class="vmeta"><h2 class="vt">${esc(v.t)}</h2><p class="muted">Video by ${esc(v.ch)} on YouTube. ${out}</p><p class="muted vnote">${esc(v.n)}</p>${v.ext?'':'<p class="muted vnote" id="vmsg" role="status">The video loads from YouTube when you press play.</p>'}</div>`:''}
 <div class="card"><h2>How to play</h2>${ol(T.steps,'ol')}</div><div class="card"><h2>Tips</h2>${ol(T.tips)}</div></div>
-<aside class="gside"><div class="card gm gplay">${cover(g)}<div class="in">${play}<button class="btn o s" id="done" type="button"></button><p class="muted">This mark is only for you. It gives no XP or points.</p></div></div>
+<aside class="gside"><div class="card gm gplay">${gcover(g)}<div class="in">${play}<button class="btn o s" id="done" type="button"></button><p class="muted">This mark is only for you. It gives no XP or points.</p></div></div>
 <div class="card"><h2>Goal</h2><p>${esc(T.goal)}</p>${g.conn?`<p class="muted">For PlaySphere rewards: ${esc(g.goal)}.</p>`:'<p class="muted">This game gives no PlaySphere rewards.</p>'}</div>
 <div class="card"><h2>Controls</h2><dl class="keys">${T.keys.map(k=>`<dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd>`).join('')}</dl></div>
 <div class="card"><h2>Difficulty</h2><p><b>${LEVELS[T.lv]}</b></p><p class="muted">${esc(T.why)}</p></div></aside></div></section>`);

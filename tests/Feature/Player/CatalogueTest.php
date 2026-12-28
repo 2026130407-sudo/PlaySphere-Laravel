@@ -28,6 +28,26 @@ class CatalogueTest extends PlayerTestCase
         $this->assertCount(24, File::glob(public_path('arcade/*.html')));
     }
 
+    public function test_every_game_has_its_own_cover_art_with_a_known_source(): void
+    {
+        $sources = File::get(base_path('docs/ARTWORK_ATTRIBUTION.md'));
+        $games = DB::table('games')->orderBy('code')->get();
+        $pictures = [];
+
+        foreach ($games as $game) {
+            $file = public_path("assets/images/games/$game->code.webp");
+            $this->assertFileExists($file);
+            [$width, $height, $type] = getimagesize($file);
+            $this->assertSame([960, 576, IMAGETYPE_WEBP], [$width, $height, $type], $game->code);
+            $this->assertLessThan(150 * 1024, filesize($file), $game->code);
+            $this->assertMatchesRegularExpression('/^\| '.preg_quote($game->title, '/').' \| `'.preg_quote($game->code, '/').'\.webp` \| .+ \| (Original|With third-party (models|map data)) \| .+ \|$/m', $sources);
+            $pictures[] = md5_file($file);
+        }
+        $this->assertCount(24, array_unique($pictures));
+        $this->assertCount(24, File::files(public_path('assets/images/games')));
+        $this->assertStringContainsString('assets/images/games/${g.id}.webp', $this->script('main'));
+    }
+
     public function test_games_show_players_no_notes_of_the_developers(): void
     {
         foreach (File::glob(public_path('arcade/*.html')) as $file) {

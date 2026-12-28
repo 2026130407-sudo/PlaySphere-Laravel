@@ -29,9 +29,13 @@ PHP 8.3, Laravel 13, MySQL 8 (32 tables), Blade, Bootstrap 5.3 on the admin side
 |---|---|
 | ![Profile](docs/evidence/E05-profile-after-the-game.png) | ![Dashboard](docs/evidence/E28-dashboard-super-admin.png) |
 
+**The covers of the 24 games** were made for this project; ten of them use free 3D models or map data. Sources and licences: [artwork credits](docs/ARTWORK_ATTRIBUTION.md).
+
+![Covers of the 24 games](docs/screenshots/17-game-covers.webp)
+
 ## Tests
 
-`php artisan test` runs 247 automatic tests and uses only the database `playsphere_laravel_test`. Results: [testing report](docs/TESTING_REPORT.md), pictures: [evidence](docs/TESTING_EVIDENCE_INDEX.md).
+`php artisan test` runs 248 automatic tests and uses only the database `playsphere_laravel_test`. Results: [testing report](docs/TESTING_REPORT.md), pictures: [evidence](docs/TESTING_EVIDENCE_INDEX.md).
 
 ## Good to know
 
@@ -51,4 +55,4 @@ PHP 8.3, Laravel 13, MySQL 8 (32 tables), Blade, Bootstrap 5.3 on the admin side
 | Safety | [Login and rights](docs/AUTHENTICATION_AND_AUTHORIZATION.md), [role matrix](docs/ROLE_AND_PERMISSION_MATRIX.md), [security report](docs/SECURITY_REPORT.md), [packages](docs/PACKAGE_EVALUATION.md) |
 | Database | [Design](docs/DATABASE_DESIGN.md), [ERD](docs/DATABASE_ERD.md), [data dictionary](docs/DATA_DICTIONARY.md) |
 | Quality | [Gap analysis](docs/GAP_ANALYSIS.md), [traceability matrix](docs/REQUIREMENT_TRACEABILITY_MATRIX.md), [testing plan](docs/TESTING_PLAN.md), [testing report](docs/TESTING_REPORT.md), [evidence](docs/TESTING_EVIDENCE_INDEX.md) |
-| Background | [History](docs/PROJECT_HISTORY.md), [existing features](docs/EXISTING_FEATURES.md), [old database](docs/DATABASE_ANALYSIS.md), [mapping](docs/MIGRATION_MAPPING.md), [migration report](docs/MIGRATION_REPORT.md), [decisions](docs/TECHNICAL_DECISIONS.md), [references](docs/RESEARCH_REFERENCES.md), [inventory](docs/PROJECT_INVENTORY.md), [assets](docs/ASSET_INVENTORY.md), [tools](docs/TOOLS_AND_SKILLS_USAGE.md), [GitHub](docs/GITHUB_GUIDE.md) |
+| Background | [History](docs/PROJECT_HISTORY.md), [artwork credits and licences](docs/ARTWORK_ATTRIBUTION.md), [existing features](docs/EXISTING_FEATURES.md), [old database](docs/DATABASE_ANALYSIS.md), [mapping](docs/MIGRATION_MAPPING.md), [migration report](docs/MIGRATION_REPORT.md), [decisions](docs/TECHNICAL_DECISIONS.md), [references](docs/RESEARCH_REFERENCES.md), [inventory](docs/PROJECT_INVENTORY.md), [assets](docs/ASSET_INVENTORY.md), [tools](docs/TOOLS_AND_SKILLS_USAGE.md), [GitHub](docs/GITHUB_GUIDE.md) |

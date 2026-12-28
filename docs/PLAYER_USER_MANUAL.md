@@ -20,6 +20,7 @@ You can play as a guest. Your progress then stays only in this browser. With an 
 3. Reach the goal. You get **150 XP and 75 points**, once per game and day, for up to 6 games a day. Snaker.io gives no reward.
 
 ![Game Library](screenshots/07-games.png)
+![Covers of the 24 games](screenshots/17-game-covers.webp)
 ![Playing a game](screenshots/08-playing.png)
 
 **Play & Learn** has a guide for every game, and a video for 18 of them. A video loads only when you start it.
