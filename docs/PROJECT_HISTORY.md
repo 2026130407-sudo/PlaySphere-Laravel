@@ -19,3 +19,7 @@ The dates come from the Git history of the two earlier projects and from the fil
 4. The player pages became Blade views. Design, scripts, games and artwork stayed.
 5. Added: editing posts, password reset, "Member since", pictures for articles, dashboard charts, import of the old accounts.
 6. Tested with automatic tests and in the browser, then documented.
+7. Checked a second time from the beginning, without trusting the first report. Safety faults and other faults were repaired, among them the ranking with demo profiles and the email that could reveal an account. See [TESTING_REPORT.md](TESTING_REPORT.md), part 6.
+8. The setup got a check mode that changes nothing.
+9. Documents compared with the program, evidence collected, report draft written.
+10. Git repository made on this computer. Nothing was uploaded.

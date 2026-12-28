@@ -161,7 +161,7 @@ Four reports can be filtered by date, status, category and author. The PDF conta
 - Passwords are stored as bcrypt hashes. After five wrong logins a person has to wait 15 minutes.
 - Roles are checked on the server for every request. A forbidden page answers 403.
 - A game only reports a result. The server checks it and books each reward once.
-- 245 automatic tests with 3,051 checks passed on 29 December 2026. 18 of the 24 games were also played to a win.
+- 246 automatic tests with 3,054 checks passed on 29 December 2026. 18 of the 24 games were also played to a win.
 - Not tested: real phones, other browsers than Chrome, a public server. Emails to a real mailbox need a mail account.
 
 Details: `docs/SECURITY_REPORT.md`, `docs/TESTING_REPORT.md`, `docs/PROJECT_LIMITATIONS.md`.

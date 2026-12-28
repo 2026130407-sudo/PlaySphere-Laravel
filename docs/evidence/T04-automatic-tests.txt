@@ -1,6 +1,6 @@
 Every automatic test, run on 29 December 2026 in six parallel parts against separate test databases.
 
-245 of 245 passed, 3051 checks.
+246 of 246 passed, 3054 checks.
 
 Admin\ActivityLogTest
   PASSED  every action is recorded once with person record and time
@@ -118,6 +118,7 @@ Admin\DatabaseTest
   PASSED  tests run on the test database only
   PASSED  the application refuses the real database
   PASSED  the database account cannot open the real database
+  PASSED  without settings the program starts and never uses root
   PASSED  the sample data is complete and can be loaded twice
   PASSED  no sample accounts without a password setting
   PASSED  a category or role in use cannot be deleted

@@ -28,4 +28,4 @@
 | `tests` | Automatic tests |
 | `docs` | These documents |
 
-Size on 29 December 2026: 101 files with about 5,600 lines in `app`, 62 views, 96 routes, and 245 tests in about 3,700 lines.
+Size on 29 December 2026: 101 files with about 5,600 lines in `app`, 62 views, 96 routes, and 246 tests in about 3,700 lines.

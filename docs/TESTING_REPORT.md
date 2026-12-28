@@ -8,7 +8,7 @@
 
 ## 1. Automatic tests
 
-**245 tests with 3,051 checks: all passed.** They run in a separate test database (`php artisan test`).
+**246 tests with 3,054 checks: all passed.** They run in a separate test database (`php artisan test`).
 
 | Player side | Tests | Admin side | Tests |
 |---|---|---|---|
@@ -17,9 +17,9 @@
 | GameRewardTest, DailyRewardTest | 11 + 7 | ArticleImageTest, ArticleSearchTest | 4 + 3 |
 | SaveAndImportTest, LegacyImportTest | 8 + 4 | WorkflowTest, NotificationTest | 18 + 4 |
 | CommunityTest, LeaderboardTest | 8 + 5 | ActivityLogTest, CategoryTest | 6 + 6 |
-| PageTest, CatalogueTest | 12 + 5 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 10 |
+| PageTest, CatalogueTest | 12 + 5 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
 
-The numbers count test functions. Some run several times with different data, which gives 245.
+The numbers count test functions. Some run several times with different data, which gives 246.
 
 ## 2. Games
 
@@ -72,6 +72,7 @@ For all 23 games with rewards, automatic tests check what the server does with a
 | Test | Result |
 |---|---|
 | Setup script on an empty server: check only, complete run, second run refused, wrong password, answer "no" | **Passed** |
+| Fresh copy of the repository in another folder of this computer: `composer install`, `npm install`, `npm run build`, start without `.env` | **Passed** after a repair |
 | Import of the 2 old accounts, compared with the old server: 283 values | **Passed** |
 | Backup and restore into another database: 32 tables, 34 foreign keys | **Passed**, identical |
 | All 15 migrations undone and run again in a test database | **Passed** |
@@ -94,6 +95,7 @@ For all 23 games with rewards, automatic tests check what the server does with a
 | If the mail server did not answer, a known address got an error page and an unknown one did not | The email is sent after the answer; the fault goes into the log |
 | After a password change, the next action failed until the page was reloaded | The page gets a new token |
 | No link led to the Wellness Articles page | Entry in the menu |
+| `composer install` stopped with an error on a new computer, because no `.env` exists there yet | The program now assumes its own database name and limited user, never `root` |
 | Three games were too wide for 320 pixels | Columns can shrink |
 | Tab left the open menu | It stays inside |
 | Safety faults | See [SECURITY_REPORT.md](SECURITY_REPORT.md) |
