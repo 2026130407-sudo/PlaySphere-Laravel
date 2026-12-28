@@ -22,5 +22,7 @@ The dates come from the Git history of the two earlier projects and from the fil
 7. Checked a second time from the beginning, without trusting the first report. Safety faults and other faults were repaired, among them the ranking with demo profiles and the email that could reveal an account. See [TESTING_REPORT.md](TESTING_REPORT.md), part 6.
 8. The setup got a check mode that changes nothing.
 9. Documents compared with the program, evidence collected, report draft written.
-10. Git repository made on this computer. Nothing was uploaded.
+10. Git repository made on this computer.
 11. After the owner's approval on 29 December 2026: new backup of the old database, checked and compared; setup in the owner's MySQL; first Super Admin created by the owner.
+12. Final test of the whole running application on 29 December 2026: 526 checks by direct requests, games, six widths, documents. Small faults repaired, see [TESTING_REPORT.md](TESTING_REPORT.md), part 6.
+13. After the final test, uploaded to a new private GitHub repository of the owner, with the owner's approval.

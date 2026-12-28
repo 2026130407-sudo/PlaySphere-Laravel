@@ -22,6 +22,8 @@
 | Private pages kept by the browser or shown inside another website | `Cache-Control: no-store`, `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy` on all pages of both sides | `PageTest`, `LoginTest` |
 | Changed scripts from other websites | Scripts with a fixed version carry a hash (SRI); the browser refuses a changed file. Tried with a wrong hash: refused | Tried in Chrome |
 
+In the final test, 526 requests or groups of requests were sent to a running copy, among them attacks: missing login, foreign records, forged and repeated requests, 12 equal requests at the same moment, SQL and HTML as text, and harmful files. None succeeded. List: [T05](evidence/T05-final-system-test.txt).
+
 ## Found and repaired during this project
 
 | Finding | Repair |
@@ -36,6 +38,7 @@
 | Without scripts, the login form could have put the password into the address | All forms send with POST |
 | Administrators: five attempts a minute, no limit for one connection | Same kind of limits as for players, 15 minutes |
 | `APP_DEBUG=true` in the example settings | `false`, because error pages with code can show private data |
+| Answers named the PHP version | Switched off in `start-playsphere.bat` |
 
 ## Compared with the OWASP Top 10:2025
 

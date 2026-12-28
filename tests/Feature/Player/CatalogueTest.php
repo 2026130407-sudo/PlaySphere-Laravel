@@ -28,6 +28,13 @@ class CatalogueTest extends PlayerTestCase
         $this->assertCount(24, File::glob(public_path('arcade/*.html')));
     }
 
+    public function test_games_show_players_no_notes_of_the_developers(): void
+    {
+        foreach (File::glob(public_path('arcade/*.html')) as $file) {
+            $this->assertDoesNotMatchRegularExpression('/provisional\)|provisional local|until backend|storage demo|\(Frontend\)/i', File::get($file), basename($file));
+        }
+    }
+
     public function test_challenges_and_achievements_match(): void
     {
         $main = $this->script('main');

@@ -66,6 +66,6 @@ Requirement → implementation → source file → test → result → what is l
 | Q3 | Accessibility | Labels, focus, skip link, keyboard | `layout.js`, `main.js` | Browser | Tested and passed | Screen reader: **Not tested** |
 | Q4 | Security | See the report | [SECURITY_REPORT.md](SECURITY_REPORT.md) | Automatic tests, review | Tested and passed | No professional test |
 | Q5 | Packages maintained and safe | Checked one by one | [PACKAGE_EVALUATION.md](PACKAGE_EVALUATION.md) | Both audits | Tested and passed | |
-| Q6 | Repository ready | Local, nothing uploaded | [GITHUB_GUIDE.md](GITHUB_GUIDE.md) | List of files searched for secrets | Tested and passed | Upload: decision of the group |
+| Q6 | Repository ready | Private repository | [GITHUB_GUIDE.md](GITHUB_GUIDE.md) | List of files searched for secrets | Tested and passed | Access for the lecturer: decision of the group |
 
 No requirement has the result "Tested and failed" at the moment. Faults found on the way are in [TESTING_REPORT.md](TESTING_REPORT.md), part 6.

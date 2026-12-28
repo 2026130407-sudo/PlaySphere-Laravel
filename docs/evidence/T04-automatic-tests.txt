@@ -1,6 +1,6 @@
 Every automatic test, run on 29 December 2026 in six parallel parts against separate test databases.
 
-246 of 246 passed, 3054 checks.
+247 of 247 passed, 3078 checks.
 
 Admin\ActivityLogTest
   PASSED  every action is recorded once with person record and time
@@ -218,6 +218,7 @@ Player\AccountTest
 
 Player\CatalogueTest
   PASSED  games in the library match the database and have their files
+  PASSED  games show players no notes of the developers
   PASSED  challenges and achievements match
   PASSED  the numbers of the rules match
   PASSED  heroes match and have their artwork

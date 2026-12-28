@@ -24,13 +24,14 @@
 - Some games can be won in under 8 seconds. Such a win is not rewarded; the page says so.
 - Tables inside a game show made-up rivals and are labelled. The real leaderboard is on the Community page.
 
-**Small repairs in the copies of 11 games.** The originals are unchanged; 13 games are identical.
+**Small repairs in the copies of 15 games.** The originals are unchanged; 9 games are identical.
 
 | Repair | Games |
 |---|---|
 | Hash for scripts of other websites | 8-Ball Pool, Connect Four, Lantern Fist, Last Delivery, Ping Pong 3D, Star Circuit, Tic-Tac-Toe, Till Town |
 | Names and messages of the other player are checked and shown as text | Bingo, Connect Four, Tic-Tac-Toe |
 | No sideways scrolling at 320 pixels | Block Blast, Candy Crush, Connect Four |
+| Notes of the developers, such as "no backend API", replaced by text for players | Block Blast, Clumsy Bird, Connect Four, Ping Pong 3D, Snake Rush, Snaker.io, Tic-Tac-Toe, World Flags Quiz |
 
 The shared file `ps-bridge.js` adds the line about made-up rivals.
 

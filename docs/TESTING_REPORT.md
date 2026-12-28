@@ -8,7 +8,7 @@
 
 ## 1. Automatic tests
 
-**246 tests with 3,054 checks: all passed.** They run in a separate test database (`php artisan test`).
+**247 tests with 3,078 checks: all passed.** They run in a separate test database (`php artisan test`).
 
 | Player side | Tests | Admin side | Tests |
 |---|---|---|---|
@@ -17,9 +17,9 @@
 | GameRewardTest, DailyRewardTest | 11 + 7 | ArticleImageTest, ArticleSearchTest | 4 + 3 |
 | SaveAndImportTest, LegacyImportTest | 8 + 4 | WorkflowTest, NotificationTest | 18 + 4 |
 | CommunityTest, LeaderboardTest | 8 + 5 | ActivityLogTest, CategoryTest | 6 + 6 |
-| PageTest, CatalogueTest | 12 + 5 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
+| PageTest, CatalogueTest | 12 + 6 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
 
-The numbers count test functions. Some run several times with different data, which gives 246.
+The numbers count test functions. Some run several times with different data, which gives 247.
 
 ## 2. Games
 
@@ -31,6 +31,8 @@ Scripts played the games in Chrome with real key and mouse events, like a person
 | **Passed:** opens and reacts to the controls. **Not tested:** a win | **3:** 8-Ball Pool, Last Delivery, Pac-Man |
 | **Passed:** opens without errors. **Not tested:** a win | **2:** Clatter Street, Till Town |
 | **Passed:** opens; gives no reward by design, because it never ends | **1:** Snaker.io |
+
+In the final test all 24 games were opened again without an error, and 17 of the 18 were won again. Lantern Fist was only played, because the script lost its fights; its win is from the first test of the same day. A win in under 8 seconds and the seventh win of a day brought nothing, as intended.
 
 For all 23 games with rewards, automatic tests check what the server does with a win.
 
@@ -48,18 +50,34 @@ For all 23 games with rewards, automatic tests check what the server does with a
 | Guest progress: preview, import, second import refused | Added once | **Passed** |
 | Leaderboard and demo profiles | Only registered players have a rank | **Passed** after a repair |
 | Tutorial | No video before the click | **Passed** |
-| Contact form | Says that nothing is sent | **Passed** |
+| Contact form | Empty or wrong fields refused; says that nothing is sent | **Passed** |
 | Article: create, change, bin, restore, submit, return, correct, approve, read as a player | Every step visible in the history | **Passed** |
 | Forbidden pages for each role, and a direct call to approve | 403 | **Passed** |
 | Three kinds of PDF | Right content, date, page number | **Passed**, looked at. Long PDFs only by automatic tests |
 | All links: 19 for guests, 16 for players | Every address answers | **Passed** |
 | Two-player games over the internet | | **Not tested**, a second person is needed |
 
+### Final test by direct requests
+
+On 29 December 2026 the running application was tested once more from outside, without the browser, in a throwaway copy. Every line is in [T05](evidence/T05-final-system-test.txt).
+
+| Part | Checks | Result |
+|---|---|---|
+| Accounts, sessions, forged requests, profile, all 40 characters | 86 | **Passed** |
+| Rewards, limits, equal requests at the same moment, community, ranking, privacy, import, saved games | 116 | **Passed** |
+| Every admin address for a guest, a player, Super Admin, Admin and Moderator | 209 | **Passed** |
+| Articles, both ways through the workflow, uploads, search, categories, PDFs, notifications, log, accounts | 115 | **Passed** |
+| The owner's real website, only reading: 47 addresses, 9 articles, 24 games | | **Passed** |
+| 18 tutorial videos and 15 sources of the articles | | **Passed:** all videos exist, 14 sources answered. The page of the CDC refuses scripts, so open it by hand |
+
 ## 4. Layout and accessibility
 
 | Test | Result |
 |---|---|
 | Widths 320, 375, 414, 768, 1024 and 1440 pixels: guest, player, Super Admin, Admin, Moderator; player side in both themes | **Passed:** 486 views checked for sideways scrolling, cut-off parts, names of controls, labels, picture texts, headings, contrast on plain backgrounds, broken pictures and script errors |
+| The same 486 views once more in the final test | **Passed** |
+| Final test in Chrome, 25 checks: tutorials load nothing from YouTube before the click, contact form, HTML in a post stays text, demo profiles without a rank, chosen character on every page, theme, logout | **Passed** |
+| Buttons, fields and pictures that touch or cover each other: 90 views of the player side, 96 of the admin side | **Passed** after two repairs |
 | 24 games at 320, 414 and 768 pixels | **Passed** after repairs in three games |
 | Immersive Mode at the six widths | **Passed:** the whole character is visible, with the feet |
 | Keyboard: skip link, visible focus, menu, windows, Escape | **Passed** after a repair |
@@ -77,9 +95,9 @@ For all 23 games with rewards, automatic tests check what the server does with a
 | Backup and restore into another database: 32 tables, 34 foreign keys | **Passed**, identical |
 | All 15 migrations undone and run again in a test database | **Passed** |
 | MySQL user cannot delete tables or reach other databases | **Passed** |
-| Setup in the owner's MySQL, after approval | **Passed:** 32 tables, 15 migrations, 278 values of the 2 old accounts equal, all 246 tests passed there |
+| Setup in the owner's MySQL, after approval | **Passed:** 32 tables, 15 migrations, 278 values of the 2 old accounts equal, all 247 tests passed there |
 | Old database and the other databases before and after | **Passed:** old database identical (221 rows); the others have the same number of tables |
-| Login with an old player account in the owner's database | **Not tested:** only the players know their passwords |
+| Login with an old player account in the owner's database | **Passed** for one account: the owner logged in and played, and the game was saved. The second account: **Not tested** |
 | Apache refuses `.env`, code, logs, documents and backups | **Passed** |
 | 547 picture files equal the originals (SHA-256) | **Passed** |
 | Script from another website with a wrong hash | Refused by the browser, as intended: **Passed** |
@@ -99,6 +117,13 @@ For all 23 games with rewards, automatic tests check what the server does with a
 | No link led to the Wellness Articles page | Entry in the menu |
 | `composer install` stopped with an error on a new computer, because no `.env` exists there yet | The program now assumes its own database name and limited user, never `root` |
 | Three games were too wide for 320 pixels | Columns can shrink |
+| Home page at 375 pixels: the two buttons touched and a picture covered a corner | More space, seen in new pictures |
+| Profile, Wellness: the number field of "My goals" lay over the button | The field fits its column |
+| Header at 375 pixels: only 2 pixels between logo and button | Slightly smaller logo text |
+| The contact form said only after sending that it is a demonstration | A line above the button says it before |
+| Eight games showed notes of the developers to players, such as "no backend API" | Replaced by text for players; an automatic test looks for them |
+| A second double-click on the start file started a second server on the same address | The start file notices it and says that PlaySphere is already running |
+| `ASSET_INVENTORY.md` said that all game files are unchanged | Counted again and corrected |
 | Tab left the open menu | It stays inside |
 | Safety faults | See [SECURITY_REPORT.md](SECURITY_REPORT.md) |
 

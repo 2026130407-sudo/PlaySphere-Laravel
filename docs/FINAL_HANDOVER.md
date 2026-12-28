@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Existed already** | One Laravel application with player side and admin side, 24 games, 40 characters, articles with approval, import of the old accounts, 29 documents |
-| **Checked** | Code, all 96 addresses, 24 games, roles, database, setup, backup, 486 page views at six widths, every document |
+| **Checked** | Code, all 96 addresses, 24 games, roles, database, setup, backup, 486 page views at six widths, 526 direct requests, every document |
 | **Corrected** | Safety faults, other faults found by testing, and out-of-date statements in the documents: [TESTING_REPORT.md](TESTING_REPORT.md), [SECURITY_REPORT.md](SECURITY_REPORT.md) |
 | **Added** | Check mode of the setup, tests, evidence, report draft, and 17 documents, for example troubleshooting, email, moderator manual, traceability |
 | **Not complete** | Emails to a real mailbox, contact form, parts of the report only the group can write: [GAP_ANALYSIS.md](GAP_ANALYSIS.md), part 3 |
@@ -63,7 +63,7 @@ Every step and all commands: [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), [DA
 
 ## E. Tests
 
-- 246 automatic tests with 3,054 checks: all passed.
+- 247 automatic tests with 3,078 checks: all passed.
 - 18 of 24 games played to a win with a stored reward; 5 opened but not won; 1 gives no reward by design.
 - Not tested: real phones, screen reader, other browsers, online games for two, public server.
 - The setup in the owner's MySQL was checked: 32 tables, 2 old accounts with 278 equal values, limited rights, original database unchanged. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md).
@@ -84,15 +84,15 @@ The complete list is in the `README.md`.
 
 ## G. GitHub
 
-The repository is prepared **on this computer only**. It has no connection to GitHub, and nothing was uploaded. The two old repositories were not changed. See [GITHUB_GUIDE.md](GITHUB_GUIDE.md).
+The project is in the **private** repository https://github.com/2026130407-sudo/PlaySphere-Laravel. Only the owner has access. It contains no `.env`, no backup and no player data. The two old repositories were not changed. See [GITHUB_GUIDE.md](GITHUB_GUIDE.md).
 
 ## H. What only you can do
 
 | Action | Why |
 |---|---|
 | Use only the new website from now on | Progress on the old website is not copied any more |
-| Log in once on both sides, also with an old player account | Only the owners know these passwords |
-| Decide about the upload to GitHub, private or public, and a licence | It publishes your work |
+| Log in once with the second old player account | Only its owner knows the password. The first one and the Super Admin were used successfully |
+| Give your lecturer and your group access to the repository; decide about a licence | Only you decide who sees your work |
 | Mail account; target of the contact form | They need your account and a decision |
 | Team roles, contact, reflection, declaration about AI | Only the group can write them |
 | Practise the demonstration once | |

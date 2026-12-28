@@ -26,7 +26,7 @@ Laravel also runs the player side: accounts, rewards, challenges, saved games, c
 
 | Requirement | State |
 |---|---|
-| Source code on GitHub | **Open:** ready on this computer, not uploaded. The address goes into the report |
+| Source code on GitHub | Done, private: https://github.com/2026130407-sudo/PlaySphere-Laravel. **Open:** access for the lecturer |
 | Clean, structured, commented code | Done, checked with Laravel Pint |
 
 ## 3. Report and user manual (section 3.3), as one PDF
@@ -36,7 +36,7 @@ Laravel also runs the player side: accounts, rewards, challenges, saved games, c
 | Section | State |
 |---|---|
 | a) Introduction | Draft ready |
-| b) GitHub link | **Open:** after the upload |
+| b) GitHub link | Ready. **Open:** access for the lecturer |
 | c) ERD | Ready |
 | d) System requirements | Ready |
 | e) User interface | Ready |
@@ -56,7 +56,7 @@ Laravel also runs the player side: accounts, rewards, challenges, saved games, c
 | Search and data export | 4 | Articles, Reports, PDF |
 | User interface and responsiveness | 6 | Pictures in `docs/evidence` and `docs/screenshots` |
 | Navigation and usability | 4 | Manuals for players, administrators and moderators |
-| Code quality and framework | 4 | [APPLICATION_STRUCTURE.md](APPLICATION_STRUCTURE.md), [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md), 246 tests |
+| Code quality and framework | 4 | [APPLICATION_STRUCTURE.md](APPLICATION_STRUCTURE.md), [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md), 247 tests |
 | Report and user manual | 6 | [PROJECT_REPORT.md](PROJECT_REPORT.md) |
 | Presentation and teamwork | 6 | [DEMONSTRATION_GUIDE.md](DEMONSTRATION_GUIDE.md), [IMS566_PRESENTATION_GUIDE.md](IMS566_PRESENTATION_GUIDE.md) |
 

@@ -1,0 +1,539 @@
+FINAL SYSTEM TEST, 29 December 2026
+Real requests to the running application, sent to a throwaway copy with its own MySQL server.
+All persons are made up. "ok" was carried out and had the expected result.
+
+Player side: accounts, sessions, profile, characters (86 checks)
+  ok      Without login: refused: auth/logout
+  ok      Without login: refused: auth/password
+  ok      Without login: refused: profile/save
+  ok      Without login: refused: prefs/save
+  ok      Without login: refused: avatar/save
+  ok      Without login: refused: progress/clear
+  ok      Without login: refused: progress/reset
+  ok      Without login: refused: game/open
+  ok      Without login: refused: game/complete
+  ok      Without login: refused: saves/store
+  ok      Without login: refused: quest/claim
+  ok      Without login: refused: mood/log
+  ok      Without login: refused: vault/collect
+  ok      Without login: refused: import/preview
+  ok      Without login: refused: import/run
+  ok      Without login: refused: community/post
+  ok      Without login: refused: community/editPost
+  ok      Without login: refused: community/comment
+  ok      Without login: refused: community/like
+  ok      Without login: refused: community/deletePost
+  ok      Without login: refused: community/deleteComment
+  ok      Without login: refused: state
+  ok      Without login: refused: saves/load?game=2048
+  ok      Without login: public: community/list
+  ok      Without login: public: leaderboard?period=weekly
+  ok      Registration: refused: short password
+  ok      Registration: refused: no digit
+  ok      Registration: refused: common password
+  ok      Registration: refused: passwords differ
+  ok      Registration: refused: bad email
+  ok      Registration: refused: empty name
+  ok      Registration: refused: name with HTML
+  ok      Registration: refused: reserved name
+  ok      Registration: refused: name too long
+  ok      Registration: refused: array as name
+  ok      Registration: refused: password over 72
+  ok      Registration: nothing was saved
+  ok      Registration: new account
+  ok      Registration: second account
+  ok      Registration: same name in other letters refused
+  ok      Registration: same email refused
+  ok      Registration: password stored as bcrypt hash
+  ok      Registration: starts with 0 XP, 0 points, level 1, default hero
+  ok      Login: wrong password and unknown name get the same answer
+  ok      Login: SQL text is no way in
+  ok      Login: wrong data types refused
+  ok      Login: by email, any letter case
+  ok      Login: session number changes at login
+  ok      Login: the old session number is worthless
+  ok      Logout: works
+  ok      Logout: old cookie refused afterwards
+  ok      Login: session cookie is HttpOnly and SameSite
+  ok      CSRF: wrong token refused
+  ok      CSRF: missing token refused
+  ok      CSRF: request from another website refused
+  ok      CSRF: normal form instead of JSON refused
+  ok      CSRF: page from before the login refused
+  ok      CSRF: no mood was saved by these
+  ok      Login: sixth wrong password is stopped
+  ok      Login: during the pause also the right one is refused
+  ok      Login: other accounts are not affected
+  ok      Password: wrong current password refused
+  ok      Password: changed
+  ok      Password: other device is logged out
+  ok      Password: this device stays logged in
+  ok      Password: old one refused
+  ok      Password: new one works
+  ok      Profile: saved
+  ok      Profile: values come back
+  ok      Profile: extra fields (xp, email) are ignored
+  ok      Profile: refused: future birth date
+  ok      Profile: refused: impossible date
+  ok      Profile: refused: unknown gender
+  ok      Profile: refused: name of someone else
+  ok      Profile: refused: reserved name
+  ok      Profile: settings saved, unknown ones dropped, goal limited
+  ok      Characters: 40 in the database
+  ok      Characters: all 40 can be chosen and are kept
+  ok      Characters: exactly one is active
+  ok      Characters: refused: {"hero":"../../x"}
+  ok      Characters: refused: {"hero":"brakk","aura":"x"}
+  ok      Characters: refused: {"hero":"brakk","realm":"../"}
+  ok      Characters: refused: {"hero":["a"]}
+  ok      Saved games: empty at the start
+  ok      Saved games: unknown game refused
+  ok      Saved games: foreign storage key refused
+
+Player side: rewards, simultaneous requests, community, ranking, import (116 checks)
+  ok      Challenges: not before the task: game1
+  ok      Challenges: not before the task: hero
+  ok      Challenges: not before the task: morning
+  ok      Challenges: not before the task: social
+  ok      Challenges: not before the task: variety
+  ok      Challenges: unknown one refused
+  ok      Vault: not without points
+  ok      Vault: unknown badge refused
+  ok      Games: 24 in the database
+  ok      Games: can be opened: 2048
+  ok      Games: can be opened: ball-pool
+  ok      Games: can be opened: bingo
+  ok      Games: can be opened: block-blast
+  ok      Games: can be opened: bull-rush
+  ok      Games: can be opened: candy-crush
+  ok      Games: can be opened: clatter-street
+  ok      Games: can be opened: clumsy-bird
+  ok      Games: can be opened: connect-four
+  ok      Games: can be opened: cyber-recon
+  ok      Games: can be opened: feather-rally
+  ok      Games: can be opened: lantern-fist
+  ok      Games: can be opened: last-delivery
+  ok      Games: can be opened: liquid-sort
+  ok      Games: can be opened: match-it-up
+  ok      Games: can be opened: pac-man
+  ok      Games: can be opened: ping-pong
+  ok      Games: can be opened: snake
+  ok      Games: can be opened: snaker-io
+  ok      Games: can be opened: star-circuit
+  ok      Games: can be opened: sudoku
+  ok      Games: can be opened: tic-tac-toe
+  ok      Games: can be opened: till-town
+  ok      Games: can be opened: world-flags-quiz
+  ok      Rewards: finished after under 8 seconds: nothing
+  ok      Rewards: token of another player refused
+  ok      Rewards: invented token refused
+  ok      Rewards: token of another game refused
+  ok      Rewards: refused: negative score
+  ok      Rewards: refused: text as score
+  ok      Rewards: refused: event 0
+  ok      Rewards: refused: event as text
+  ok      Rewards: refused: no token
+  ok      Rewards: unknown game refused
+  ok      Rewards: Snaker.io gives no reward
+  ok      Rewards: score below the goal: nothing
+  ok      Rewards: impossible score: nothing
+  ok      Rewards: still 0 XP after all these attempts
+  ok      Simultaneous: 12 equal results at once pay once
+  ok      Simultaneous: 150 XP and 75 points, once
+  ok      Rewards: second win of the same game at once: nothing
+  ok      Rewards: 22 more games finished at the same moment: 5 rewards, 17 over the daily limit
+  ok      Rewards: 6 rewards: 900 XP, 450 points
+  ok      Rewards: all 23 wins are recorded with their game
+  ok      Achievements: Sharpshooter (3 different games) and Game Master (10 games) now, Team Player not
+  ok      Achievements: Speed Demon needs 1,000 XP
+  ok      Simultaneous: badge bought 8 times at once: once
+  ok      Vault: 450 points paid, XP unchanged
+  ok      Mood: first of the day gives 50 XP
+  ok      Mood: second is kept, without XP
+  ok      Mood: unknown mood refused
+  ok      Community: post
+  ok      Simultaneous: challenge claimed 8 times at once: once
+  ok      Challenges: after the task: game1
+  ok      Challenges: second claim refused: game1
+  ok      Challenges: after the task: hero
+  ok      Challenges: second claim refused: hero
+  ok      Challenges: after the task: social
+  ok      Challenges: second claim refused: social
+  ok      Challenges: after the task: variety
+  ok      Challenges: second claim refused: variety
+  ok      Challenges: 900+50+30+100+150+120+90+200 = 1,640 XP
+  ok      Ledger: total equals the sum of all entries
+  ok      Level: 1 + XP / 1000
+  ok      Achievements: Guardian (5 challenges), Speed Demon, Team Player now, Champion not
+  ok      Community: post of someone else cannot be edited
+  ok      Community: ... or deleted
+  ok      Community: comment
+  ok      Community: comment of someone else cannot be deleted
+  ok      Community: own comment can
+  ok      Simultaneous: 6 likes at once count once
+  ok      Community: like can be taken back
+  ok      Community: refused: empty
+  ok      Community: refused: 501 characters
+  ok      Community: refused: array
+  ok      Community: own post edited and marked
+  ok      Community: edit gives no XP
+  ok      Community: own post deleted
+  ok      Community: comments and likes went with it
+  ok      Community: deleting and posting again gives no second XP
+  ok      Community: answers contain no email or account number
+  ok      Community: too many posts are stopped
+  ok      Leaderboard: weekly equals the database
+  ok      Leaderboard: monthly equals the database
+  ok      Leaderboard: alltime equals the database
+  ok      Leaderboard: unknown period refused
+  ok      Privacy: hidden player is gone from the ranking
+  ok      Privacy: ... and told so
+  ok      Privacy: hidden name in the community
+  ok      Privacy: private profile hides everywhere
+  ok      Guest import: preview: only rule-based XP (150+50), invented numbers ignored
+  ok      Guest import: preview saves nothing
+  ok      Guest import: run
+  ok      Guest import: second run refused
+  ok      Guest import: same guest into another account refused
+  ok      Guest import: does not count in the ranking
+  ok      Saved games: stored
+  ok      Saved games: come back
+  ok      Saved games: other players do not see them
+  ok      Saved games: an old tab cannot overwrite a newer save
+  ok      Saved games: too large refused
+  ok      Settings: clear history keeps XP
+  ok      Settings: ... and opens no second reward
+  ok      Settings: reset starts from zero
+  ok      Blocked account: is logged out at the next request
+  ok      Blocked account: cannot log in
+  ok      Integrity: totals equal the ledger for every player
+
+Admin side: every address for a guest, a player and the three roles (209 checks)
+  ok      Guest: GET articles/1 leads to the login
+  ok      Guest: GET dashboard leads to the login
+  ok      Guest: GET articles leads to the login
+  ok      Guest: GET articles/create leads to the login
+  ok      Guest: GET articles/1/edit leads to the login
+  ok      Guest: GET articles/1/pdf leads to the login
+  ok      Guest: GET articles/1/image leads to the login
+  ok      Guest: GET articles/pdf leads to the login
+  ok      Guest: GET articles/bin leads to the login
+  ok      Guest: GET submissions leads to the login
+  ok      Guest: GET reviews leads to the login
+  ok      Guest: GET reviews/1 leads to the login
+  ok      Guest: GET categories/create leads to the login
+  ok      Guest: GET categories/1 leads to the login
+  ok      Guest: GET categories leads to the login
+  ok      Guest: GET categories/1/edit leads to the login
+  ok      Guest: GET admins/1 leads to the login
+  ok      Guest: GET admins/create leads to the login
+  ok      Guest: GET admins leads to the login
+  ok      Guest: GET admins/1/edit leads to the login
+  ok      Guest: GET admins/1/password leads to the login
+  ok      Guest: GET notifications leads to the login
+  ok      Guest: GET reports leads to the login
+  ok      Guest: GET reports/pdf leads to the login
+  ok      Guest: GET activity-log leads to the login
+  ok      Guest: GET password leads to the login
+  ok      Guest: PUT articles/1 refused
+  ok      Guest: POST articles refused
+  ok      Guest: DELETE articles/1 refused
+  ok      Guest: PATCH articles/1/restore refused
+  ok      Guest: POST articles/1/submit refused
+  ok      Guest: PATCH articles/1/unpublish refused
+  ok      Guest: POST reviews/1/approve refused
+  ok      Guest: POST articles/preview refused
+  ok      Guest: PUT categories/1 refused
+  ok      Guest: DELETE categories/1 refused
+  ok      Guest: POST reviews/1/return refused
+  ok      Guest: POST categories refused
+  ok      Guest: PATCH admins/1/unblock refused
+  ok      Guest: PUT admins/1 refused
+  ok      Guest: POST admins refused
+  ok      Guest: PATCH admins/1/block refused
+  ok      Guest: PATCH notifications/read refused
+  ok      Guest: PUT password refused
+  ok      Guest: PUT admins/1/password refused
+  ok      Player: GET articles/1 leads to the login
+  ok      Player: GET dashboard leads to the login
+  ok      Player: GET articles/create leads to the login
+  ok      Player: GET articles leads to the login
+  ok      Player: GET articles/pdf leads to the login
+  ok      Player: GET articles/1/image leads to the login
+  ok      Player: GET articles/1/edit leads to the login
+  ok      Player: GET articles/1/pdf leads to the login
+  ok      Player: GET reviews leads to the login
+  ok      Player: GET articles/bin leads to the login
+  ok      Player: GET reviews/1 leads to the login
+  ok      Player: GET submissions leads to the login
+  ok      Player: GET categories leads to the login
+  ok      Player: GET categories/create leads to the login
+  ok      Player: GET categories/1/edit leads to the login
+  ok      Player: GET categories/1 leads to the login
+  ok      Player: GET admins leads to the login
+  ok      Player: GET admins/create leads to the login
+  ok      Player: GET admins/1 leads to the login
+  ok      Player: GET admins/1/edit leads to the login
+  ok      Player: GET admins/1/password leads to the login
+  ok      Player: GET notifications leads to the login
+  ok      Player: GET reports leads to the login
+  ok      Player: GET reports/pdf leads to the login
+  ok      Player: GET activity-log leads to the login
+  ok      Player: GET password leads to the login
+  ok      Player: DELETE articles/1 refused
+  ok      Player: POST articles refused
+  ok      Player: PUT articles/1 refused
+  ok      Player: PATCH articles/1/restore refused
+  ok      Player: POST articles/1/submit refused
+  ok      Player: PATCH articles/1/unpublish refused
+  ok      Player: POST articles/preview refused
+  ok      Player: POST reviews/1/approve refused
+  ok      Player: POST reviews/1/return refused
+  ok      Player: POST categories refused
+  ok      Player: DELETE categories/1 refused
+  ok      Player: PUT categories/1 refused
+  ok      Player: POST admins refused
+  ok      Player: PUT admins/1 refused
+  ok      Player: PATCH admins/1/block refused
+  ok      Player: PATCH admins/1/unblock refused
+  ok      Player: PUT admins/1/password refused
+  ok      Player: PATCH notifications/read refused
+  ok      Player: PUT password refused
+  ok      Player: player password does not open the admin side
+  ok      Player: nothing was changed
+  ok      Admin login: wrong password and unknown email: same answer
+  ok      Admin login: SQL text refused
+  ok      Admin login: right password works
+  ok      Admin login: session number changed
+  ok      Admin login: admin is no player
+  ok      Admin login: logout
+  ok      Admin login: old cookie is worthless
+  ok      Admin login: sixth wrong try is stopped
+  ok      Admin login: without a valid form token refused
+  ok      Role pages: sara: articles/create → allowed
+  ok      Role pages: sara: articles/1 → allowed
+  ok      Role pages: sara: articles → allowed
+  ok      Role pages: sara: dashboard → allowed
+  ok      Role pages: sara: articles/1/edit → allowed
+  ok      Role pages: sara: articles/1/image → allowed
+  ok      Role pages: sara: articles/bin → allowed
+  ok      Role pages: sara: submissions → allowed
+  ok      Role pages: sara: reviews → allowed
+  ok      Role pages: sara: reviews/1 → allowed
+  ok      Role pages: sara: categories → allowed
+  ok      Role pages: sara: categories/create → allowed
+  ok      Role pages: sara: articles/1/pdf → allowed
+  ok      Role pages: sara: articles/pdf → allowed
+  ok      Role pages: sara: categories/1 → allowed
+  ok      Role pages: sara: categories/1/edit → allowed
+  ok      Role pages: sara: admins/1 → allowed
+  ok      Role pages: sara: admins/1/edit → allowed
+  ok      Role pages: sara: admins → allowed
+  ok      Role pages: sara: admins/create → allowed
+  ok      Role pages: sara: admins/1/password → allowed
+  ok      Role pages: sara: notifications → allowed
+  ok      Role pages: sara: reports → allowed
+  ok      Role pages: sara: password → allowed
+  ok      Role pages: sara: activity-log → allowed
+  ok      Role pages: sara: reports/pdf → allowed
+  ok      Role pages: adam: articles/create → allowed
+  ok      Role pages: adam: articles/1 → allowed
+  ok      Role pages: adam: articles → allowed
+  ok      Role pages: adam: articles/1/edit → refused
+  ok      Role pages: adam: dashboard → allowed
+  ok      Role pages: adam: articles/1/image → allowed
+  ok      Role pages: adam: articles/bin → allowed
+  ok      Role pages: adam: submissions → allowed
+  ok      Role pages: adam: reviews → refused
+  ok      Role pages: adam: reviews/1 → refused
+  ok      Role pages: adam: categories → allowed
+  ok      Role pages: adam: categories/create → allowed
+  ok      Role pages: adam: articles/1/pdf → allowed
+  ok      Role pages: adam: categories/1 → allowed
+  ok      Role pages: adam: categories/1/edit → allowed
+  ok      Role pages: adam: admins/create → refused
+  ok      Role pages: adam: articles/pdf → allowed
+  ok      Role pages: adam: admins → refused
+  ok      Role pages: adam: admins/1 → refused
+  ok      Role pages: adam: admins/1/edit → refused
+  ok      Role pages: adam: notifications → allowed
+  ok      Role pages: adam: reports → allowed
+  ok      Role pages: adam: admins/1/password → refused
+  ok      Role pages: adam: password → allowed
+  ok      Role pages: adam: activity-log → allowed
+  ok      Role pages: adam: reports/pdf → allowed
+  ok      Role pages: mona: articles/create → refused
+  ok      Role pages: mona: articles/1 → allowed
+  ok      Role pages: mona: articles → allowed
+  ok      Role pages: mona: articles/1/edit → refused
+  ok      Role pages: mona: dashboard → allowed
+  ok      Role pages: mona: articles/1/image → allowed
+  ok      Role pages: mona: articles/bin → refused
+  ok      Role pages: mona: submissions → refused
+  ok      Role pages: mona: reviews → refused
+  ok      Role pages: mona: reviews/1 → refused
+  ok      Role pages: mona: categories → refused
+  ok      Role pages: mona: categories/create → refused
+  ok      Role pages: mona: categories/1 → refused
+  ok      Role pages: mona: articles/1/pdf → allowed
+  ok      Role pages: mona: categories/1/edit → refused
+  ok      Role pages: mona: articles/pdf → allowed
+  ok      Role pages: mona: admins → refused
+  ok      Role pages: mona: admins/1 → refused
+  ok      Role pages: mona: admins/1/password → refused
+  ok      Role pages: mona: admins/create → refused
+  ok      Role pages: mona: notifications → allowed
+  ok      Role pages: mona: admins/1/edit → refused
+  ok      Role pages: mona: reports → allowed
+  ok      Role pages: mona: activity-log → allowed
+  ok      Role pages: mona: password → allowed
+  ok      Role pages: mona: reports/pdf → allowed
+  ok      Moderator is read-only: POST articles
+  ok      Moderator is read-only: PUT articles/1
+  ok      Moderator is read-only: DELETE articles/1
+  ok      Moderator is read-only: PATCH articles/1/restore
+  ok      Moderator is read-only: POST articles/preview
+  ok      Moderator is read-only: PATCH articles/1/unpublish
+  ok      Moderator is read-only: POST reviews/1/approve
+  ok      Moderator is read-only: POST articles/1/submit
+  ok      Moderator is read-only: POST reviews/1/return
+  ok      Moderator is read-only: POST categories
+  ok      Moderator is read-only: DELETE categories/1
+  ok      Moderator is read-only: PUT categories/1
+  ok      Moderator is read-only: POST admins
+  ok      Moderator is read-only: PUT admins/1
+  ok      Moderator is read-only: PATCH admins/1/unblock
+  ok      Moderator is read-only: PATCH admins/1/block
+  ok      Moderator is read-only: PUT admins/1/password
+  ok      Admin cannot: PATCH articles/1/restore (article of the program)
+  ok      Admin cannot: POST articles/1/submit (article of the program)
+  ok      Admin cannot: PUT articles/1 (article of the program)
+  ok      Admin cannot: DELETE articles/1 (article of the program)
+  ok      Admin cannot: POST reviews/1/approve (article of the program)
+  ok      Admin cannot: PATCH articles/1/unpublish (article of the program)
+  ok      Admin cannot: POST admins (article of the program)
+  ok      Admin cannot: POST reviews/1/return (article of the program)
+  ok      Admin cannot: PUT admins/1 (article of the program)
+  ok      Admin cannot: PATCH admins/1/unblock (article of the program)
+  ok      Admin cannot: PATCH admins/1/block (article of the program)
+  ok      Admin cannot: PUT admins/1/password (article of the program)
+  ok      Role actions: nothing was changed by any of them
+
+Admin side: articles, workflow, uploads, PDF, notifications, accounts (115 checks)
+  ok      Article form: refused: no introduction
+  ok      Article form: refused: title too short
+  ok      Article form: refused: no title
+  ok      Article form: refused: title over 150
+  ok      Article form: refused: only a heading
+  ok      Article form: refused: no content
+  ok      Article form: refused: content over 20,000
+  ok      Article form: refused: introduction over 500
+  ok      Article form: refused: no category
+  ok      Article form: refused: unknown category
+  ok      Article form: refused: source without link
+  ok      Article form: refused: source without title
+  ok      Article form: refused: javascript: link
+  ok      Article form: refused: ftp link
+  ok      Article form: refused: status sent along
+  ok      Article form: refused: 21 sources
+  ok      Article form: no submission without a source
+  ok      Article form: none of them was saved
+  ok      Upload: refused: PHP code named .png
+  ok      Upload: refused: PHP file
+  ok      Upload: refused: SVG with script
+  ok      Upload: refused: HTML
+  ok      Upload: refused: too small picture
+  ok      Upload: refused: GIF
+  ok      Upload: none of them was saved
+  ok      CRUD: create with picture → draft
+  ok      Upload: stored under a random name, not the sent one
+  ok      Upload: picture was rewritten, hidden code is gone
+  ok      Draft: not on the player side
+  ok      Draft: picture neither
+  ok      Draft: other author: no access
+  ok      Draft: moderator: no access
+  ok      Draft: other author: no PUT
+  ok      Draft: other author: no DELETE
+  ok      Draft: other author: no POST/submit
+  ok      Draft: other author: no PDF
+  ok      XSS: title and text are shown as text in the admin side
+  ok      CRUD: update
+  ok      CRUD: two sources, author unchanged
+  ok      Workflow A: submitted → pending
+  ok      Workflow A: pending is invisible for players
+  ok      Workflow A: author cannot edit while it is reviewed
+  ok      Workflow A: ... or delete
+  ok      Workflow A: author cannot approve own article
+  ok      Workflow A: reviewer opens it
+  ok      Workflow A: approval of an old version refused
+  ok      Workflow A: approved 4 times at once: published once
+  ok      Workflow A: reviewer and times are stored
+  ok      Workflow A: players read it now
+  ok      XSS: ... and nothing in it runs
+  ok      Workflow A: in the list of the player side
+  ok      Workflow A: sources with safe links
+  ok      Workflow B: created and submitted in one step
+  ok      Workflow B: return needs a comment
+  ok      Workflow B: returned with the comment
+  ok      Workflow B: author reads the comment (as text)
+  ok      Workflow B: corrected and submitted again
+  ok      Workflow B: approval with the page of the first version refused
+  ok      Workflow B: published
+  ok      Workflow B: history: submitted, returned, resubmitted, approved
+  ok      Notifications: author: received, returned, received, approved
+  ok      Notifications: reviewer: two times "review needed"
+  ok      Notifications: other author: none
+  ok      Notifications: one of somebody else cannot be opened
+  ok      Notifications: own one becomes read
+  ok      Notifications: all read
+  ok      Notifications: those of others stay unread
+  ok      Activity log: every step of article B
+  ok      Activity log: an Admin sees only own entries
+  ok      Activity log: no password or hash in it
+  ok      Activity log: POST does not exist
+  ok      Activity log: PUT does not exist
+  ok      Activity log: DELETE does not exist
+  ok      CRUD: unpublish → draft, gone for players
+  ok      CRUD: delete moves it to the bin
+  ok      CRUD: bin shows it to its author
+  ok      CRUD: ... not to another author
+  ok      CRUD: another author cannot restore
+  ok      CRUD: restored
+  ok      Search: by title
+  ok      Search: SQL text finds nothing
+  ok      Search: % is a normal character
+  ok      Search: typed HTML comes back as text
+  ok      Filter: status draft
+  ok      Filter: status pending
+  ok      Filter: status returned
+  ok      Filter: status published
+  ok      Filter: category
+  ok      Filter: author
+  ok      Filter: moderator sees no draft in the list
+  ok      Filter: nonsense in the address does no harm
+  ok      Categories: create
+  ok      Categories: refused: same name
+  ok      Categories: refused: empty
+  ok      Categories: refused: one letter
+  ok      Categories: refused: 61 letters
+  ok      Categories: rename
+  ok      Categories: one with articles is not deleted
+  ok      PDF: article is a PDF
+  ok      PDF: list is a PDF
+  ok      PDF: report is a PDF
+  ok      PDF: report-moderator is a PDF
+  ok      PDF: export is in the log
+  ok      Accounts: refused: as Super Admin
+  ok      Accounts: refused: weak password
+  ok      Accounts: refused: known email
+  ok      Accounts: refused: unequal passwords
+  ok      Accounts: created
+  ok      Accounts: new account logs in
+  ok      Accounts: role from Moderator to Admin works at once
+  ok      Accounts: blocked: next click ends the session
+  ok      Accounts: blocked: no login
+  ok      Accounts: Super Admin cannot block themself
+  ok      Accounts: role of a Super Admin cannot be changed
+  ok      Accounts: password reset needs the own password
+
+Total: 526 checks, 0 failed.

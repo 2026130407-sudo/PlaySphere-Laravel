@@ -78,7 +78,7 @@ Every picture of the original website was copied. A comparison of the contents (
 
 ## Games
 
-The 25 files of the games (24 games and one shared script) are in `public/arcade`: 25 are identical to the original.
+The 25 files of the games (24 games and one shared script) are in `public/arcade`. 9 games are identical to the original; 15 games and the shared script got small repairs, see [PROJECT_LIMITATIONS.md](PROJECT_LIMITATIONS.md).
 
 | Game | File | Category | Gives rewards |
 |---|---|---|---|

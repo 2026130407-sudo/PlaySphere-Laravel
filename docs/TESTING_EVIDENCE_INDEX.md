@@ -46,6 +46,7 @@ All pictures and lists were made on 29 December 2026 in a new, empty test instal
 | [T02](evidence/T02-setup-script.txt) | Setup script: check, complete run, refused second run | A4 |
 | [T03](evidence/T03-reward-ledger.txt) | Ledger of MintFox: 690 XP and 75 points | P6 |
 | [T04](evidence/T04-automatic-tests.txt) | Every automatic test with its result | all |
+| [T05](evidence/T05-final-system-test.txt) | Final test: 526 checks by direct requests, player and admin side | all |
 
 More pictures of all pages, for the manuals: `docs/screenshots`.
 

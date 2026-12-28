@@ -53,6 +53,7 @@ dialog{margin:auto;background:var(--dlg);color:var(--t);border:1px solid var(--c
 input{width:100%;padding:12px;margin:12px 0;border-radius:8px;border:1px solid var(--p);background:var(--field);color:var(--t);font:inherit}
 @media(max-width:900px){.hero .wrap,.prof,footer .wrap{grid-template-columns:1fr}.g3,.g4{grid-template-columns:repeat(2,1fr)}.links{display:none}.navr{margin-left:auto}.dash-head{grid-template-columns:1fr!important;text-align:center}.dash-head #bigAvatar{max-width:170px;margin:0 auto}.gr{justify-content:center}.dgrid{grid-template-columns:repeat(2,1fr)!important}}
 @media(max-width:560px){.g2,.g3{grid-template-columns:1fr}.hero{min-height:0}}
+@media(max-width:900px){.hero .btn{margin-bottom:12px}.hero .lineup{margin-top:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 
 .pa,#navAvatar{object-view-box:inset(0 15% 62% 15%)}
@@ -145,7 +146,7 @@ a.ncard{display:block;padding:18px;text-decoration:none}.ncard .ico{margin-botto
 .rc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.rc>div{background:var(--inset);border-radius:12px;padding:10px 6px;text-align:center}.rc b{display:block;font:800 1.4rem Orbitron,sans-serif}.rc span{font-size:.78rem;color:var(--m);line-height:1.15;display:block}
 .tl{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;background:var(--inset);margin-bottom:8px}.tl>div{flex:1;min-width:0}.tl b{font-weight:600;overflow-wrap:anywhere}.tl .tag{flex:none;min-width:92px;text-align:center;font-size:.62rem;letter-spacing:.06em}
 .k-game{background:#3b82f622;color:#93c5fd;border-color:#3b82f666}.k-challenge{background:#a855f722;color:#d8b4fe;border-color:#a855f766}.k-achievement,.k-level{background:#fbbf2422;color:#fcd34d;border-color:#fbbf2466}.k-avatar{background:#f472b622;color:#f9a8d4;border-color:#f472b666}.k-wellness{background:#34d39922;color:#6ee7b7;border-color:#34d39966}.k-reward{background:#f9731622;color:#fdba74;border-color:#f9731666}.k-goal{background:#22d3ee22;color:#67e8f9;border-color:#22d3ee66}
-.ngoal{display:grid;grid-template-columns:1fr 70px auto;gap:8px;margin-bottom:14px}.ngoal input{background:var(--field);color:var(--t);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;min-width:0}
+.ngoal{display:grid;grid-template-columns:1fr 70px auto;gap:8px;margin-bottom:14px}.ngoal input{width:100%;margin:0;background:var(--field);color:var(--t);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;min-width:0}
 .mg{background:var(--inset);border-radius:12px;padding:12px;margin-bottom:10px}.mg.done{opacity:.85;border:1px solid #34d39955}.mg-h{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}.mg-f{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.mg .btn.s{padding:5px 12px;font-size:.66rem}
 .ok{color:#34d399;font-weight:700}
 .ach{text-align:center}.ach .ico{margin:0 auto 6px;width:48px;height:48px}.ach.off{opacity:.78;background:linear-gradient(160deg,#141833,#0b0e22)}.ach.off .ico{filter:grayscale(1) brightness(.7)}.ach.on{border-color:#fbbf2488;box-shadow:0 0 24px #fbbf2430}.ach.on .ico{filter:drop-shadow(0 0 10px #fbbf24)}.ach .bar{margin-top:6px}
@@ -204,6 +205,7 @@ body.playing #player{display:flex}body.playing #libview,body.playing footer{disp
  #pHelp{display:block}#player:not(.help) .pinfo{display:none}.pinfo{max-height:none}
 }
 @media(max-width:360px){nav .wrap{gap:8px;padding:0 12px}.logo{gap:6px;font-size:.92rem}.logo img{height:30px}.navr{gap:6px}.burger{font-size:1.6rem;padding:0 4px}}
+@media(min-width:361px) and (max-width:389px){.logo{gap:6px;font-size:1.05rem}}
 @media(max-width:400px){.page h1,.page.cmp h1{font-size:1.55rem;overflow-wrap:anywhere}.g4>.card:not(.gm){padding:14px 12px}.g4>.card h3{font-size:.95rem;hyphens:auto;overflow-wrap:anywhere}.logo{gap:6px}}
 @media(max-width:360px){.logo{font-size:.84rem}.pbar .btn.s{padding:9px 6px;font-size:.58rem}}
 /* ===== accounts: login, register, top bar, guest notes ===== */

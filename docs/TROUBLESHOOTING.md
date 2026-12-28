@@ -11,7 +11,7 @@
 | "is there already and has tables" | The same |
 | "The backup file with the player accounts was not found" | Add `-PlayerBackup "path\file.sql"`, or `-WithoutPlayers` |
 | "The styles of the admin side are missing" | `npm install`, then `npm run build` |
-| Port 8001 is in use | Close the other window of PlaySphere |
+| "PlaySphere is already running" | It was started before. Open http://127.0.0.1:8001, or close the other window first |
 | The page does not open | Is the window of `start-playsphere.bat` still open? |
 | "500" or "Something went wrong" | Is MySQL started? The reason is in `storage\logs\laravel.log` |
 

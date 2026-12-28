@@ -8,14 +8,14 @@
 | Admin side | Complete and tested |
 | Database, setup, import, backup | Complete and tested. Set up in the owner's MySQL on 29 December 2026: [MIGRATION_REPORT.md](MIGRATION_REPORT.md) |
 | Documents and evidence | Complete, except the parts only the group can write |
-| GitHub | Prepared on this computer, nothing uploaded |
+| GitHub | In a private repository: [GITHUB_GUIDE.md](GITHUB_GUIDE.md) |
 
 ## Outstanding
 
 | Point | Who |
 |---|---|
-| Log in once on both sides, also with an old player account | Owner |
-| Decide about GitHub and a licence | Owner, [GITHUB_GUIDE.md](GITHUB_GUIDE.md) |
+| Log in once with the second old player account | Its owner |
+| Access to the repository for lecturer and group; licence | Owner, [GITHUB_GUIDE.md](GITHUB_GUIDE.md) |
 | Mail account, target of the contact form | Owner, [MAIL_AND_CONTACT_GUIDE.md](MAIL_AND_CONTACT_GUIDE.md) |
 | Team roles, contact information, reflection | Group, [PROJECT_REPORT.md](PROJECT_REPORT.md) |
 

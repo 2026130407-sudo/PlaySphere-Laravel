@@ -1,13 +1,13 @@
 # GitHub Guide
 
-**State on 29 December 2026:** this folder is a Git repository on this computer, branch `main`. It is **not** connected to GitHub, and nothing was uploaded. The two earlier repositories, `PlaySphere` and `PlaySphere-Admin`, were not changed.
+**State on 29 December 2026:** the project is in the private repository https://github.com/2026130407-sudo/PlaySphere-Laravel, branch `main`. Only the owner has access. The two earlier repositories, `PlaySphere` and `PlaySphere-Admin`, were not changed.
 
-## Proposal
+## The repository
 
 | | |
 |---|---|
 | Name | `PlaySphere-Laravel` |
-| Visibility | **Private** at first. Give your lecturer and your group access |
+| Visibility | **Private.** You decide who gets access: Settings, Collaborators |
 | Description | PlaySphere: wellness and gaming website with an article approval system. Laravel 13, MySQL 8, Bootstrap 5.3 |
 | Why a new repository | The two old ones hold different programs with their own history. Nothing can be lost there |
 
@@ -26,21 +26,35 @@ Look at the list yourself. This changes nothing:
 git ls-files
 ```
 
-## Upload
+## Upload later changes
 
-1. On GitHub, create a new, **empty** and **private** repository with the name above. No README, no licence, no `.gitignore`.
-2. In the project folder, replace `YOUR-NAME`:
+In the project folder, first look at what changed, then save and upload it:
 
 ```powershell
-git remote add origin https://github.com/YOUR-NAME/PlaySphere-Laravel.git
+git status
 ```
 
 ```powershell
-git push -u origin main
+git add -A
 ```
 
-3. Open the repository in the browser and check that no `.env` is there.
-4. Put the address into the report, section 2.
+```powershell
+git commit -m "What was changed"
+```
+
+```powershell
+git push
+```
+
+Upload only the branch `main`. The tag `checkpoint-before-final-qa` is a local safety copy from before the final test.
+
+## Get the project on another computer
+
+```powershell
+git clone https://github.com/2026130407-sudo/PlaySphere-Laravel.git
+```
+
+Then follow [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md). The passwords and accounts are not in the repository.
 
 ## Licence
 
