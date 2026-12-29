@@ -20,7 +20,7 @@
 | Player side | http://127.0.0.1:8001 |
 | Admin side | http://127.0.0.1:8001/admin |
 | Versions | Laravel 13.49.0, PHP 8.3.33, MySQL 8.4.3 |
-| Database | `playsphere_laravel`; for tests `playsphere_laravel_test` |
+| Database | `playsphere_laravel`; tests use a temporary MySQL server |
 | Needs | PHP 8.3 or newer, MySQL 8, Composer 2; Node.js 22 only to build styles |
 | Start | Double-click `start-playsphere.bat` |
 
@@ -63,7 +63,7 @@ Every step and all commands: [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), [DA
 
 ## E. Tests
 
-- 427 automatic tests with 4,512 checks: all passed.
+- 428 automatic tests with 4,555 checks: all passed.
 - 18 of 24 games played to a win with a stored reward; 5 opened but not won; 1 gives no reward by design.
 - Not tested: real phones, screen reader, other browsers, online games for two, public server.
 - The setup in the owner's MySQL was checked: 32 tables, 2 old accounts with 278 equal values, limited rights, original database unchanged. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md).

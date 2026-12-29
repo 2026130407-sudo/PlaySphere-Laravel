@@ -60,7 +60,10 @@ class AppServiceProvider extends ServiceProvider
     {
         $name = (string) config('database.connections.'.config('database.default').'.database');
 
-        if (! preg_match('/^playsphere_laravel(_test(_[1-9])?)?$/D', $name)) {
+        // the automatic tests have their own temporary MySQL server, see tests/TemporaryMysql.php
+        $allowed = $name === 'playsphere_laravel' || ($this->app->runningUnitTests() && preg_match('/^playsphere_tests(_[1-9])?$/D', $name));
+
+        if (! $allowed) {
             throw new RuntimeException('Stopped for safety: this project may not use the configured database.');
         }
 

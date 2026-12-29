@@ -103,8 +103,8 @@ See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 |---|---|
 | `setup-database.ps1 -CheckOnly` | Changes nothing |
 | `php artisan migrate:status`, `php artisan route:list` | Change nothing |
-| `php artisan test` | Uses only the test database `playsphere_laravel_test` |
-| `setup-database.ps1` | Creates two databases, a MySQL user and `.env` |
+| `php artisan test` | Uses only a temporary MySQL server, which is deleted afterwards |
+| `setup-database.ps1` | Creates the database, a MySQL user and `.env` |
 | `php artisan migrate` | Creates or changes tables |
 | `php artisan db:seed` | Adds games, characters, roles and articles that are missing |
 | `php artisan players:import` | Adds the old accounts, only if there are no players yet |

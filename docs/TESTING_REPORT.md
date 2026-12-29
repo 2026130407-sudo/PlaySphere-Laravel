@@ -2,13 +2,13 @@
 
 **Date:** 29 December 2026. **Computer:** Windows 11, PHP 8.3.33, MySQL 8.4.3, Laravel 13.49.0, Chrome.
 
-**Where:** in temporary MySQL servers made for testing. After the owner's approval, the setup also ran in the owner's MySQL; there, tests use only `playsphere_laravel_test`. Pictures and lists of results: [TESTING_EVIDENCE_INDEX.md](TESTING_EVIDENCE_INDEX.md).
+**Where:** in temporary MySQL servers made for testing. After the owner's approval, the setup also ran in the owner's MySQL; tests never use it. Pictures and lists of results: [TESTING_EVIDENCE_INDEX.md](TESTING_EVIDENCE_INDEX.md).
 
 **Words used:** *Passed* and *Failed* were carried out. *Blocked* means that something outside the project is missing. *Not tested* means nobody tried.
 
 ## 1. Automatic tests
 
-**427 tests with 4,512 checks: all passed.** They run in a separate test database (`php artisan test`).
+**428 tests with 4,555 checks: all passed.** They run on a temporary MySQL server (`php artisan test`).
 
 | Player side | Tests | Admin side | Tests |
 |---|---|---|---|
@@ -21,7 +21,7 @@
 | SocialLoginTest | 41 | GameTest, GamePackageTest | 18 + 14 |
 | GameLibraryTest | 13 | | |
 
-The numbers count test functions. Some run several times with different data, which gives 427.
+The numbers count test functions. Some run several times with different data, which gives 428.
 
 ## 2. Games
 

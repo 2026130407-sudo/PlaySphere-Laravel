@@ -1,7 +1,7 @@
 # Data Dictionary
 
 **Database:** `playsphere_laravel`, MySQL 8, UTF-8 (`utf8mb4`)  
-**Made from:** a test database after all 17 migrations, read on 29 December 2026: 36 tables, 45 foreign keys. An existing database gets newer tables with `php artisan migrate`
+**Made from:** a test database after all 20 migrations, read on 29 December 2026: 36 tables, 45 foreign keys. An existing database gets newer tables with `php artisan migrate`
 
 Times are stored in UTC. A column called `day` is a day in Malaysia (Asia/Kuala_Lumpur). `PK` = primary key, `FK` = foreign key, `UQ` = no two rows may have the same value.
 
@@ -73,7 +73,7 @@ Current totals of a player, always equal to the sum of the rewards.
 
 | Column | Type | Empty? | Default | Key | Notes |
 |---|---|---|---|---|---|
-| `user_id` | bigint unsigned | no |  | PK, FK → `users.id` | deleted together with it |
+| `user_id` | bigint unsigned | no |  | PK, FK → `users.id` | player cannot be deleted while this exists |
 | `xp` | int unsigned | no | `0` |  | sum of reward_transactions.xp |
 | `points` | int unsigned | no | `0` |  | sum of reward_transactions.points, never below 0 |
 | `ranked_xp` | int unsigned | no | `0` |  | xp without imported guest progress |
@@ -234,7 +234,7 @@ A ticket for every opened game; a result is only accepted with one.
 |---|---|---|---|---|---|
 | `id` | bigint unsigned | no |  | PK | counts up |
 | `token` | char(22) | no |  | UQ | ticket the browser needs to report a result |
-| `user_id` | bigint unsigned | no |  | FK → `users.id` | deleted together with it |
+| `user_id` | bigint unsigned | no |  | FK → `users.id` | player cannot be deleted while this exists |
 | `game` | varchar(40) | no |  | FK → `games.code` | cannot be deleted while used |
 | `counted` | tinyint(1) | no |  |  | 0 = same game reopened within two minutes |
 | `day` | date | no |  |  |  |
@@ -247,7 +247,7 @@ Every accepted result.
 | Column | Type | Empty? | Default | Key | Notes |
 |---|---|---|---|---|---|
 | `id` | bigint unsigned | no |  | PK | counts up |
-| `user_id` | bigint unsigned | no |  | FK → `users.id` | deleted together with it |
+| `user_id` | bigint unsigned | no |  | FK → `users.id` | player cannot be deleted while this exists |
 | `play_id` | bigint unsigned | yes |  | FK → `game_plays.id` | empty for imported records; emptied when it is deleted |
 | `event_no` | int unsigned | yes |  |  |  |
 | `game` | varchar(40) | no |  | FK → `games.code` | cannot be deleted while used |
@@ -267,7 +267,7 @@ The ledger: every XP and point ever given or spent.
 | Column | Type | Empty? | Default | Key | Notes |
 |---|---|---|---|---|---|
 | `id` | bigint unsigned | no |  | PK | counts up |
-| `user_id` | bigint unsigned | no |  | FK → `users.id` | deleted together with it |
+| `user_id` | bigint unsigned | no |  | FK → `users.id` | player cannot be deleted while this exists |
 | `ref` | varchar(60) | no |  |  | what was rewarded, e.g. game:2048:2026-12-28 |
 | `kind` | enum('game', 'quest', 'mood', 'post', 'vault') | no |  |  |  |
 | `game` | varchar(40) | yes |  | FK → `games.code` | cannot be deleted while used |
@@ -289,7 +289,7 @@ Unlocked achievements.
 | Column | Type | Empty? | Default | Key | Notes |
 |---|---|---|---|---|---|
 | `id` | bigint unsigned | no |  | PK | counts up |
-| `user_id` | bigint unsigned | no |  | FK → `users.id` | deleted together with it |
+| `user_id` | bigint unsigned | no |  | FK → `users.id` | player cannot be deleted while this exists |
 | `achievement` | varchar(30) | no |  | FK → `achievements.code` | cannot be deleted while used |
 | `source` | enum('server', 'import') | no | `server` |  |  |
 | `unlocked_at` | datetime(3) | yes |  |  | empty when the original date is unknown |
@@ -303,7 +303,7 @@ Mood check-ins.
 | Column | Type | Empty? | Default | Key | Notes |
 |---|---|---|---|---|---|
 | `id` | bigint unsigned | no |  | PK | counts up |
-| `user_id` | bigint unsigned | no |  | FK → `users.id` | deleted together with it |
+| `user_id` | bigint unsigned | no |  | FK → `users.id` | player cannot be deleted while this exists |
 | `mood` | varchar(20) | no |  |  |  |
 | `score` | tinyint unsigned | no |  |  |  |
 | `day` | date | no |  |  |  |
@@ -316,7 +316,7 @@ Days on which a player changed hero or was social (for daily challenges).
 | Column | Type | Empty? | Default | Key | Notes |
 |---|---|---|---|---|---|
 | `id` | bigint unsigned | no |  | PK | counts up |
-| `user_id` | bigint unsigned | no |  | FK → `users.id` | deleted together with it |
+| `user_id` | bigint unsigned | no |  | FK → `users.id` | player cannot be deleted while this exists |
 | `kind` | enum('hero', 'social') | no |  |  |  |
 | `day` | date | no |  |  |  |
 
@@ -329,7 +329,7 @@ Short messages in "Recent activity".
 | Column | Type | Empty? | Default | Key | Notes |
 |---|---|---|---|---|---|
 | `id` | bigint unsigned | no |  | PK | counts up |
-| `user_id` | bigint unsigned | no |  | FK → `users.id` | deleted together with it |
+| `user_id` | bigint unsigned | no |  | FK → `users.id` | player cannot be deleted while this exists |
 | `kind` | enum('ach', 'level', 'avatar') | no |  |  |  |
 | `label` | varchar(120) | no |  |  |  |
 | `created_at` | datetime(3) | no |  |  |  |
@@ -341,7 +341,7 @@ Chosen look of each character; one is the current one.
 | Column | Type | Empty? | Default | Key | Notes |
 |---|---|---|---|---|---|
 | `id` | bigint unsigned | no |  | PK | counts up |
-| `user_id` | bigint unsigned | no |  | FK → `users.id` | deleted together with it |
+| `user_id` | bigint unsigned | no |  | FK → `users.id` | player cannot be deleted while this exists |
 | `hero` | varchar(20) | no |  | FK → `avatars.code` | cannot be deleted while used |
 | `aura` | varchar(20) | no | `''` |  |  |
 | `realm` | varchar(20) | no |  |  |  |
@@ -359,7 +359,7 @@ Saved state of the games.
 | Column | Type | Empty? | Default | Key | Notes |
 |---|---|---|---|---|---|
 | `id` | bigint unsigned | no |  | PK | counts up |
-| `user_id` | bigint unsigned | no |  | FK → `users.id` | deleted together with it |
+| `user_id` | bigint unsigned | no |  | FK → `users.id` | player cannot be deleted while this exists |
 | `game` | varchar(40) | no |  |  |  |
 | `revision` | int unsigned | no |  |  |  |
 | `data` | mediumtext | no |  |  | JSON object: storage key to text; never proof of XP |

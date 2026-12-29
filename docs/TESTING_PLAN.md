@@ -13,7 +13,8 @@
 
 ## Rules
 
-- Tests use only `playsphere_laravel_test`. A test proves that every other name is refused.
+- Tests start their own MySQL server in a temporary folder and delete it afterwards (`tests/TemporaryMysql.php`). They stop if the server is not a temporary one. This needs `mysqld` of MySQL 8; if it is not found, set `TEST_MYSQLD` to its path.
+- SQLite is not used: it does not know the formula of the level, and the rules of MySQL would not be tested.
 - Every test undoes its changes.
 - A repaired fault gets a test where possible.
 

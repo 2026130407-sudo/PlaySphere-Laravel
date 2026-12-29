@@ -1,0 +1,799 @@
+// PlaySphere: database schema for https://dbdiagram.io
+// Made from the real structure of playsphere_laravel. 36 tables, 45 foreign keys, 11 groups.
+// Documentation only: never import it into MySQL. The migrations in database/migrations are the source of the structure.
+
+Project playsphere_laravel {
+  database_type: 'MySQL'
+  Note: 'PlaySphere: eleven groups by function'
+}
+
+// ---------- ACCOUNTS ----------
+
+Table guest_imports [headercolor: #1D4ED8] {
+  user_id "bigint unsigned" [pk, note: 'one import per account']
+  guest_id char(32) [not null, unique, note: 'one account per guest profile']
+  summary json [not null]
+  created_at datetime(3) [not null]
+
+  Note: 'guest progress taken over'
+}
+
+Table password_reset_tokens [headercolor: #1D4ED8] {
+  email varchar(190) [pk]
+  token varchar(255) [not null]
+  created_at timestamp [null]
+
+  Note: 'links for a new password'
+}
+
+Table sessions [headercolor: #1D4ED8] {
+  id varchar(255) [pk]
+  user_id "bigint unsigned" [null]
+  ip_address varchar(45) [null]
+  user_agent text [null]
+  payload longtext [not null]
+  last_activity int [not null]
+
+  indexes {
+    last_activity [name: 'sessions_last_activity_index']
+    user_id [name: 'sessions_user_id_index']
+  }
+
+  Note: 'open visits (Laravel)'
+}
+
+Table social_accounts [headercolor: #1D4ED8] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  provider varchar(20) [not null]
+  provider_user_id varchar(191) [not null]
+  provider_email varchar(190) [null, note: 'only shown to the player; never used to find an account']
+  created_at datetime(3) [not null]
+  updated_at datetime(3) [not null]
+
+  indexes {
+    (provider, provider_user_id) [unique, name: 'social_accounts_provider_provider_user_id_unique']
+    (user_id, provider) [unique, name: 'social_accounts_user_id_provider_unique']
+  }
+
+  Note: 'Google, Facebook, Apple logins'
+}
+
+Table user_profiles [headercolor: #1D4ED8] {
+  user_id "bigint unsigned" [pk]
+  bio varchar(200) [not null, default: '']
+  full_name varchar(60) [not null, default: '']
+  birth_date date [null]
+  gender varchar(20) [not null, default: '']
+  show_leaderboard tinyint(1) [not null, default: 1]
+  show_community tinyint(1) [not null, default: 1]
+  preferences json [not null, note: 'settings and own goals; nothing here gives XP']
+  updated_at datetime(3) [not null]
+
+  Note: 'profile and settings'
+}
+
+Table users [headercolor: #1D4ED8] {
+  id "bigint unsigned" [pk, increment]
+  public_id char(16) [not null, unique, note: 'used in the browser instead of the account number']
+  username varchar(16) [not null, unique]
+  email varchar(190) [null, unique, note: 'empty: the provider gave no confirmed address']
+  password varchar(255) [null, note: 'empty: logs in only with a provider']
+  is_active tinyint(1) [not null, default: 1]
+  last_login_at datetime(3) [null]
+  created_at datetime(3) [not null]
+  updated_at datetime(3) [null]
+
+  Note: 'player accounts'
+}
+
+// ---------- ADMIN ----------
+
+Table admin_activity_logs [headercolor: #6D28D9] {
+  id "bigint unsigned" [pk, increment]
+  admin_id "bigint unsigned" [null]
+  action varchar(50) [not null]
+  subject_type varchar(50) [not null]
+  subject_id "bigint unsigned" [null]
+  subject_code varchar(40) [null, note: 'the code of a game; other records use subject_id']
+  description varchar(255) [not null]
+  created_at timestamp [null]
+
+  indexes {
+    admin_id [name: 'admin_activity_logs_admin_id_foreign']
+    created_at [name: 'admin_activity_logs_created_at_index']
+    subject_code [name: 'admin_activity_logs_subject_code_index']
+    (subject_type, subject_id) [name: 'admin_activity_logs_subject_type_subject_id_index']
+  }
+
+  Note: 'what administrators did'
+}
+
+Table admin_notifications [headercolor: #6D28D9] {
+  id "bigint unsigned" [pk, increment]
+  admin_id "bigint unsigned" [not null]
+  article_id "bigint unsigned" [not null]
+  type admin_notifications_type [not null]
+  message varchar(255) [not null]
+  read_at timestamp [null]
+  created_at timestamp [null]
+
+  indexes {
+    (admin_id, read_at) [name: 'admin_notifications_admin_id_read_at_index']
+    article_id [name: 'admin_notifications_article_id_foreign']
+  }
+
+  Note: 'messages to administrators'
+}
+
+Table admin_roles [headercolor: #6D28D9] {
+  id "bigint unsigned" [pk, increment]
+  name varchar(50) [not null, unique]
+  description varchar(255) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  Note: 'roles of administrators'
+}
+
+Table admins [headercolor: #6D28D9] {
+  id "bigint unsigned" [pk, increment]
+  role_id "bigint unsigned" [not null]
+  name varchar(100) [not null]
+  email varchar(190) [not null, unique]
+  password varchar(255) [not null]
+  is_active tinyint(1) [not null, default: 1]
+  remember_token varchar(100) [null]
+  last_login_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    role_id [name: 'admins_role_id_foreign']
+  }
+
+  Note: 'administrator accounts'
+}
+
+// ---------- GAMES ----------
+
+Table game_categories [headercolor: #BE185D] {
+  id "bigint unsigned" [pk, increment]
+  name varchar(30) [not null, unique]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  Note: 'categories of games'
+}
+
+Table game_providers [headercolor: #BE185D] {
+  id "bigint unsigned" [pk, increment]
+  name varchar(60) [not null]
+  domain varchar(190) [not null, unique, note: 'the exact host name, for example play.example.com']
+  is_active tinyint(1) [not null, default: 1]
+  created_by "bigint unsigned" [null]
+  updated_by "bigint unsigned" [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    created_by [name: 'game_providers_created_by_foreign']
+    updated_by [name: 'game_providers_updated_by_foreign']
+  }
+
+  Note: 'approved websites'
+}
+
+Table game_versions [headercolor: #BE185D] {
+  id "bigint unsigned" [pk, increment]
+  game varchar(40) [not null]
+  number "int unsigned" [not null]
+  status varchar(12) [not null, note: 'validating, ready, failed or removed']
+  folder varchar(80) [null, unique, note: 'inside the packages folder; empty when nothing was stored']
+  file_name varchar(150) [not null, note: 'name of the uploaded ZIP file, only for display']
+  zip_bytes "bigint unsigned" [not null]
+  zip_sha256 char(64) [not null]
+  file_count "int unsigned" [not null, default: 0]
+  unpacked_bytes "bigint unsigned" [not null, default: 0]
+  entry varchar(240) [null, note: 'where index.html was found in the ZIP file']
+  summary json [null, note: 'number of files of each type']
+  problems json [null, note: 'why the ZIP file was refused']
+  uploaded_by "bigint unsigned" [null]
+  checked_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    (game, number) [unique, name: 'game_versions_game_number_unique']
+    (status, created_at) [name: 'game_versions_status_created_at_index']
+    uploaded_by [name: 'game_versions_uploaded_by_foreign']
+  }
+
+  Note: 'uploaded ZIP files'
+}
+
+Table games [headercolor: #BE185D] {
+  code varchar(40) [pk, note: 'also the file name in public/arcade']
+  title varchar(60) [not null]
+  category varchar(30) [not null]
+  duration varchar(20) [not null]
+  description varchar(255) [not null]
+  controls varchar(1000) [not null]
+  goal varchar(255) [not null, note: 'the event that counts as a completed game']
+  earns_rewards tinyint(1) [not null, default: 1]
+  min_score "bigint unsigned" [not null, default: 0]
+  max_score "bigint unsigned" [not null, default: 0]
+  multiplayer varchar(60) [null]
+  position "smallint unsigned" [not null]
+  source varchar(10) [not null, default: 'builtin', note: 'builtin, upload or external']
+  status varchar(12) [not null, default: 'published']
+  difficulty varchar(10) [null]
+  full_description text [null]
+  tags varchar(255) [null, note: 'separated by commas']
+  cover_path varchar(255) [null, note: 'empty: public/assets/images/games/<code>.webp']
+  picture_path varchar(255) [null]
+  active_version_id "bigint unsigned" [null]
+  provider_id "bigint unsigned" [null]
+  external_url varchar(500) [null]
+  embed_title varchar(100) [null]
+  embed_checked_at timestamp [null, note: 'an administrator saw the external game run in the preview']
+  completion_verified tinyint(1) [not null, default: 0]
+  reward_xp "smallint unsigned" [null, note: 'empty: the usual amount in config/playsphere.php']
+  reward_points "smallint unsigned" [null]
+  created_by "bigint unsigned" [null]
+  updated_by "bigint unsigned" [null]
+  published_by "bigint unsigned" [null]
+  published_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  deleted_at timestamp [null]
+
+  indexes {
+    active_version_id [name: 'games_active_version_id_foreign']
+    category [name: 'games_category_index']
+    created_by [name: 'games_created_by_foreign']
+    difficulty [name: 'games_difficulty_index']
+    provider_id [name: 'games_provider_id_foreign']
+    published_by [name: 'games_published_by_foreign']
+    source [name: 'games_source_index']
+    status [name: 'games_status_index']
+    updated_by [name: 'games_updated_by_foreign']
+  }
+
+  Note: 'Game Library'
+}
+
+// ---------- GAME ACTIVITY ----------
+
+Table activity_log [headercolor: #C2410C] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  kind activity_log_kind [not null]
+  label varchar(120) [not null]
+  created_at datetime(3) [not null]
+
+  indexes {
+    (user_id, id) [name: 'activity_log_user_id_id_index']
+  }
+
+  Note: 'history of a player'
+}
+
+Table game_completions [headercolor: #C2410C] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  play_id "bigint unsigned" [null, note: 'empty for imported records']
+  event_no "int unsigned" [null]
+  game varchar(40) [not null]
+  score "bigint unsigned" [not null, default: 0]
+  seconds "int unsigned" [not null, default: 0]
+  result game_completions_result [not null]
+  source game_completions_source [not null, default: 'server']
+  day date [not null]
+  created_at datetime(3) [not null]
+
+  indexes {
+    game [name: 'game_completions_game_foreign']
+    (play_id, event_no) [unique, name: 'game_completions_play_id_event_no_unique']
+    (user_id, day) [name: 'game_completions_user_id_day_index']
+    (user_id, game, created_at) [name: 'game_completions_user_id_game_created_at_index']
+  }
+
+  Note: 'completed games'
+}
+
+Table game_plays [headercolor: #C2410C] {
+  id "bigint unsigned" [pk, increment]
+  token char(22) [not null, unique, note: 'ticket the browser needs to report a result']
+  user_id "bigint unsigned" [not null]
+  game varchar(40) [not null]
+  counted tinyint(1) [not null, note: '0 = same game reopened within two minutes']
+  day date [not null]
+  started_at datetime(3) [not null]
+
+  indexes {
+    game [name: 'game_plays_game_foreign']
+    (user_id, started_at) [name: 'game_plays_user_id_started_at_index']
+  }
+
+  Note: 'opened games'
+}
+
+Table user_game_saves [headercolor: #C2410C] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  game varchar(40) [not null]
+  revision "int unsigned" [not null]
+  data mediumtext [not null, note: 'JSON object: storage key to text; never proof of XP']
+  updated_at datetime(3) [not null]
+
+  indexes {
+    (user_id, game) [unique, name: 'user_game_saves_user_id_game_unique']
+  }
+
+  Note: 'saved games of players'
+}
+
+// ---------- REWARDS ----------
+
+Table reward_transactions [headercolor: #A16207] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  ref varchar(60) [not null, note: 'what was rewarded, e.g. game:2048:2026-12-28']
+  kind reward_transactions_kind [not null]
+  game varchar(40) [null]
+  label varchar(100) [not null]
+  xp "int unsigned" [not null]
+  points int [not null]
+  source reward_transactions_source [not null, default: 'server', note: 'server = checked while playing, import = worked out again from guest records']
+  day date [not null]
+  created_at datetime(3) [not null]
+
+  indexes {
+    game [name: 'reward_transactions_game_foreign']
+    (source, day, user_id, xp) [name: 'reward_transactions_source_day_user_id_xp_index']
+    (user_id, day) [name: 'reward_transactions_user_id_day_index']
+    (user_id, ref) [unique, name: 'reward_transactions_user_id_ref_unique']
+  }
+
+  Note: 'ledger of XP and points'
+}
+
+Table user_progress [headercolor: #A16207] {
+  user_id "bigint unsigned" [pk]
+  xp "int unsigned" [not null, default: 0, note: 'sum of reward_transactions.xp']
+  points "int unsigned" [not null, default: 0, note: 'sum of reward_transactions.points, never below 0']
+  ranked_xp "int unsigned" [not null, default: 0, note: 'xp without imported guest progress']
+  level "int unsigned" [null, note: 'calculated by MySQL from xp']
+  updated_at datetime(3) [not null]
+
+  Note: 'XP, points and level'
+}
+
+Table vault_items [headercolor: #A16207] {
+  id "int unsigned" [pk]
+  name varchar(60) [not null]
+  cost "int unsigned" [not null]
+
+  Note: 'badges in the Rewards Vault'
+}
+
+// ---------- AVATARS ----------
+
+Table avatar_selections [headercolor: #A21CAF] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  hero varchar(20) [not null]
+  aura varchar(20) [not null, default: '']
+  realm varchar(20) [not null]
+  is_active tinyint(1) [null, note: '1 = current hero, empty = saved look only']
+  updated_at datetime(3) [not null]
+
+  indexes {
+    hero [name: 'avatar_selections_hero_foreign']
+    (user_id, hero) [unique, name: 'avatar_selections_user_id_hero_unique']
+    (user_id, is_active) [unique, name: 'avatar_selections_user_id_is_active_unique']
+  }
+
+  Note: 'chosen characters'
+}
+
+Table avatars [headercolor: #A21CAF] {
+  code varchar(20) [pk, note: 'also the file name of the artwork']
+  name varchar(40) [not null]
+  role varchar(40) [not null]
+  category varchar(20) [not null]
+  default_realm varchar(20) [not null]
+  position "smallint unsigned" [not null]
+
+  indexes {
+    category [name: 'avatars_category_index']
+  }
+
+  Note: 'list of characters'
+}
+
+// ---------- COMMUNITY ----------
+
+Table community_comments [headercolor: #0E7490] {
+  id "bigint unsigned" [pk, increment]
+  post_id "bigint unsigned" [not null]
+  user_id "bigint unsigned" [not null]
+  body varchar(200) [not null]
+  created_at datetime(3) [not null]
+
+  indexes {
+    post_id [name: 'community_comments_post_id_foreign']
+    user_id [name: 'community_comments_user_id_foreign']
+  }
+
+  Note: 'comments on posts'
+}
+
+Table community_likes [headercolor: #0E7490] {
+  id "bigint unsigned" [pk, increment]
+  post_id "bigint unsigned" [not null]
+  user_id "bigint unsigned" [not null]
+  created_at datetime(3) [not null]
+
+  indexes {
+    (post_id, user_id) [unique, name: 'community_likes_post_id_user_id_unique']
+    user_id [name: 'community_likes_user_id_foreign']
+  }
+
+  Note: 'likes on posts'
+}
+
+Table community_posts [headercolor: #0E7490] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  body varchar(500) [not null]
+  created_at datetime(3) [not null]
+  edited_at datetime(3) [null]
+
+  indexes {
+    user_id [name: 'community_posts_user_id_foreign']
+  }
+
+  Note: 'posts of players'
+}
+
+// ---------- CHALLENGES ----------
+
+Table activity_days [headercolor: #0F766E] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  kind activity_days_kind [not null]
+  day date [not null]
+
+  indexes {
+    (user_id, kind, day) [unique, name: 'activity_days_user_id_kind_day_unique']
+  }
+
+  Note: 'actions that count once a day'
+}
+
+Table challenges [headercolor: #0F766E] {
+  code varchar(20) [pk]
+  title varchar(60) [not null]
+  description varchar(255) [not null]
+  metric varchar(20) [not null, note: 'what is counted today: mood, completions, distinct_games, hero, social']
+  target "smallint unsigned" [not null]
+  xp "int unsigned" [not null]
+  position "smallint unsigned" [not null]
+
+  Note: 'list of daily challenges'
+}
+
+Table mood_entries [headercolor: #0F766E] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  mood varchar(20) [not null]
+  score "tinyint unsigned" [not null]
+  day date [not null]
+  created_at datetime(3) [not null]
+
+  indexes {
+    (user_id, day) [name: 'mood_entries_user_id_day_index']
+  }
+
+  Note: 'mood check-ins'
+}
+
+// ---------- ACHIEVEMENTS ----------
+
+Table achievements [headercolor: #4D7C0F] {
+  code varchar(30) [pk]
+  description varchar(255) [not null]
+  metric varchar(20) [not null, note: 'level, games, quests, xp, posts or distinct_games']
+  target "int unsigned" [not null]
+  position "smallint unsigned" [not null]
+
+  Note: 'list of achievements'
+}
+
+Table user_achievements [headercolor: #4D7C0F] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  achievement varchar(30) [not null]
+  source user_achievements_source [not null, default: 'server']
+  unlocked_at datetime(3) [null, note: 'empty when the original date is unknown']
+
+  indexes {
+    achievement [name: 'user_achievements_achievement_foreign']
+    (user_id, achievement) [unique, name: 'user_achievements_user_id_achievement_unique']
+  }
+
+  Note: 'unlocked achievements'
+}
+
+// ---------- ARTICLES ----------
+
+Table article_categories [headercolor: #15803D] {
+  id "bigint unsigned" [pk, increment]
+  name varchar(60) [not null, unique]
+  slug varchar(80) [not null, unique]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  Note: 'categories of articles'
+}
+
+Table article_sources [headercolor: #15803D] {
+  id "bigint unsigned" [pk, increment]
+  article_id "bigint unsigned" [not null]
+  title varchar(200) [not null]
+  url varchar(500) [not null]
+  position "tinyint unsigned" [not null, default: 1]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    (article_id, position) [unique, name: 'article_sources_article_id_position_unique']
+  }
+
+  Note: 'sources of articles'
+}
+
+Table article_submission_histories [headercolor: #15803D] {
+  id "bigint unsigned" [pk, increment]
+  article_id "bigint unsigned" [not null]
+  admin_id "bigint unsigned" [null]
+  action article_submission_histories_action [not null]
+  note text [null]
+  created_at timestamp [null]
+
+  indexes {
+    (action, created_at) [name: 'article_submission_histories_action_created_at_index']
+    admin_id [name: 'article_submission_histories_admin_id_foreign']
+    article_id [name: 'article_submission_histories_article_id_foreign']
+  }
+
+  Note: 'steps of the approval'
+}
+
+Table articles [headercolor: #15803D] {
+  id "bigint unsigned" [pk, increment]
+  category_id "bigint unsigned" [not null]
+  admin_id "bigint unsigned" [null]
+  slug varchar(120) [not null, unique]
+  title varchar(150) [not null]
+  intro varchar(500) [not null]
+  body json [not null]
+  image_path varchar(120) [null]
+  status articles_status [not null, default: 'draft']
+  published_at timestamp [null]
+  submitted_by "bigint unsigned" [null]
+  submitted_at timestamp [null]
+  reviewed_by "bigint unsigned" [null]
+  reviewed_at timestamp [null]
+  review_note text [null]
+  deleted_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    admin_id [name: 'articles_admin_id_foreign']
+    category_id [name: 'articles_category_id_foreign']
+    reviewed_by [name: 'articles_reviewed_by_foreign']
+    (status, published_at) [name: 'articles_status_published_at_index']
+    (status, submitted_at) [name: 'articles_status_submitted_at_index']
+    submitted_by [name: 'articles_submitted_by_foreign']
+  }
+
+  Note: 'wellness articles'
+}
+
+// ---------- SYSTEM ----------
+
+Table migrations [headercolor: #475569] {
+  id "int unsigned" [pk, increment]
+  migration varchar(255) [not null]
+  batch int [not null]
+
+  Note: 'database steps (Laravel)'
+}
+
+// ---------- Fixed lists ----------
+
+Enum admin_notifications_type {
+  "submission_received"
+  "review_needed"
+  "returned"
+  "approved"
+  "unpublished"
+}
+
+Enum activity_log_kind {
+  "ach"
+  "level"
+  "avatar"
+}
+
+Enum game_completions_result {
+  "reward"
+  "repeat"
+  "cap"
+}
+
+Enum game_completions_source {
+  "server"
+  "import"
+}
+
+Enum reward_transactions_kind {
+  "game"
+  "quest"
+  "mood"
+  "post"
+  "vault"
+}
+
+Enum reward_transactions_source {
+  "server"
+  "import"
+}
+
+Enum activity_days_kind {
+  "hero"
+  "social"
+}
+
+Enum user_achievements_source {
+  "server"
+  "import"
+}
+
+Enum article_submission_histories_action {
+  "submitted"
+  "resubmitted"
+  "returned"
+  "approved"
+  "unpublished"
+}
+
+Enum articles_status {
+  "draft"
+  "pending"
+  "returned"
+  "published"
+}
+
+// ---------- Relationships ----------
+
+Ref activity_days_user_id_foreign: activity_days.user_id > users.id [delete: restrict, update: no action]
+Ref activity_log_user_id_foreign: activity_log.user_id > users.id [delete: restrict, update: no action]
+Ref admin_activity_logs_admin_id_foreign: admin_activity_logs.admin_id > admins.id [delete: set null, update: no action]
+Ref admin_notifications_admin_id_foreign: admin_notifications.admin_id > admins.id [delete: cascade, update: no action]
+Ref admin_notifications_article_id_foreign: admin_notifications.article_id > articles.id [delete: cascade, update: no action]
+Ref admins_role_id_foreign: admins.role_id > admin_roles.id [delete: restrict, update: no action]
+Ref article_sources_article_id_foreign: article_sources.article_id > articles.id [delete: cascade, update: no action]
+Ref article_submission_histories_admin_id_foreign: article_submission_histories.admin_id > admins.id [delete: set null, update: no action]
+Ref article_submission_histories_article_id_foreign: article_submission_histories.article_id > articles.id [delete: restrict, update: no action]
+Ref articles_admin_id_foreign: articles.admin_id > admins.id [delete: set null, update: no action]
+Ref articles_category_id_foreign: articles.category_id > article_categories.id [delete: restrict, update: no action]
+Ref articles_reviewed_by_foreign: articles.reviewed_by > admins.id [delete: set null, update: no action]
+Ref articles_submitted_by_foreign: articles.submitted_by > admins.id [delete: set null, update: no action]
+Ref avatar_selections_hero_foreign: avatar_selections.hero > avatars.code [delete: restrict, update: no action]
+Ref avatar_selections_user_id_foreign: avatar_selections.user_id > users.id [delete: restrict, update: no action]
+Ref community_comments_post_id_foreign: community_comments.post_id > community_posts.id [delete: cascade, update: no action]
+Ref community_comments_user_id_foreign: community_comments.user_id > users.id [delete: cascade, update: no action]
+Ref community_likes_post_id_foreign: community_likes.post_id > community_posts.id [delete: cascade, update: no action]
+Ref community_likes_user_id_foreign: community_likes.user_id > users.id [delete: cascade, update: no action]
+Ref community_posts_user_id_foreign: community_posts.user_id > users.id [delete: cascade, update: no action]
+Ref game_completions_game_foreign: game_completions.game > games.code [delete: restrict, update: no action]
+Ref game_completions_play_id_foreign: game_completions.play_id > game_plays.id [delete: set null, update: no action]
+Ref game_completions_user_id_foreign: game_completions.user_id > users.id [delete: restrict, update: no action]
+Ref game_plays_game_foreign: game_plays.game > games.code [delete: restrict, update: no action]
+Ref game_plays_user_id_foreign: game_plays.user_id > users.id [delete: restrict, update: no action]
+Ref game_providers_created_by_foreign: game_providers.created_by > admins.id [delete: set null, update: no action]
+Ref game_providers_updated_by_foreign: game_providers.updated_by > admins.id [delete: set null, update: no action]
+Ref game_versions_game_foreign: game_versions.game > games.code [delete: restrict, update: no action]
+Ref game_versions_uploaded_by_foreign: game_versions.uploaded_by > admins.id [delete: set null, update: no action]
+Ref games_active_version_id_foreign: games.active_version_id > game_versions.id [delete: restrict, update: no action]
+Ref games_category_foreign: games.category > game_categories.name [delete: restrict, update: cascade]
+Ref games_created_by_foreign: games.created_by > admins.id [delete: set null, update: no action]
+Ref games_provider_id_foreign: games.provider_id > game_providers.id [delete: restrict, update: no action]
+Ref games_published_by_foreign: games.published_by > admins.id [delete: set null, update: no action]
+Ref games_updated_by_foreign: games.updated_by > admins.id [delete: set null, update: no action]
+Ref guest_imports_user_id_foreign: guest_imports.user_id - users.id [delete: cascade, update: no action]
+Ref mood_entries_user_id_foreign: mood_entries.user_id > users.id [delete: restrict, update: no action]
+Ref reward_transactions_game_foreign: reward_transactions.game > games.code [delete: restrict, update: no action]
+Ref reward_transactions_user_id_foreign: reward_transactions.user_id > users.id [delete: restrict, update: no action]
+Ref social_accounts_user_id_foreign: social_accounts.user_id > users.id [delete: cascade, update: no action]
+Ref user_achievements_achievement_foreign: user_achievements.achievement > achievements.code [delete: restrict, update: no action]
+Ref user_achievements_user_id_foreign: user_achievements.user_id > users.id [delete: restrict, update: no action]
+Ref user_game_saves_user_id_foreign: user_game_saves.user_id > users.id [delete: restrict, update: no action]
+Ref user_profiles_user_id_foreign: user_profiles.user_id - users.id [delete: cascade, update: no action]
+Ref user_progress_user_id_foreign: user_progress.user_id - users.id [delete: restrict, update: no action]
+
+// ---------- Groups ----------
+
+TableGroup A_accounts [color: #1D4ED8] {
+  guest_imports
+  password_reset_tokens
+  sessions
+  social_accounts
+  user_profiles
+  users
+}
+
+TableGroup B_admin [color: #6D28D9] {
+  admin_activity_logs
+  admin_notifications
+  admin_roles
+  admins
+}
+
+TableGroup C_games [color: #BE185D] {
+  game_categories
+  game_providers
+  game_versions
+  games
+}
+
+TableGroup D_game_activity [color: #C2410C] {
+  activity_log
+  game_completions
+  game_plays
+  user_game_saves
+}
+
+TableGroup E_rewards [color: #A16207] {
+  reward_transactions
+  user_progress
+  vault_items
+}
+
+TableGroup F_avatars [color: #A21CAF] {
+  avatar_selections
+  avatars
+}
+
+TableGroup G_community [color: #0E7490] {
+  community_comments
+  community_likes
+  community_posts
+}
+
+TableGroup H_challenges [color: #0F766E] {
+  activity_days
+  challenges
+  mood_entries
+}
+
+TableGroup I_achievements [color: #4D7C0F] {
+  achievements
+  user_achievements
+}
+
+TableGroup J_articles [color: #15803D] {
+  article_categories
+  article_sources
+  article_submission_histories
+  articles
+}
+
+TableGroup K_system [color: #475569] {
+  migrations
+}

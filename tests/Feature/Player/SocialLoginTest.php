@@ -12,6 +12,7 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -689,10 +690,14 @@ class SocialLoginTest extends PlayerTestCase
         $this->assertSame(0, Player::count());
     }
 
-    public function test_a_removed_player_takes_the_connection_along(): void
+    public function test_a_player_with_history_cannot_be_deleted(): void
     {
         $this->connectDirectly($player = $this->player(), 'google', 'g-1');
-        $player->delete();
-        $this->assertSame(0, SocialAccount::count());
+        $this->assertThrows(fn () => $player->delete(), QueryException::class);
+        $this->assertSame([1, 1, 1], [Player::count(), SocialAccount::count(), DB::table('user_progress')->count()]);
+
+        // ten tables with progress and history refuse it, each on its own
+        $rules = DB::select("select table_name as name from information_schema.referential_constraints where constraint_schema = database() and referenced_table_name = 'users' and delete_rule = 'RESTRICT' order by 1");
+        $this->assertSame(['activity_days', 'activity_log', 'avatar_selections', 'game_completions', 'game_plays', 'mood_entries', 'reward_transactions', 'user_achievements', 'user_game_saves', 'user_progress'], array_column($rules, 'name'));
     }
 }

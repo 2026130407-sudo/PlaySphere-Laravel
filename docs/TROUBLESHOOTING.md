@@ -39,7 +39,7 @@ Leave out the last one if you want no old accounts. It saves everything or nothi
 
 **If `migrate` says that a table exists already,** the setup stopped inside a migration. Then the new database has to be made again. **This deletes everything in `playsphere_laravel`, so do it only if nobody has used it yet.** Otherwise make a backup and ask for help.
 
-1. In HeidiSQL (Laragon > Database), delete only `playsphere_laravel` and `playsphere_laravel_test`. Do not touch any other database.
+1. In HeidiSQL (Laragon > Database), delete only `playsphere_laravel`. Do not touch any other database.
 2. Rename `.env` to `.env.old`.
 3. Run the setup again.
 

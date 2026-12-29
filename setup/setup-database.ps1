@@ -6,8 +6,8 @@
   Add -CheckOnly to look at everything and change nothing.
 
   What it does, after showing a summary and asking you:
-    1. creates the new databases "playsphere_laravel" and "playsphere_laravel_test"
-    2. creates the MySQL user "playsphere_app", which can only use these two databases, with a random password
+    1. creates the new database "playsphere_laravel"
+    2. creates the MySQL user "playsphere_app", which can only use this database, with a random password
     3. writes the file .env with that password (it is never shown and never goes to Git)
     4. creates the tables, adds games, heroes and articles, and copies the player accounts from the backup file
 
@@ -80,17 +80,17 @@ function Invoke-Mysql([string]$Sql) {
 $serverVersion = Invoke-Mysql 'SELECT VERSION();'
 Write-Host "PHP $(php -r 'echo PHP_VERSION;'), MySQL $serverVersion"
 if ($serverVersion -match 'MariaDB' -or [int]($serverVersion.Split('.')[0]) -lt 8) { Stop-Setup 'MySQL 8 is needed. MariaDB and older versions do not know the text sorting that PlaySphere uses.' }
-if ([int](Invoke-Mysql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema IN ('playsphere_laravel','playsphere_laravel_test');") -gt 0) {
+if ([int](Invoke-Mysql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'playsphere_laravel';") -gt 0) {
     Stop-Setup 'The database "playsphere_laravel" is there already and has tables. docs\TROUBLESHOOTING.md, "The setup stopped half way", explains what to do.'
 }
 $userExists = [int](Invoke-Mysql "SELECT COUNT(*) FROM mysql.user WHERE user = 'playsphere_app';") -gt 0
-$others = @(Invoke-Mysql "SELECT schema_name FROM information_schema.schemata WHERE schema_name NOT IN ('mysql','information_schema','performance_schema','sys','playsphere_laravel','playsphere_laravel_test');")
+$others = @(Invoke-Mysql "SELECT schema_name FROM information_schema.schemata WHERE schema_name NOT IN ('mysql','information_schema','performance_schema','sys','playsphere_laravel');")
 
 # ---------- what is going to happen ----------
 Write-Step 'What the setup will do'
 Write-Host "  MySQL server:    ${MysqlHost}:$Port"
-Write-Host '  New databases:   playsphere_laravel (32 tables) and playsphere_laravel_test (only for tests)'
-Write-Host "  MySQL user:      playsphere_app, for these two databases only$(if ($userExists) { '. It exists already and gets a new password' })"
+Write-Host '  New database:    playsphere_laravel (36 tables)'
+Write-Host "  MySQL user:      playsphere_app, for this database only$(if ($userExists) { '. It exists already and gets a new password' })"
 Write-Host '  New file:        .env in this folder, with the password of that user'
 Write-Host "  Player accounts: $(if ($WithoutPlayers) { 'none' } else { 'copied from the backup file above, which stays as it is' })"
 Write-Host "  Not touched:     $(if ($others) { $others -join ', ' } else { 'there are no other databases' })"
@@ -100,22 +100,20 @@ if (-not $Yes -and (Read-Host 'Type yes to start') -ne 'yes') { Stop-Setup 'You 
 $script:started = $true
 
 # ---------- databases and user ----------
-Write-Step 'Creating the databases and the limited MySQL user'
+Write-Step 'Creating the database and the limited MySQL user'
 $bytes = New-Object byte[] 24
 [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
 $password = -join ($bytes | ForEach-Object { $_.ToString('x2') })
 $sql = @'
 CREATE DATABASE IF NOT EXISTS `playsphere_laravel` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE DATABASE IF NOT EXISTS `playsphere_laravel_test` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 '@
 foreach ($from in 'localhost', '127.0.0.1') {
-    # the app itself can create and change tables but not delete one; only the test database is thrown away
+    # the app itself can create and change tables but not delete one
     $sql += @"
 
 CREATE USER IF NOT EXISTS 'playsphere_app'@'$from' IDENTIFIED BY '$password';
 ALTER USER 'playsphere_app'@'$from' IDENTIFIED BY '$password';
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON ``playsphere\_laravel``.* TO 'playsphere_app'@'$from';
-GRANT ALL PRIVILEGES ON ``playsphere\_laravel\_test``.* TO 'playsphere_app'@'$from';
 "@
 }
 Invoke-Mysql $sql | Out-Null

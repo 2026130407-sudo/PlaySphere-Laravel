@@ -17,7 +17,7 @@
 | `app/Http/Controllers/Admin`, `app/Services` | Everything the admin side does |
 | `app/Policies`, `app/Enums` | Who may do what in the admin side |
 | `config/playsphere.php`, `config/game_saves.php` | Rules for rewards, heroes, names and saved games |
-| `database/migrations` | 15 migrations that create 32 tables |
+| `database/migrations` | 20 migrations for 36 tables |
 | `database/seeders`, `database/data` | Games, heroes, challenges, achievements, badges, roles and nine articles |
 | `resources/views/player`, `resources/views/admin` | Pages |
 | `public/js`, `public/css` | Scripts and styles of the player side |
@@ -28,4 +28,4 @@
 | `tests` | Automatic tests |
 | `docs` | These documents |
 
-Size on 29 December 2026: 135 files with about 8,800 lines in `app`, 84 views, 141 routes, and 427 tests in about 5,500 lines.
+Size on 29 December 2026: 135 files with about 8,800 lines in `app`, 84 views, 141 routes, and 428 tests in about 5,500 lines.

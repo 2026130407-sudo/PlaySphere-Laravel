@@ -1,6 +1,6 @@
-Every automatic test, run on 29 December 2026 in six parallel parts against separate test databases.
+Every automatic test, run on 29 December 2026 in six parallel parts on a temporary MySQL server.
 
-427 of 427 passed, 4512 checks.
+428 of 428 passed, 4555 checks.
 
 Admin\ActivityLogTest
   PASSED  every action is recorded once with person record and time
@@ -115,8 +115,9 @@ Admin\DashboardTest
   PASSED  a category link of an admin opens the articles that were counted
 
 Admin\DatabaseTest
-  PASSED  tests run on the test database only
-  PASSED  the application refuses the real database
+  PASSED  tests run on a temporary server only
+  PASSED  every table is labelled with its group
+  PASSED  the application refuses every other database
   PASSED  the database account cannot open the real database
   PASSED  without settings the program starts and never uses root
   PASSED  the sample data is complete and can be loaded twice
@@ -485,4 +486,4 @@ Player\SocialLoginTest
   PASSED  the sign in starts on the host name of the callback
   PASSED  unknown providers do not exist and attempts are limited
   PASSED  stopping forgets the person
-  PASSED  a removed player takes the connection along
+  PASSED  a player with history cannot be deleted

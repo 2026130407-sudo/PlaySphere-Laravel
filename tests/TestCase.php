@@ -5,9 +5,10 @@ namespace Tests;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-/** Tests run in the database playsphere_laravel_test. Each one undoes its own changes, nothing is ever emptied. */
+/** Tests run on a temporary MySQL server, see TemporaryMysql. Each one undoes its own changes. */
 abstract class TestCase extends BaseTestCase
 {
     use DatabaseTransactions;
@@ -24,8 +25,9 @@ abstract class TestCase extends BaseTestCase
     /** Adds missing tables once per run, before the first test starts its transaction. */
     protected function setUpTraits(): array
     {
-        if (! preg_match('/^playsphere_laravel_test(_[1-9])?$/D', (string) config('database.connections.mysql.database'))) {
-            throw new RuntimeException('Stopped for safety: tests may only use a test database.');
+        if (! preg_match('/^playsphere_tests(_[1-9])?$/D', (string) config('database.connections.mysql.database'))
+            || ! TemporaryMysql::isTemporary(DB::selectOne('select @@datadir as folder')->folder)) {
+            throw new RuntimeException('Stopped for safety: tests may only use a temporary MySQL server.');
         }
 
         if (! self::$migrated) {

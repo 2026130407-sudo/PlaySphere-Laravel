@@ -15,19 +15,35 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 use Tests\AdminTestCase;
+use Tests\TemporaryMysql;
 
 class DatabaseTest extends AdminTestCase
 {
-    public function test_tests_run_on_the_test_database_only(): void
+    public function test_tests_run_on_a_temporary_server_only(): void
     {
-        $this->assertMatchesRegularExpression('/^playsphere_laravel_test/', DB::selectOne('select database() as d')->d);
+        $server = DB::selectOne('select database() as name, @@datadir as folder');
+
+        $this->assertMatchesRegularExpression('/^playsphere_tests/', $server->name);
+        $this->assertTrue(TemporaryMysql::isTemporary($server->folder));
+        $this->assertFalse(TemporaryMysql::isTemporary('D:\laragon\data\mysql-8.4\\'));
     }
 
-    public function test_the_application_refuses_the_real_database(): void
+    public function test_every_table_is_labelled_with_its_group(): void
     {
-        config(['database.connections.mysql.database' => 'playsphere']);
-        $this->expectException(RuntimeException::class);
-        (new AppServiceProvider($this->app))->boot();
+        $tables = DB::select('select table_name as name, table_comment as label from information_schema.tables where table_schema = database()');
+
+        $this->assertCount(36, $tables);
+        foreach ($tables as $table) {
+            $this->assertMatchesRegularExpression('/^[A-K] [A-Z ]+: \S/', $table->label, $table->name);
+        }
+    }
+
+    public function test_the_application_refuses_every_other_database(): void
+    {
+        foreach (['playsphere', 'playsphere_laravel_test', 'playsphere_admin_test'] as $name) {
+            config(['database.connections.mysql.database' => $name]);
+            $this->assertThrows(fn () => (new AppServiceProvider($this->app))->boot(), RuntimeException::class);
+        }
     }
 
     public function test_the_database_account_cannot_open_the_real_database(): void
