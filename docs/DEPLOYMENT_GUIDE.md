@@ -28,6 +28,7 @@ PlaySphere is **not** on the internet. This is a checklist for later; nothing he
 | `LOG_LEVEL` | `warning` |
 | `ADMIN_IDLE_MINUTES` | `30` or less |
 | `SAMPLE_ADMIN_PASSWORD` | empty |
+| `GOOGLE_...`, `FACEBOOK_...`, `APPLE_...` | callback addresses with the real domain, see [SOCIAL_LOGIN_SETUP_GUIDE.md](SOCIAL_LOGIN_SETUP_GUIDE.md) |
 | `MAIL_...` | a real mail account, needed for password reset |
 
 Afterwards: `php artisan migrate --force`, `php artisan db:seed --force`, `php artisan admin:create-super`, `php artisan optimize`. Do not leave out the last one: it prepares all pages. Without it, two processes on Windows can try to prepare the same page at once, and one visitor gets an error 500.

@@ -23,6 +23,9 @@ class PlayerLayout
             'page' => session(Login::PAGE, ''),
             'csrf' => csrf_token(),
             'saveKeys' => config('game_saves.keys'),
+            // once, after a login with Google, Facebook or Apple
+            'entered' => (bool) session('entered'),
+            'notice' => session('notice'),
         ]);
     }
 }

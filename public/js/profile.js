@@ -122,7 +122,7 @@ $('#editForm').onsubmit=async e=>{e.preventDefault();const nm=$('#nameIn'),v=nm.
 /* change password */
 const pw=$('#pwDlg');$('#pwBtn').onclick=()=>{$('#pwForm').reset();eErr({},'#pwForm');pw.showModal()};$('#pwNo').onclick=()=>pw.close();
 $('#pwForm').onsubmit=async e=>{e.preventDefault();const f=$('#pwForm'),b=f.querySelector('[type=submit]');b.disabled=true;eErr({},'#pwForm');
- try{await PSA.changePassword(Object.fromEntries(new FormData(f)));pw.close();f.reset();toast('Password changed. Other devices were logged out.')}catch(x){eErr(x.fields||{confirm:x.message},'#pwForm')}finally{b.disabled=false}};
+ try{await PSA.changePassword(Object.fromEntries(new FormData(f)));pw.close();f.reset();const first=$('#pwBtn').hasAttribute('data-first');toast(first?'Password saved. You can now also log in with it.':'Password changed. Other devices were logged out.');if(first)setTimeout(()=>location.reload(),1500)}catch(x){eErr(x.fields||{confirm:x.message},'#pwForm')}finally{b.disabled=false}};
 /* ===== guest progress found in this browser: offered, never forced, once per account ===== */
 const plural=(n,w)=>n?fmt(n)+' '+w+(n===1?'':'s'):'';
 async function offer(){const box=$('#importBox');if(d.imported||!PSA.guest.found||ls.raw('ps_guest_skip:'+PSA.user.key)){box.hidden=true;return}
@@ -135,11 +135,12 @@ async function offer(){const box=$('#importBox');if(d.imported||!PSA.guest.found
 offer();const ib=$('#impBtn');const ibShow=()=>ib.hidden=d.imported||!PSA.guest.found;ibShow();document.addEventListener('psupdate',ibShow);
 ib.onclick=()=>{try{localStorage.removeItem('ps_guest_skip:'+PSA.user.key)}catch(e){}location.hash='overview';offer()};
 /* ===== routing: Overview / Wellness / Achievements / Avatar tabs, Settings as its own view ===== */
-const VIEWS={overview:['My PlaySphere','Your journey, your growth, your identity.'],wellness:['Wellness Journey','Your mood, relaxation and goals, as you actually recorded them.'],achievements:['Achievements & Collection','Badges, milestones and your Rewards Vault.'],avatar:['Avatar Studio','Choose your hero. Choose your complete character design. Save your appearance.'],settings:['Settings','Notifications, privacy, appearance and your data.']},ALIAS={'':'overview',dash:'overview',stats:'overview',hero:'avatar',progress:'wellness',goals:'wellness',rewards:'achievements','vault-s':'achievements'};
+const VIEWS={overview:['My PlaySphere','Your journey, your growth, your identity.'],wellness:['Wellness Journey','Your mood, relaxation and goals, as you actually recorded them.'],achievements:['Achievements & Collection','Badges, milestones and your Rewards Vault.'],avatar:['Avatar Studio','Choose your hero. Choose your complete character design. Save your appearance.'],settings:['Settings','Notifications, privacy, appearance and your data.']},ALIAS={'':'overview',dash:'overview',stats:'overview',hero:'avatar',progress:'wellness',goals:'wellness',rewards:'achievements','vault-s':'achievements',account:'settings'};
 function route(){const h=decodeURIComponent(location.hash.slice(1)),v=VIEWS[h]?h:(ALIAS[h]||'overview');
  document.querySelectorAll('.view').forEach(x=>{x.hidden=x.dataset.view!==v});document.body.dataset.view=v;
  $('#pTitle').textContent=VIEWS[v][0];$('#pSub').textContent=VIEWS[v][1];const st=v==='settings';$('#backBtn').hidden=!st;$('#ptabsRow').hidden=st;$('#crumbTxt').textContent=st?'Profile / Settings':'';document.title=VIEWS[v][0]+' | PlaySphere';
  document.querySelectorAll('#ptabs a').forEach(a=>{const on=a.dataset.tab===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');if(on){const n=$('#ptabs');n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2}});
+ if(h==='account')document.querySelector('[data-st=acct]').click();
  const t=(h==='goals'||h==='vault-s')&&document.getElementById(h);t?t.scrollIntoView({behavior:'instant'}):scrollTo({top:0,behavior:'instant'});
  }
 addEventListener('hashchange',route);addEventListener('popstate',route);

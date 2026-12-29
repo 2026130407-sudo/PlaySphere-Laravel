@@ -6,6 +6,7 @@ use App\Http\Controllers\Player\CommunityController;
 use App\Http\Controllers\Player\PageController;
 use App\Http\Controllers\Player\PasswordResetController;
 use App\Http\Controllers\Player\PlayController;
+use App\Http\Controllers\Player\SocialController;
 use Illuminate\Support\Facades\Route;
 
 /** The player side: the pages, and the API their scripts use. */
@@ -14,7 +15,7 @@ Route::middleware('player')->group(function () {
     Route::view('about', 'player.about')->name('about');
     Route::view('games', 'player.games')->name('games');
     Route::view('learn', 'player.learn')->name('learn');
-    Route::view('profile', 'player.profile')->name('profile'); // guests see what an account is for
+    Route::get('profile', [PageController::class, 'profile'])->name('profile'); // guests see what an account is for
     Route::redirect('dashboard', 'profile');
     Route::get('community', [PageController::class, 'community'])->name('community');
     Route::get('articles', [ArticleController::class, 'index'])->name('articles.index');
@@ -29,6 +30,20 @@ Route::middleware('player')->group(function () {
     Route::middleware('throttle:6,1')->group(function () {
         Route::post('forgot-password', [PasswordResetController::class, 'email'])->name('password.email');
         Route::post('reset-password', [PasswordResetController::class, 'reset'])->name('password.store');
+    });
+
+    // Google, Facebook and Apple; the answer of Apple arrives in routes/apple.php
+    Route::middleware('throttle:20,1,social')->prefix('auth')->name('social.')->group(function () {
+        Route::get('finish', [SocialController::class, 'finish'])->name('finish')->withoutMiddleware('throttle:20,1,social');
+        Route::post('finish', [SocialController::class, 'register'])->name('register');
+        Route::post('finish/login', [SocialController::class, 'link'])->name('link');
+        Route::post('finish/cancel', [SocialController::class, 'cancel'])->name('cancel');
+        Route::get('{provider}', [SocialController::class, 'start'])->name('start');
+        Route::get('{provider}/callback', [SocialController::class, 'callback'])->name('callback');
+        Route::middleware('auth:player')->group(function () {
+            Route::post('{provider}/connect', [SocialController::class, 'connect'])->name('connect');
+            Route::post('{provider}/disconnect', [SocialController::class, 'disconnect'])->name('disconnect');
+        });
     });
 
     Route::prefix('api')->middleware('player.api')->group(function () {

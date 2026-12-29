@@ -8,6 +8,8 @@ Checked on 29 December 2026 with `composer show --latest`, `npm outdated`, `comp
 |---|---|---|---|
 | `laravel/framework` | 13.49.0, 22 December 2026 | MIT | Framework |
 | `barryvdh/laravel-dompdf` | 3.1.2, 21 February 2026 | MIT; its part dompdf 3.1.6 LGPL-2.1 | PDF export without another program |
+| `laravel/socialite` | 5.33.0 | MIT | Login of players with Google and Facebook, Laravel's own package |
+| `socialiteproviders/apple` | 6.2.0 | MIT | Login with Apple, which Socialite does not contain; checks Apple's signature |
 | `laravel/tinker` | 3.2.0, 11 November 2026 | MIT | Part of every Laravel project; not used by the pages |
 
 ## Needed for development only

@@ -35,5 +35,6 @@ Thumbs.db
 *.pdf
 *.zip
 *.pem
+*.p8
 *.key
 /storage/app/private/backups/

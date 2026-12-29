@@ -117,6 +117,7 @@ async function logout(){
  try{if(sending)await sending.catch(()=>{});await sendPrefs();await pushAll();await call('auth.logout',{})}catch(e){if(!lost){toast('You are still logged in. '+e.message);return}}
  ping('ps_auth_ping');location.replace(PSB)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-logout]');if(b){b.disabled=true;logout().finally(()=>b.disabled=false)}});
+if(user&&B.entered)ping('ps_auth_ping');if(B.notice)addEventListener('load',()=>toast(B.notice)); // after a login with Google, Facebook or Apple
 if(user)setTimeout(()=>pushAll(),1500);   // saves that could not be uploaded last time
 
 /* ---------- guest progress that could be added to this account ---------- */

@@ -8,7 +8,7 @@
 
 ## 1. Automatic tests
 
-**249 tests with 3,196 checks: all passed.** They run in a separate test database (`php artisan test`).
+**299 tests with 3,720 checks: all passed.** They run in a separate test database (`php artisan test`).
 
 | Player side | Tests | Admin side | Tests |
 |---|---|---|---|
@@ -18,8 +18,9 @@
 | SaveAndImportTest, LegacyImportTest | 8 + 4 | WorkflowTest, NotificationTest | 18 + 4 |
 | CommunityTest, LeaderboardTest | 8 + 5 | ActivityLogTest, CategoryTest | 6 + 6 |
 | PageTest, CatalogueTest | 13 + 7 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
+| SocialLoginTest | 41 | | |
 
-The numbers count test functions. Some run several times with different data, which gives 249.
+The numbers count test functions. Some run several times with different data, which gives 299.
 
 ## 2. Games
 
@@ -104,6 +105,21 @@ On 29 December 2026 the running application was tested once more from outside, w
 | `composer audit`, `npm audit` | **Passed:** no known problems |
 | Page time with the start file | About 0.06 seconds in one measurement on this computer |
 | Another computer, public server, many visitors at once, professional security test | **Not tested** |
+
+### Test of the login with Google, Facebook and Apple
+
+Made on 29 December 2026 in temporary databases. The providers were **played by prepared answers**.
+
+| Level | What | Result |
+|---|---|---|
+| Automatic tests | 41 functions: new, returning and cancelled logins, false and used states, missing settings, missing or unconfirmed email, hidden Apple address, false Apple answers, connecting, no admin rights, no foreign addresses | **Passed** |
+| Real browser, pretended providers | 25 steps in Chrome, among them the answer of Apple as a form from another website, first password, connecting and disconnecting | **Passed** |
+| Design | Login and register at 320, 375, 414, 768, 1024 and 1440 pixels, dark and light; finish page and settings at 3 widths. Browser windows, not real phones | **Passed**, 36 checks |
+| Migration | On a database with players: all values equal before and after. Also with the limited rights of the MySQL user | **Passed** |
+| Older functions | Admin side 44 checks, player side 30 checks | **Passed** |
+| **Real login at Google, Facebook and Apple** | Needs the owner's settings | **Blocked, not tested** |
+
+Repaired during these tests: a writing error in `profile.js`, the link to the connected accounts on an open profile page, and the height of one button at 320 pixels.
 
 ### Test of the new game covers
 

@@ -280,3 +280,13 @@ html[data-theme=light] .r1 .rk{color:#643d00}html[data-theme=light] .r2 .rk{colo
 html[data-theme=light] .ok,html[data-theme=light] .authmsg.good{color:#14532d}html[data-theme=light] .ferr,html[data-theme=light] .authmsg.bad{color:#b91c1c}
 html[data-theme=light] .ach.off{background:#d9cfec;opacity:.92}html[data-theme=light] .ach.off .ico{filter:grayscale(1) brightness(.6)}html[data-theme=light] .ach.on{border-color:#b45309;box-shadow:0 0 14px #b4530926}
 html[data-theme=light] .skip{background:#6b21a8}html[data-theme=light] ::placeholder{color:#5f5590;opacity:1}
+
+/* ===== login with Google, Facebook and Apple: colours of their brand guides ===== */
+.socials{display:grid;gap:10px;margin:4px 0 12px}.soc{display:flex;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;width:100%;min-height:46px;padding:10px 14px;border:1px solid transparent;border-radius:10px;font:500 1rem/1.25 Roboto,Arial,sans-serif;cursor:pointer;text-decoration:none;transition:filter .2s}
+.sologo{width:20px;height:20px;flex:none}.soc.google{background:#fff;color:#1f1f1f;border-color:#747775}.soc.facebook{background:#0866ff;color:#fff}.soc.apple{background:#fff;color:#000}html[data-theme=light] .soc.apple{background:#000;color:#fff}
+@media(max-width:360px){.soc{gap:8px;padding:10px 6px;font-size:.95rem}}
+.soc:hover{filter:brightness(.94)}.soc:focus-visible{outline:3px solid var(--c);outline-offset:3px}.soc:disabled{opacity:.62;cursor:not-allowed;filter:grayscale(.5)}
+.busy{pointer-events:none;opacity:.8}.soc.busy .sologo{animation:socspin 1s linear infinite}@keyframes socspin{to{transform:rotate(360deg)}}html[data-motion=reduce] .soc.busy .sologo{animation:none}@media(prefers-reduced-motion:reduce){.soc.busy .sologo{animation:none}}
+.orline{display:flex;align-items:center;gap:12px;margin:20px 0 6px;color:var(--m);font-weight:700;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}.orline:before,.orline:after{content:'';flex:1;height:1px;background:var(--line)}.orhead{margin:8px 0 0;font-weight:700}
+.authcard+.authcard{margin-top:22px}.authstop{text-align:center;margin-top:22px}
+.conn{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.conn>div{flex:1;min-width:0;overflow-wrap:anywhere}.conn form{margin:0}.conn .btn{white-space:nowrap}

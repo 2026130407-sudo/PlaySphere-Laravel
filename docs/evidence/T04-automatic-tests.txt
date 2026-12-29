@@ -1,6 +1,6 @@
 Every automatic test, run on 29 December 2026 in six parallel parts against separate test databases.
 
-249 of 249 passed, 3196 checks.
+299 of 299 passed, 3720 checks.
 
 Admin\ActivityLogTest
   PASSED  every action is recorded once with person record and time
@@ -300,3 +300,55 @@ Player\SaveAndImportTest
   PASSED  a day cannot hold more than six imported games and own choices win
   PASSED  damaged guest data is refused or skipped
   PASSED  there is no address that takes xp from the browser
+
+Player\SocialLoginTest
+  PASSED  google is asked for name and email only with state and pkce
+  PASSED  a new google player chooses a username and starts with an empty account
+  PASSED  no access token is stored anywhere
+  PASSED  a returning google player gets the same account with everything in it
+  PASSED  a double click creates one account
+  PASSED  the username is checked and never another players
+  PASSED  a cancelled sign in changes nothing with data set #0
+  PASSED  a cancelled sign in changes nothing with data set #1
+  PASSED  a cancelled sign in changes nothing with data set #2
+  PASSED  an answer with a false missing or used state is refused with data set #0
+  PASSED  an answer with a false missing or used state is refused with data set #1
+  PASSED  an answer with a false missing or used state is refused with data set #2
+  PASSED  the answer of one provider is not accepted as another one
+  PASSED  an old sign in expires
+  PASSED  a fault at the provider is explained and the log holds no token
+  PASSED  an answer that names nobody is refused
+  PASSED  without settings the provider is off and email still works with data set #0
+  PASSED  without settings the provider is off and email still works with data set #1
+  PASSED  without settings the provider is off and email still works with data set #2
+  PASSED  apple needs https and a complete key
+  PASSED  the pages show the buttons and no secret
+  PASSED  facebook is asked for the email only
+  PASSED  a facebook player without an email can join come back and set a password
+  PASSED  the address from facebook is never taken as confirmed
+  PASSED  apple answers with a form and the relay neither logs in nor sets a cookie
+  PASSED  a new apple player with a hidden address and the name that comes only once
+  PASSED  an apple player without name and email
+  PASSED  a false answer of apple is refused with data set "for another app"
+  PASSED  a false answer of apple is refused with data set "from somebody else"
+  PASSED  a false answer of apple is refused with data set "used again"
+  PASSED  a false answer of apple is refused with data set "expired"
+  PASSED  the secret for apple is made from the private key
+  PASSED  the same confirmed address never opens an existing account
+  PASSED  the password connects the provider with the existing account
+  PASSED  an unconfirmed address cannot claim an account
+  PASSED  guessing the password on the connect page is limited
+  PASSED  a player connects several providers and removes one
+  PASSED  one identity belongs to one account
+  PASSED  the provider is only connected with the player who asked for it
+  PASSED  the last way to log in cannot be removed
+  PASSED  guests cannot connect or disconnect
+  PASSED  a first password logs out other devices
+  PASSED  a provider never gives admin rights
+  PASSED  a disabled account stays closed
+  PASSED  after the login only pages of this site open
+  PASSED  the callback address never comes from the request
+  PASSED  the sign in starts on the host name of the callback
+  PASSED  unknown providers do not exist and attempts are limited
+  PASSED  stopping forgets the person
+  PASSED  a removed player takes the connection along

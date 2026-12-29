@@ -1,12 +1,12 @@
 # Database Design
 
-**Database:** `playsphere_laravel` in MySQL 8, `utf8mb4`, 32 tables with 34 foreign keys. Diagram: [DATABASE_ERD.md](DATABASE_ERD.md). Every column: [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
+**Database:** `playsphere_laravel` in MySQL 8, `utf8mb4`, 33 tables with 35 foreign keys. Diagram: [DATABASE_ERD.md](DATABASE_ERD.md). Every column: [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 ## Groups
 
 | Group | Tables |
 |---|---|
-| Player accounts | `users`, `user_profiles`, `user_progress`, `password_reset_tokens` |
+| Player accounts | `users`, `social_accounts`, `user_profiles`, `user_progress`, `password_reset_tokens` |
 | Catalogue | `games`, `challenges`, `achievements`, `avatars`, `vault_items` |
 | Player activity | `game_plays`, `game_completions`, `reward_transactions`, `user_achievements`, `mood_entries`, `activity_days`, `activity_log`, `avatar_selections`, `user_game_saves`, `guest_imports` |
 | Community | `community_posts`, `community_comments`, `community_likes` |
@@ -17,6 +17,7 @@
 ## Rules kept by the database itself
 
 - **One reward for one thing:** `reward_transactions` allows each reference (for example `game:sudoku:2026-12-29`) only once per player.
+- **One person at a provider, one account:** `social_accounts` allows each account number of Google, Facebook or Apple only once, and each provider once per player.
 - **One like** per player and post, one import per account, one profile and one progress row per account.
 - **Unique** usernames, emails, article addresses and category names.
 - **Foreign keys:** a category or role that is in use cannot be deleted. If a player's row is deleted, their private records go too. No page offers this; it is only possible in the database itself.

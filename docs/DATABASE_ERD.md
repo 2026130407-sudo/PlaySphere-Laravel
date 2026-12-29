@@ -1,6 +1,6 @@
 # Entity Relationship Diagram
 
-The database has 32 tables with 34 foreign keys, read from MySQL on 29 December 2026. The diagrams show 30 of them; `sessions` and `migrations` belong to Laravel and have no relationships.
+The database has 33 tables with 35 foreign keys, read from a test database after all 16 migrations on 29 December 2026. The diagrams show 31 of them; `sessions` and `migrations` belong to Laravel and have no relationships.
 GitHub and VS Code (with a Mermaid extension) draw them. All columns are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 How to read the lines: `||--o{` means one to many, `||--o|` means one to at most one.
@@ -99,6 +99,7 @@ erDiagram
 ```mermaid
 erDiagram
     users ||--o| user_profiles : "user_id"
+    users ||--o{ social_accounts : "user_id"
     users ||--o{ mood_entries : "user_id"
     users ||--o{ activity_days : "user_id"
     users ||--o{ activity_log : "user_id"
@@ -117,6 +118,12 @@ erDiagram
         varchar username UK
         varchar email UK
         tinyint is_active
+    }
+    social_accounts {
+        bigint id PK
+        bigint user_id FK
+        varchar provider
+        varchar provider_user_id
     }
     password_reset_tokens {
         varchar email PK
@@ -281,6 +288,7 @@ erDiagram
 | `mood_entries` | `user_id` | `users.id` | this row is deleted too |
 | `reward_transactions` | `game` | `games.code` | not allowed |
 | `reward_transactions` | `user_id` | `users.id` | this row is deleted too |
+| `social_accounts` | `user_id` | `users.id` | this row is deleted too |
 | `user_achievements` | `achievement` | `achievements.code` | not allowed |
 | `user_achievements` | `user_id` | `users.id` | this row is deleted too |
 | `user_game_saves` | `user_id` | `users.id` | this row is deleted too |

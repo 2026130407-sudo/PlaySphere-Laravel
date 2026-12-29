@@ -28,3 +28,4 @@ The dates come from the Git history of the two earlier projects and from the fil
 13. After the final test, uploaded to a new private GitHub repository of the owner, with the owner's approval.
 14. The symbols on the game cards were replaced by 24 covers made for this project, see [ARTWORK_ATTRIBUTION.md](ARTWORK_ATTRIBUTION.md). Games, names and rewards were not changed.
 15. The menu of the player side got the entry **Admin Login**. It only leads to `/admin`; login and roles were not changed.
+16. Login of players with Google, Facebook and Apple was added, with a new table and a safe way to connect existing accounts. It is switched off until the owner enters the settings of the providers, see [SOCIAL_LOGIN_SETUP_GUIDE.md](SOCIAL_LOGIN_SETUP_GUIDE.md). The admin side was not changed.

@@ -34,7 +34,7 @@
 | 16 | Super Admin: bell, **Review**, return with a comment. Admin: correct, submit again. Super Admin: approve. Player side: the article is there | Pending → Returned → Pending → Published, with history | E29 to E34 |
 | 17 | Super Admin: **Administrators**. Log in as Moderator, open `/admin/reviews` | Three roles; the server answers 403 | E36, E38, E39 |
 | 18 | **Reports**: filter, **Export report to PDF** | The PDF has the same filters | E35, E45 |
-| 19 | ERD, then `routes`, `app/Services`, `php artisan test` | 32 tables, 34 foreign keys, 249 tests | E41 to E44, T01 |
+| 19 | ERD, then `routes`, `app/Services`, `php artisan test` | 33 tables, 35 foreign keys, 299 tests | E41 to E44, T01 |
 
 **Only 10 minutes?** Leave out 2, 8, 13 and the second half of 17.
 

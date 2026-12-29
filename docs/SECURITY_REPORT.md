@@ -9,6 +9,7 @@
 | Guessing passwords | bcrypt with 12 rounds. In 15 minutes: 5 wrong logins for one account from one connection, 50 for one account from everywhere, and 40 (players) or 30 (administrators) from one connection. Every failure gives the same answer in the same time, also for unknown accounts. Failed logins on the admin side are logged without the email address | `AccountTest`, `LoginTest` |
 | Password reset | Same answer for known and unknown addresses; link works once, for 60 minutes; only a hash is stored; 6 requests a minute; the address in the link comes from the settings, not from the request | `PageTest` |
 | Forged requests from other websites | Laravel's check of the origin and security token. The player API also needs JSON, its own header and the token of the open page | `AccountTest`, `LoginTest` |
+| Taking over an account through Google, Facebook or Apple | State, PKCE and nonce; the person is recognised by the provider's account number, never by email; connecting needs the password or an open login; no tokens stored; own limit of 20 requests a minute; never an administrator. Tested with prepared answers only | `SocialLoginTest` |
 | SQL injection | Values are always passed separately from the commands | `ProfileTest`, `ArticleSearchTest` |
 | Scripts in texts (XSS) | All texts are shown as text; links of sources must begin with http or https | `CommunityTest`, `ArticleTest`, `PageTest` |
 | Changing the records of others | Every request checks the owner or the role on the server | `CommunityTest`, `RoleTest`, `WorkflowTest` |

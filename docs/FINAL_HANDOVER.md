@@ -63,7 +63,7 @@ Every step and all commands: [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), [DA
 
 ## E. Tests
 
-- 249 automatic tests with 3,196 checks: all passed.
+- 299 automatic tests with 3,720 checks: all passed.
 - 18 of 24 games played to a win with a stored reward; 5 opened but not won; 1 gives no reward by design.
 - Not tested: real phones, screen reader, other browsers, online games for two, public server.
 - The setup in the owner's MySQL was checked: 32 tables, 2 old accounts with 278 equal values, limited rights, original database unchanged. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md).
@@ -95,6 +95,7 @@ The project is in the **private** repository https://github.com/2026130407-sudo/
 | Give your lecturer and your group access to the repository; decide about a licence | Only you decide who sees your work |
 | Mail account; target of the contact form | They need your account and a decision |
 | Team roles, contact, reflection, declaration about AI | Only the group can write them |
+| Login with Google, Facebook and Apple: `php artisan migrate`, apps at the providers, values in `.env`, own test | Only you can have accounts there. Steps: [SOCIAL_LOGIN_SETUP_GUIDE.md](SOCIAL_LOGIN_SETUP_GUIDE.md) |
 | Practise the demonstration once | |
 
 ## Keep private

@@ -1,7 +1,7 @@
 # Data Dictionary
 
 **Database:** `playsphere_laravel`, MySQL 8, UTF-8 (`utf8mb4`)  
-**Made from:** the real database, read on 29 December 2026: 32 tables, 34 foreign keys
+**Made from:** a test database after all 16 migrations, read on 29 December 2026: 33 tables, 35 foreign keys. An existing database gets the table `social_accounts` with `php artisan migrate`
 
 Times are stored in UTC. A column called `day` is a day in Malaysia (Asia/Kuala_Lumpur). `PK` = primary key, `FK` = foreign key, `UQ` = no two rows may have the same value.
 
@@ -16,12 +16,30 @@ One player account.
 | `id` | bigint unsigned | no |  | PK | counts up |
 | `public_id` | char(16) | no |  | UQ | used in the browser instead of the account number |
 | `username` | varchar(16) | no |  | UQ |  |
-| `email` | varchar(190) | no |  | UQ |  |
-| `password` | varchar(255) | no |  |  |  |
+| `email` | varchar(190) | yes |  | UQ | empty: the provider gave no confirmed address |
+| `password` | varchar(255) | yes |  |  | empty: logs in only with a provider |
 | `is_active` | tinyint(1) | no | `1` |  |  |
 | `last_login_at` | datetime(3) | yes |  |  |  |
 | `created_at` | datetime(3) | no |  |  |  |
 | `updated_at` | datetime(3) | yes |  |  |  |
+
+### `social_accounts`
+
+Google, Facebook and Apple logins of the players. No access tokens.
+
+| Column | Type | Empty? | Default | Key | Notes |
+|---|---|---|---|---|---|
+| `id` | bigint unsigned | no |  | PK | counts up |
+| `user_id` | bigint unsigned | no |  | FK → `users.id` | deleted together with it |
+| `provider` | varchar(20) | no |  |  |  |
+| `provider_user_id` | varchar(191) | no |  |  |  |
+| `provider_email` | varchar(190) | yes |  |  | only shown to the player; never used to find an account |
+| `created_at` | datetime(3) | no |  |  |  |
+| `updated_at` | datetime(3) | no |  |  |  |
+
+Only one row for each combination of: `provider`, `provider_user_id`.
+
+Only one row for each combination of: `user_id`, `provider`.
 
 ### `password_reset_tokens`
 

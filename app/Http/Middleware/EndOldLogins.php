@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\Login;
+use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Session\Middleware\AuthenticateSession;
 
@@ -12,6 +13,16 @@ use Illuminate\Session\Middleware\AuthenticateSession;
  */
 class EndOldLogins extends AuthenticateSession
 {
+    /** Laravel compares the old and the new password. Whoever logged in before there was one has nothing to compare. */
+    public function handle($request, Closure $next)
+    {
+        if ($this->auth->getDefaultDriver() === 'player' && $request->session()->get(Login::NO_PASSWORD) && $request->user()?->getAuthPassword()) {
+            $this->logout($request);
+        }
+
+        return parent::handle($request, $next);
+    }
+
     protected function logout($request)
     {
         $guard = $this->auth->getDefaultDriver();

@@ -18,6 +18,9 @@ final class Login
     /** Session key: this administrator chose "Keep me logged in", see EnsureAdminIsActive. */
     public const REMEMBERED = 'admin_remembered';
 
+    /** Session key: at this login the player had no password, see EndOldLogins. */
+    public const NO_PASSWORD = 'player_no_password';
+
     /** Hash of a random text nobody knows: an unknown account takes as long as a wrong password. */
     public const NOBODY = '$2y$12$khBn/lDjl5tqEOIqakDmF.MAgnJNl1gU7z33hv1IEZyrxAyCYK7ou';
 
@@ -33,7 +36,7 @@ final class Login
         session()->regenerate(true);
 
         if ($guard === 'player') {
-            session()->put(self::PAGE, Str::random(40));
+            session()->put([self::PAGE => Str::random(40), self::NO_PASSWORD => Auth::guard($guard)->user()?->getAuthPassword() === null]);
         }
     }
 
@@ -46,7 +49,7 @@ final class Login
     /** Removes what the session knows about one side. */
     public static function forget(string $guard): void
     {
-        session()->forget(["password_hash_$guard", ...($guard === 'player' ? [self::PAGE] : ['admin_seen_at', self::REMEMBERED])]);
+        session()->forget(["password_hash_$guard", ...($guard === 'player' ? [self::PAGE, self::NO_PASSWORD] : ['admin_seen_at', self::REMEMBERED])]);
         session()->regenerate(true);
     }
 }

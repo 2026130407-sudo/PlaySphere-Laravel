@@ -8,6 +8,7 @@ You can play as a guest. Your progress then stays only in this browser. With an 
 
 - **Register:** choose **Register**, enter a username (3 to 16 letters, numbers, dots, dashes or underscores), your email and a password with at least 8 characters, with a letter and a number or symbol.
 - **Log in:** use your username or your email.
+- **Google, Facebook or Apple:** if the person who runs PlaySphere has set them up, choose the button on the login or register page. The first time you choose a username. If you already have an account, enter its password once to connect both. Manage this in **Settings > Account & Data > Connected accounts**.
 - **Forgotten password:** Login > **Forgot your password?** > enter your email. The link works once and for 60 minutes.
 - **Played as a guest before?** After logging in, choose **Settings > Account & Data > Add guest progress**. You first see what will be added. This works once.
 

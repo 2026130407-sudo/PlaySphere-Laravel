@@ -34,7 +34,9 @@ class Accounts
         }
     }
 
-    /** A new account starts with an empty profile, no progress and the default hero. */
+    /** @param array{username: string, email: ?string, password: ?string} $data no password: logs in only with a provider, see SocialLogin
+     *
+     * A new account starts with an empty profile, no progress and the default hero. */
     public function create(array $data): Player
     {
         $player = new Player($data);

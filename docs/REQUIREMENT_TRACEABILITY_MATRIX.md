@@ -12,7 +12,7 @@ Requirement → implementation → source file → test → result → what is l
 | A2 | No use of the old projects while running | Own copies of all files | `public`, `resources` | Search for old paths; clean installation (T02) | Tested and passed | |
 | A3 | Originals unchanged | Read only | | Git status, SHA-256 | Tested and passed | |
 | A4 | Own database, others protected | Fixed names, limited MySQL user | `AppServiceProvider`, `setup/setup-database.ps1` | `DatabaseTest`, T01, T02 | Tested and passed | Owner's MySQL: set up and checked |
-| A5 | Tables, keys, indexes, constraints | 15 migrations, 32 tables, 34 foreign keys | `database/migrations` | `DatabaseTest`, T01 | Tested and passed | |
+| A5 | Tables, keys, indexes, constraints | 16 migrations, 33 tables, 35 foreign keys | `database/migrations` | `DatabaseTest`, T01 | Tested and passed | |
 | A6 | Seeders add no doubles, no fixed passwords | Only missing rows | `database/seeders` | `DatabaseTest`, `CatalogueTest` | Tested and passed | |
 | A7 | Backup and restore | Guide with commands | [BACKUP_AND_RESTORE_GUIDE.md](BACKUP_AND_RESTORE_GUIDE.md) | Restore into a test database | Tested and passed | Replacing the real database was not tried |
 | A8 | Import of the old accounts | Reads a backup file | `LegacyAccounts` | `LegacyImportTest`, 283 values | Tested and passed | Old and new website do not share later progress |

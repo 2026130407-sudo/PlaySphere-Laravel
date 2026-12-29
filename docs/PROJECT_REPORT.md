@@ -49,7 +49,7 @@ Address: https://github.com/2026130407-sudo/PlaySphere-Laravel
 
 ## 3. Database design
 
-One MySQL 8 database, `playsphere_laravel`, serves both sides: 32 tables with 34 foreign keys. Tables with personal data of players are separate from those of administrators, so an administrator is never a player by accident. Important rules are in the database itself: a category that is in use cannot be deleted, and the same reward cannot be booked twice.
+One MySQL 8 database, `playsphere_laravel`, serves both sides: 33 tables with 35 foreign keys. Tables with personal data of players are separate from those of administrators, so an administrator is never a player by accident. Important rules are in the database itself: a category that is in use cannot be deleted, and the same reward cannot be booked twice.
 
 ![ERD: games and rewards](evidence/E41-erd-games-and-rewards.png)
 ![ERD: account, wellness and community](evidence/E42-erd-account-and-community.png)
@@ -163,7 +163,7 @@ Four reports can be filtered by date, status, category and author. The PDF conta
 - Passwords are stored as bcrypt hashes. After five wrong logins a person has to wait 15 minutes.
 - Roles are checked on the server for every request. A forbidden page answers 403.
 - A game only reports a result. The server checks it and books each reward once.
-- 249 automatic tests with 3,196 checks passed on 29 December 2026. 18 of the 24 games were also played to a win.
+- 299 automatic tests with 3,720 checks passed on 29 December 2026. 18 of the 24 games were also played to a win.
 - Not tested: real phones, other browsers than Chrome, a public server. Emails to a real mailbox need a mail account.
 
 Details: `docs/SECURITY_REPORT.md`, `docs/TESTING_REPORT.md`, `docs/PROJECT_LIMITATIONS.md`.

@@ -19,9 +19,11 @@ class PasswordRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
-            'current' => ['bail', 'required', 'string', 'max:72', 'current_password:player'],
-            'password' => ['bail', 'required', new PlayerPassword($this->user()->username, $this->user()->email)],
+        // a player who joined with Google, Facebook or Apple has no password yet and sets the first one
+        $current = $this->user()->password === null ? [] : ['current' => ['bail', 'required', 'string', 'max:72', 'current_password:player']];
+
+        return $current + [
+            'password' => ['bail', 'required', new PlayerPassword($this->user()->username, $this->user()->email ?? '')],
             'confirm' => ['required', 'same:password'],
         ];
     }

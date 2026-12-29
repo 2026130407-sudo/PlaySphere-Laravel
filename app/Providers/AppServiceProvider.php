@@ -12,12 +12,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use RuntimeException;
+use SocialiteProviders\Apple\Provider as AppleProvider;
+use SocialiteProviders\Manager\SocialiteWasCalled;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -40,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
 
         // the address comes from the settings, never from the request: somebody else could have sent that with a false host name
         ResetPassword::createUrlUsing(fn (Player $player, string $token) => rtrim(config('app.url'), '/').route('password.reset', ['token' => $token, 'email' => $player->email], false));
+
+        // Google and Facebook are part of Socialite, Apple is a separate package
+        Event::listen(fn (SocialiteWasCalled $event) => $event->extendSocialite('apple', AppleProvider::class));
 
         View::composer('player.layout', PlayerLayout::class);
         Model::shouldBeStrict(! $this->app->isProduction());

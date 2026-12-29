@@ -35,4 +35,29 @@ return [
         ],
     ],
 
+    // Login of players, see docs/SOCIAL_LOGIN_SETUP_GUIDE.md. A provider without settings is switched off.
+    // A callback address that starts with "/" is added to APP_URL.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI') ?: '/auth/google/callback',
+    ],
+
+    'facebook' => [
+        'client_id' => env('FACEBOOK_CLIENT_ID'),
+        'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
+        'redirect' => env('FACEBOOK_REDIRECT_URI') ?: '/auth/facebook/callback',
+    ],
+
+    // Apple: team, key and private key are enough; PlaySphere makes the secret from them at every login.
+    // Without them client_secret is used, which has to be renewed every six months.
+    'apple' => [
+        'client_id' => env('APPLE_CLIENT_ID'),
+        'client_secret' => env('APPLE_CLIENT_SECRET', ''),
+        'team_id' => env('APPLE_TEAM_ID'),
+        'key_id' => env('APPLE_KEY_ID'),
+        'private_key' => env('APPLE_PRIVATE_KEY'),
+        'redirect' => env('APPLE_REDIRECT_URI') ?: '/auth/apple/callback',
+    ],
+
 ];

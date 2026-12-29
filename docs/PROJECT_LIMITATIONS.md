@@ -5,6 +5,7 @@
 | Limitation | Effect | What is needed |
 |---|---|---|
 | No mail account | Reset links are only written into `storage\logs\laravel.log` | [MAIL_AND_CONTACT_GUIDE.md](MAIL_AND_CONTACT_GUIDE.md) |
+| No settings for Google, Facebook and Apple | The buttons are switched off. The login was tested only with prepared answers, never with the real providers. Apple also needs a paid membership and a domain with https | [SOCIAL_LOGIN_SETUP_GUIDE.md](SOCIAL_LOGIN_SETUP_GUIDE.md) |
 | Contact form is a demonstration | Messages are not stored or sent; the page says so | Decide who reads them and for how long |
 | No licence chosen | Without one, nobody else may copy or change the code | [GITHUB_GUIDE.md](GITHUB_GUIDE.md) |
 
