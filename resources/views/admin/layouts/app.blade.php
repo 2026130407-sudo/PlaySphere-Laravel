@@ -9,6 +9,7 @@
         ['admin.submissions.index', 'admin.submissions.*', 'send', 'My submissions', 'write-articles'],
         ['admin.reviews.index', 'admin.reviews.*', 'clipboard-check', 'Review queue', 'review-articles'],
         ['admin.categories.index', 'admin.categories.*', 'tags', 'Categories', 'manage-categories'],
+        ['admin.games.index', 'admin.games.*', 'controller', 'Game Management', 'view-games'],
         ['admin.reports.index', 'admin.reports.*', 'bar-chart', 'Reports', null],
         ['admin.admins.index', 'admin.admins.*', 'people', 'Administrators', 'manage-admins'],
         ['admin.logs.index', 'admin.logs.*', 'clock-history', 'Activity log', null],

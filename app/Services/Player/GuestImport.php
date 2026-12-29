@@ -4,6 +4,7 @@ namespace App\Services\Player;
 
 use App\Exceptions\ApiException;
 use App\Models\Player;
+use App\Services\Games\GameManager;
 use App\Support\Clean;
 use App\Support\Clock;
 use App\Support\Limits;
@@ -112,7 +113,7 @@ class GuestImport
             $item = $kind === 'game' ? $this->catalogue->game($what) : $this->catalogue->challenge($what);
             $reward = match (true) {
                 ! $this->isPossibleDay($day) => null,
-                $kind === 'game' && $count === 3 && $item?->earns_rewards => ($perDay[$day] ?? 0) < $game['daily_cap'] ? ['Completed '.$item->title, $game['xp'], $game['points']] : null,
+                $kind === 'game' && $count === 3 && $item?->earns_rewards => ($perDay[$day] ?? 0) < $game['daily_cap'] ? ['Completed '.$item->title, ...GameManager::amounts($item)] : null,
                 $kind === 'quest' && $count === 3 && $item !== null => [$item->title, $item->xp, 0],
                 $kind === 'mood' && $count === 2 => ['Daily mood check-in', config('playsphere.mood_xp'), 0],
                 $kind === 'post' && $count === 2 => ['First community post of the day', config('playsphere.post_xp'), 0],

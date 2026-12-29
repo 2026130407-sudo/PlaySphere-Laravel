@@ -306,3 +306,41 @@ code {
     padding-top: .25rem;
     text-align: center;
 }
+
+/* Game Management */
+.game-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 3;
+    object-fit: cover;
+    border-radius: .5rem;
+}
+
+.game-cover-small {
+    width: 5rem;
+}
+
+.game-drop {
+    border: 2px dashed #8362c2;
+    border-radius: .5rem;
+    padding: 1rem;
+}
+
+.game-drop-over {
+    background: var(--bs-body-bg);
+    border-color: var(--ps-purple);
+}
+
+.progress {
+    --bs-progress-bar-bg: var(--ps-purple);
+}
+
+.game-frame {
+    display: block;
+    width: 100%;
+    height: min(75vh, 44rem);
+    border: 1px solid var(--bs-border-color);
+    border-radius: .5rem;
+    background: #0b0e1a;
+}

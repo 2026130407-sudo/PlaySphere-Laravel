@@ -49,7 +49,7 @@ Address: https://github.com/2026130407-sudo/PlaySphere-Laravel
 
 ## 3. Database design
 
-One MySQL 8 database, `playsphere_laravel`, serves both sides: 33 tables with 35 foreign keys. Tables with personal data of players are separate from those of administrators, so an administrator is never a player by accident. Important rules are in the database itself: a category that is in use cannot be deleted, and the same reward cannot be booked twice.
+One MySQL 8 database, `playsphere_laravel`, serves both sides: 36 tables with 45 foreign keys. Tables with personal data of players are separate from those of administrators, so an administrator is never a player by accident. Important rules are in the database itself: a category that is in use cannot be deleted, and the same reward cannot be booked twice.
 
 ![ERD: games and rewards](evidence/E41-erd-games-and-rewards.png)
 ![ERD: account, wellness and community](evidence/E42-erd-account-and-community.png)
@@ -59,6 +59,7 @@ One MySQL 8 database, `playsphere_laravel`, serves both sides: 33 tables with 35
 |---|---|
 | `users`, `user_profiles`, `user_progress` | Players, their profile, XP and points |
 | `games`, `game_plays`, `game_completions` | Games, opened games, results |
+| `game_categories`, `game_versions`, `game_providers` | Game Management: categories, uploaded ZIP files, approved websites |
 | `reward_transactions` | Ledger: every XP and point ever given or spent |
 | `community_posts`, `community_comments`, `community_likes` | Community |
 | `admins`, `admin_roles` | Administrators and their three roles |
@@ -98,6 +99,7 @@ The browser sends a request to Laravel. A route leads it through checks (login, 
 | Choose one of 40 characters | Search and filter |
 | Mood check-in and history | Reports and PDF export |
 | Posts, comments, likes, leaderboard | Notifications and activity log |
+| Play games that administrators added | Upload, check, preview and publish games |
 
 ## 5. User interface
 
@@ -162,8 +164,9 @@ Four reports can be filtered by date, status, category and author. The PDF conta
 
 - Passwords are stored as bcrypt hashes. After five wrong logins a person has to wait 15 minutes.
 - Roles are checked on the server for every request. A forbidden page answers 403.
+- Uploaded games are not trusted: the ZIP file is checked, the game runs in a closed frame and gives no rewards.
 - A game only reports a result. The server checks it and books each reward once.
-- 299 automatic tests with 3,720 checks passed on 29 December 2026. 18 of the 24 games were also played to a win.
+- 427 automatic tests with 4,512 checks passed on 29 December 2026. 18 of the 24 games were also played to a win.
 - Not tested: real phones, other browsers than Chrome, a public server. Emails to a real mailbox need a mail account.
 
 Details: `docs/SECURITY_REPORT.md`, `docs/TESTING_REPORT.md`, `docs/PROJECT_LIMITATIONS.md`.

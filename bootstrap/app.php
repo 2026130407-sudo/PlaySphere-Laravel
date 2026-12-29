@@ -17,7 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: [__DIR__.'/../routes/player.php', __DIR__.'/../routes/admin.php'],
         health: '/up',
-        then: fn () => Route::group([], __DIR__.'/../routes/apple.php'),
+        // these addresses have no session
+        then: function () {
+            Route::group([], __DIR__.'/../routes/apple.php');
+            Route::group([], __DIR__.'/../routes/game-files.php');
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['active' => EnsureAdminIsActive::class, 'auth.session' => EndOldLogins::class, 'private' => PrivatePages::class]);

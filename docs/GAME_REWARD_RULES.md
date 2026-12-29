@@ -17,6 +17,8 @@ Games run in the browser, so a result from there is only a claim. The server dec
 | Badge in the Rewards Vault | 0 | costs 450 to 1,500 | Each badge once |
 | Watching a tutorial, playing Snaker.io | 0 | 0 | Never |
 
+A Super Admin can choose other amounts for a built-in game (1 to 500 XP, 0 to 500 points) or switch its rewards off. Uploaded and external games never give rewards, see [GAME_MANAGEMENT_GUIDE.md](GAME_MANAGEMENT_GUIDE.md).
+
 1,000 XP are one level. XP is never spent. A new day starts at midnight in Malaysia.
 
 ## Checks for a game result

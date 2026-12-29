@@ -1,7 +1,7 @@
 # Data Dictionary
 
 **Database:** `playsphere_laravel`, MySQL 8, UTF-8 (`utf8mb4`)  
-**Made from:** a test database after all 16 migrations, read on 29 December 2026: 33 tables, 35 foreign keys. An existing database gets the table `social_accounts` with `php artisan migrate`
+**Made from:** a test database after all 17 migrations, read on 29 December 2026: 36 tables, 45 foreign keys. An existing database gets newer tables with `php artisan migrate`
 
 Times are stored in UTC. A column called `day` is a day in Malaysia (Asia/Kuala_Lumpur). `PK` = primary key, `FK` = foreign key, `UQ` = no two rows may have the same value.
 
@@ -84,22 +84,96 @@ Current totals of a player, always equal to the sum of the rewards.
 
 ### `games`
 
-The 24 games and their score limits.
+All games: the 24 built-in ones with their score limits, and those added in Game Management.
 
 | Column | Type | Empty? | Default | Key | Notes |
 |---|---|---|---|---|---|
-| `code` | varchar(40) | no |  | PK | also the file name in public/arcade |
+| `code` | varchar(40) | no |  | PK | for built-in games also the file name in public/arcade |
 | `title` | varchar(60) | no |  |  |  |
-| `category` | varchar(30) | no |  |  |  |
-| `duration` | varchar(20) | no |  |  |  |
+| `category` | varchar(30) | no |  | FK → `game_categories.name` | cannot be deleted while in use |
+| `duration` | varchar(20) | no |  |  | text, for example 5-10 min |
 | `description` | varchar(255) | no |  |  |  |
-| `controls` | varchar(255) | no |  |  |  |
+| `controls` | varchar(1000) | no |  |  |  |
 | `goal` | varchar(255) | no |  |  | the event that counts as a completed game |
-| `earns_rewards` | tinyint(1) | no | `1` |  |  |
+| `earns_rewards` | tinyint(1) | no | `1` |  | only possible for built-in games with a checked result |
 | `min_score` | bigint unsigned | no | `0` |  |  |
 | `max_score` | bigint unsigned | no | `0` |  |  |
 | `multiplayer` | varchar(60) | yes |  |  |  |
 | `position` | smallint unsigned | no |  |  |  |
+| `source` | varchar(10) | no | `builtin` |  | builtin, upload or external |
+| `status` | varchar(12) | no | `published` |  | draft, validating, failed, ready, published, unpublished, archived |
+| `difficulty` | varchar(10) | yes |  |  | easy, medium, hard |
+| `full_description` | text | yes |  |  |  |
+| `tags` | varchar(255) | yes |  |  | with commas |
+| `cover_path` | varchar(255) | yes |  |  | empty: the picture in public/assets/images/games |
+| `picture_path` | varchar(255) | yes |  |  | optional picture under "Help" |
+| `active_version_id` | bigint unsigned | yes |  | FK → `game_versions.id` | the version players get |
+| `provider_id` | bigint unsigned | yes |  | FK → `game_providers.id` | cannot be deleted while in use |
+| `external_url` | varchar(500) | yes |  |  |  |
+| `embed_title` | varchar(100) | yes |  |  | title of the frame |
+| `embed_checked_at` | timestamp | yes |  |  | when somebody confirmed that the external game is visible |
+| `completion_verified` | tinyint(1) | no | `0` |  | 1: the server can check the result |
+| `reward_xp` | smallint unsigned | yes |  |  | empty: 150 |
+| `reward_points` | smallint unsigned | yes |  |  | empty: 75 |
+| `created_by` | bigint unsigned | yes |  | FK → `admins.id` | emptied when it is deleted |
+| `updated_by` | bigint unsigned | yes |  | FK → `admins.id` | emptied when it is deleted |
+| `published_by` | bigint unsigned | yes |  | FK → `admins.id` | emptied when it is deleted |
+| `published_at` | timestamp | yes |  |  |  |
+| `created_at` | timestamp | yes |  |  |  |
+| `updated_at` | timestamp | yes |  |  |  |
+| `deleted_at` | timestamp | yes |  |  | set: deleted, can be restored |
+
+A rule of the database (`games_reward_check`) allows `earns_rewards` only for built-in games with `completion_verified`.
+
+### `game_categories`
+
+Categories of the Game Library.
+
+| Column | Type | Empty? | Default | Key | Notes |
+|---|---|---|---|---|---|
+| `id` | bigint unsigned | no |  | PK | counts up |
+| `name` | varchar(30) | no |  | UQ |  |
+| `created_at` | timestamp | yes |  |  |  |
+| `updated_at` | timestamp | yes |  |  |  |
+
+### `game_versions`
+
+Every uploaded ZIP file of a game. Number and game together exist only once.
+
+| Column | Type | Empty? | Default | Key | Notes |
+|---|---|---|---|---|---|
+| `id` | bigint unsigned | no |  | PK | counts up |
+| `game` | varchar(40) | no |  | FK → `games.code` | cannot be deleted while in use |
+| `number` | int unsigned | no |  |  | 1, 2, 3 … for each game |
+| `status` | varchar(12) | no |  |  | validating, ready, failed, removed |
+| `folder` | varchar(80) | yes |  | UQ | folder in storage/app/private/games/packages |
+| `file_name` | varchar(150) | no |  |  | name of the ZIP file |
+| `zip_bytes` | bigint unsigned | no |  |  |  |
+| `zip_sha256` | char(64) | no |  |  |  |
+| `file_count` | int unsigned | no | `0` |  |  |
+| `unpacked_bytes` | bigint unsigned | no | `0` |  |  |
+| `entry` | varchar(240) | yes |  |  | start page inside the ZIP file |
+| `summary` | json | yes |  |  | number of files of each type |
+| `problems` | json | yes |  |  | why it was refused |
+| `uploaded_by` | bigint unsigned | yes |  | FK → `admins.id` | emptied when it is deleted |
+| `checked_at` | timestamp | yes |  |  |  |
+| `created_at` | timestamp | yes |  |  |  |
+| `updated_at` | timestamp | yes |  |  |  |
+
+### `game_providers`
+
+Websites whose games may be shown in a frame.
+
+| Column | Type | Empty? | Default | Key | Notes |
+|---|---|---|---|---|---|
+| `id` | bigint unsigned | no |  | PK | counts up |
+| `name` | varchar(60) | no |  |  |  |
+| `domain` | varchar(190) | no |  | UQ | exact name of the website |
+| `is_active` | tinyint(1) | no | `1` |  | 0: its games are not shown |
+| `created_by` | bigint unsigned | yes |  | FK → `admins.id` | emptied when it is deleted |
+| `updated_by` | bigint unsigned | yes |  | FK → `admins.id` | emptied when it is deleted |
+| `created_at` | timestamp | yes |  |  |  |
+| `updated_at` | timestamp | yes |  |  |  |
 
 ### `challenges`
 
@@ -387,6 +461,7 @@ What administrators did; entries are never changed.
 | `action` | varchar(50) | no |  |  |  |
 | `subject_type` | varchar(50) | no |  |  |  |
 | `subject_id` | bigint unsigned | yes |  |  |  |
+| `subject_code` | varchar(40) | yes |  |  | code of a game |
 | `description` | varchar(255) | no |  |  |  |
 | `created_at` | timestamp | yes |  |  |  |
 

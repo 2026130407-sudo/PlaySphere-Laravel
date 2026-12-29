@@ -14,7 +14,7 @@ class AdminActivityLog extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['admin_id', 'action', 'subject_type', 'subject_id', 'description'];
+    protected $fillable = ['admin_id', 'action', 'subject_type', 'subject_id', 'subject_code', 'description'];
 
     /** The program itself cannot change or delete an entry either. */
     protected static function booted(): void
@@ -44,7 +44,11 @@ class AdminActivityLog extends Model
     /** The affected record, for example "Article #5". */
     public function subjectLabel(): string
     {
-        $type = ['admin' => 'Account', 'article' => 'Article', 'article_category' => 'Category'][$this->subject_type] ?? $this->subject_type;
+        $type = ['admin' => 'Account', 'article' => 'Article', 'article_category' => 'Category', 'game_category' => 'Game category', 'game_provider' => 'Game website'][$this->subject_type] ?? $this->subject_type;
+
+        if ($this->subject_code) {
+            return 'Game '.$this->subject_code;
+        }
 
         return $this->subject_id ? $type.' #'.$this->subject_id : ($this->subject_type === 'report' ? 'Report' : 'Article list');
     }

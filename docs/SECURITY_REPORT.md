@@ -16,6 +16,7 @@
 | Invented game results | See [GAME_REWARD_RULES.md](GAME_REWARD_RULES.md) | `GameRewardTest` |
 | Changed guest data | Checked record by record, never ranks | `SaveAndImportTest` |
 | Harmful uploads | Only JPG, PNG and WebP up to 4 MB; drawn again; random name; private folder; players only get pictures of published articles | `ArticleImageTest` |
+| Harmful uploaded games | ZIP file checked before unpacking (names, types, content, limits), private folder, signed addresses that end, sandbox without own origin, Content Security Policy for one folder, no rewards. See [GAME_MANAGEMENT_GUIDE.md](GAME_MANAGEMENT_GUIDE.md) | `GamePackageTest`, `GameLibraryTest`, tried in Chrome with an attacking game |
 | Stolen login | Cookie not readable by scripts, SameSite; new session number at login; players are logged out when the browser closes or after one day without use, administrators after 60 minutes without use ("Keep me logged in" switches both off); a changed password ends the logins on other devices, but only on the side it belongs to | `AccountTest`, `AdminAccountTest` |
 | Flood of requests | 300 requests a minute per player and 1,200 per connection; own limits for registering (30 an hour), posts, comments, moods, imports and password changes | `AccountTest`, `CommunityTest` |
 | Wrong or emptied database | Only two database names are accepted; commands that empty a database are off; the MySQL user cannot delete tables of the real database | `DatabaseTest`, tried by hand |
@@ -72,8 +73,9 @@ The ZIP files of the old projects contain a settings file with a password, and t
 
 - No check with a one-time code (two-factor login) and no confirmation of the email address.
 - Ten games load scripts from other websites (CDN), and the fonts come from Google. These servers see the visitor's address. Two kinds of scripts cannot carry a hash: Tailwind (Tic-Tac-Toe, Bingo, Cyber-Recon, Snaker.io, World Flags Quiz) and Firebase (Tic-Tac-Toe).
-- The games run under the same address as the pages, so a harmful game file could act for the logged-in player. Only add games you have read.
+- The 24 built-in games run under the same address as the pages, so a harmful file in `public/arcade` could act for the logged-in player. Never copy a game there; upload it in Game Management.
+- Uploaded games are separated by the browser's sandbox, not by a second domain. For a public website use an own domain for them. The sandbox does not cover every technical way out, for example WebRTC.
 - Nobody can moderate players from the admin side yet: no page to hide a post or block a player. A player cannot delete the account by themself.
 - A believable game score can still be invented, see the reward rules.
-- No Content-Security-Policy, because the games use scripts inside their pages.
+- No full Content-Security-Policy for the pages and the built-in games (uploaded games have one), because the games use scripts inside their pages.
 - Before a public start: [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) and a check by an experienced person.

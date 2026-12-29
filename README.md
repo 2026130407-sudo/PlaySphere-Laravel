@@ -5,7 +5,7 @@
 ![Home page](docs/screenshots/01-home.png)
 
 - **Players:** 24 games with guides, accounts, XP and daily challenges, 40 characters, mood check-in, wellness articles, community and leaderboard
-- **Administrators:** articles with submission and approval, three roles, notifications, reports, PDF export and activity log
+- **Administrators:** Game Management with upload, check, preview and publication of HTML5 games; articles with submission and approval, three roles, notifications, reports, PDF export and activity log
 
 A student project for a local computer. It has not had a professional security test.
 
@@ -23,7 +23,7 @@ More in [docs/INSTALLATION_GUIDE.md](docs/INSTALLATION_GUIDE.md).
 
 ## Technology
 
-PHP 8.3, Laravel 13, MySQL 8 (33 tables), Blade, Bootstrap 5.3 on the admin side, the original HTML, CSS and JavaScript design on the player side, laravel-dompdf for PDF files, PHPUnit for tests.
+PHP 8.3, Laravel 13, MySQL 8 (36 tables), Blade, Bootstrap 5.3 on the admin side, the original HTML, CSS and JavaScript design on the player side, laravel-dompdf for PDF files, PHPUnit for tests.
 
 | Player side | Admin side |
 |---|---|
@@ -35,13 +35,14 @@ PHP 8.3, Laravel 13, MySQL 8 (33 tables), Blade, Bootstrap 5.3 on the admin side
 
 ## Tests
 
-`php artisan test` runs 299 automatic tests and uses only the database `playsphere_laravel_test`. Results: [testing report](docs/TESTING_REPORT.md), pictures: [evidence](docs/TESTING_EVIDENCE_INDEX.md).
+`php artisan test` runs 427 automatic tests and uses only the database `playsphere_laravel_test`. Results: [testing report](docs/TESTING_REPORT.md), pictures: [evidence](docs/TESTING_EVIDENCE_INDEX.md).
 
 ## Good to know
 
 - Emails are written into a log file until a mail account is set up. The contact form is a demonstration.
 - Some games load parts from the internet.
 - Login with Google, Facebook and Apple is programmed and tested with prepared answers, but needs your own provider settings and was not tested with the real providers: [setup guide](docs/SOCIAL_LOGIN_SETUP_GUIDE.md).
+- Uploaded and external games never give XP or points, and uploaded games run in a closed frame without internet: [Game Management](docs/GAME_MANAGEMENT_GUIDE.md).
 - All limits: [limitations](docs/PROJECT_LIMITATIONS.md).
 
 ## Documents
@@ -50,7 +51,7 @@ PHP 8.3, Laravel 13, MySQL 8 (33 tables), Blade, Bootstrap 5.3 on the admin side
 |---|---|
 | **Start here** | [Overview](docs/PROJECT_OVERVIEW.md), [status](docs/IMPLEMENTATION_STATUS.md), [handover](docs/FINAL_HANDOVER.md), [limitations](docs/PROJECT_LIMITATIONS.md) |
 | Installing | [Installation](docs/INSTALLATION_GUIDE.md), [database setup](docs/DATABASE_SETUP_GUIDE.md), [login with Google, Facebook and Apple](docs/SOCIAL_LOGIN_SETUP_GUIDE.md), [troubleshooting](docs/TROUBLESHOOTING.md), [backup and restore](docs/BACKUP_AND_RESTORE_GUIDE.md), [email and contact form](docs/MAIL_AND_CONTACT_GUIDE.md), [deployment](docs/DEPLOYMENT_GUIDE.md) |
-| Using | [Player manual](docs/PLAYER_USER_MANUAL.md), [administrator manual](docs/ADMIN_USER_MANUAL.md), [moderator manual](docs/MODERATOR_USER_MANUAL.md) |
+| Using | [Player manual](docs/PLAYER_USER_MANUAL.md), [administrator manual](docs/ADMIN_USER_MANUAL.md), [moderator manual](docs/MODERATOR_USER_MANUAL.md), [Game Management](docs/GAME_MANAGEMENT_GUIDE.md) |
 | IMS566 | [Requirements mapping](docs/IMS566_REQUIREMENTS_MAPPING.md), [report draft](docs/PROJECT_REPORT.md), [demonstration](docs/DEMONSTRATION_GUIDE.md), [presentation](docs/IMS566_PRESENTATION_GUIDE.md) |
 | Program | [Architecture](docs/SYSTEM_ARCHITECTURE.md), [structure and addresses](docs/APPLICATION_STRUCTURE.md), [player features](docs/PLAYER_FEATURES.md), [admin features](docs/ADMIN_FEATURES.md), [article workflow](docs/ARTICLE_WORKFLOW.md), [game rewards](docs/GAME_REWARD_RULES.md) |
 | Safety | [Login and rights](docs/AUTHENTICATION_AND_AUTHORIZATION.md), [role matrix](docs/ROLE_AND_PERMISSION_MATRIX.md), [security report](docs/SECURITY_REPORT.md), [packages](docs/PACKAGE_EVALUATION.md) |

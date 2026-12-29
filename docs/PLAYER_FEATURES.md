@@ -6,7 +6,7 @@ How to use them is in the [Player Manual](PLAYER_USER_MANUAL.md). This document 
 |---|---|---|---|
 | Home Sanctuary | `/` | Introduction, featured games, daily challenges | `player/home.blade.php`, `public/js/main.js` |
 | About, Contact Us | `/about` | Story, mission, contact form (demonstration only) | `player/about.blade.php` |
-| Game Library | `/games` | 24 games with search and categories; opens a game in a frame | `public/js/games.js`, `catalog.js` |
+| Game Library | `/games` | The published games of Game Management with search and categories; opens a game in a frame | `public/js/games.js`, `catalog.js` |
 | Play & Learn | `/learn` | A guide for each game, 18 videos, 6 marked "Coming Soon" | `public/js/learn.js` |
 | Community, Leaderboard | `/community` | Posts, comments, likes; ranking by week, month, all time | `Community`, `Leaderboard` |
 | Wellness Articles | `/articles` | Published articles with sources | `Player/ArticleController` |

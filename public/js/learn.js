@@ -1,4 +1,4 @@
-/* Play & Learn: the list of 24 guides, and one guide per game at learn.html?game=<id>.
+/* Play & Learn: the list of guides of the built-in games, and one guide per game at learn.html?game=<id>.
    "Watched" and "guide finished" marks stay in this browser (key ps_learn_*). They never touch XP, points, saves or achievements.
    Nothing is loaded from YouTube until the visitor presses the play button of a video. */
 (()=>{
@@ -8,20 +8,20 @@
  const state=g=>{const v=TUTORIALS[g.id].v;return !v?'soon':v.ext?'ext':'yes'};
  const LABEL={yes:'Tutorial Available',soon:'Tutorial Coming Soon',ext:'External Video'},CLS={yes:'ok-t',soon:'demo',ext:''};
  const tags=g=>`<span class="tag">${LEVELS[TUTORIALS[g.id].lv]}</span> <span class="tag ${CLS[state(g)]}">${LABEL[state(g)]}</span>${seen[g.id]?' <span class="tag ok-t">&#10003; Learned</span>':''}`;
- const g=gameById(new URLSearchParams(location.search).get('game'));
+ const GAMES=CATALOG.filter(x=>TUTORIALS[x.id]),g=GAMES.find(x=>x.id===new URLSearchParams(location.search).get('game'));
 
  /* ----- the library ----- */
  if(!g){
   let cat='All',q='';
-  const cats=['All',...CATS.filter(c=>CATALOG.some(x=>x.c===c))],lv=$('#tutLevel'),av=$('#tutState');
+  const cats=['All',...CATS.filter(c=>GAMES.some(x=>x.c===c))],lv=$('#tutLevel'),av=$('#tutState');
   lv.insertAdjacentHTML('beforeend',LEVELS.map((l,i)=>`<option value="${i}">${l}</option>`).join(''));
-  const n=s=>CATALOG.filter(x=>state(x)===s).length;
+  const n=s=>GAMES.filter(x=>state(x)===s).length;
   av.insertAdjacentHTML('beforeend',['yes','ext','soon'].filter(n).map(s=>`<option value="${s}">${LABEL[s]} (${n(s)})</option>`).join(''));
   const draw=()=>{
-   put('#tutCats',cats.map(c=>`<button class="chip${c===cat?' on':''}" data-cat="${c}" type="button" aria-pressed="${c===cat}">${c}</button>`).join(''));
-   const list=CATALOG.filter(x=>(cat==='All'||x.c===cat)&&(!q||x.t.toLowerCase().includes(q))&&(lv.value===''||TUTORIALS[x.id].lv==lv.value)&&(av.value===''||state(x)===av.value));
+   put('#tutCats',cats.map(c=>`<button class="chip${c===cat?' on':''}" data-cat="${esc(c)}" type="button" aria-pressed="${c===cat}">${esc(c)}</button>`).join(''));
+   const list=GAMES.filter(x=>(cat==='All'||x.c===cat)&&(!q||x.t.toLowerCase().includes(q))&&(lv.value===''||TUTORIALS[x.id].lv==lv.value)&&(av.value===''||state(x)===av.value));
    put('#tut',list.length?list.map(x=>`<article class="card gm">${gcover(x)}<div class="in"><h3>${esc(x.t)}</h3><p>${tags(x)}</p><p class="muted">${esc(TUTORIALS[x.id].why)}</p><a class="btn s" href="${PSB}learn?game=${x.id}" aria-label="${state(x)==='yes'?'Watch tutorial':'Learn more'}: ${esc(x.t)}">${state(x)==='yes'?'Watch Tutorial':'Learn More'}</a></div></article>`).join(''):'<p class="muted">No guides match your search. Try another word or clear a filter.</p>');
-   $('#tutCount').textContent=`${list.length} of ${CATALOG.length} games`;
+   $('#tutCount').textContent=`${list.length} of ${GAMES.length} games`;
   };
   $('#tutCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;draw();$(`#tutCats [data-cat="${cat}"]`).focus()}});
   $('#tutSearch').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();draw()});
@@ -38,8 +38,8 @@
  const out=v?`<a href="${yt}" target="_blank" rel="noopener noreferrer">Open on YouTube<span class="vh"> (new tab)</span></a>`:'';
  const video=!v?`<div class="vbox none"><b>Tutorial Coming Soon</b><p class="muted">We have not found a good video for this game yet. The written guide on this page has everything you need to start.</p></div>`
   :v.ext?`<div class="vbox none"><b>External Video</b><p class="muted">This video cannot be shown inside PlaySphere.</p><a class="btn s" href="${yt}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></div>`
-  :`<div class="vbox" id="vbox"><button class="vplay" id="vplay" type="button" style="--h:${HUE[g.c]}"><i aria-hidden="true">&#9654;</i><span>Play video tutorial</span></button></div>`;
- put('#tutView',`<header class="page"><div class="wrap"><p class="crumb"><a class="btn o s" href="${PSB}learn">&larr; All guides</a></p><h1>${esc(g.t)}</h1><p class="muted">${esc(T.d||g.d)}</p><p class="gtags"><span class="tag">${g.c}</span> ${tags(g)}</p></div></header>
+  :`<div class="vbox" id="vbox"><button class="vplay" id="vplay" type="button" style="--h:${HUE[g.c]||HUE.Casual}"><i aria-hidden="true">&#9654;</i><span>Play video tutorial</span></button></div>`;
+ put('#tutView',`<header class="page"><div class="wrap"><p class="crumb"><a class="btn o s" href="${PSB}learn">&larr; All guides</a></p><h1>${esc(g.t)}</h1><p class="muted">${esc(T.d||g.d)}</p><p class="gtags"><span class="tag">${esc(g.c)}</span> ${tags(g)}</p></div></header>
 <section class="gsec"><div class="wrap gview"><div class="gmain">${video}
 ${v?`<div class="vmeta"><h2 class="vt">${esc(v.t)}</h2><p class="muted">Video by ${esc(v.ch)} on YouTube. ${out}</p><p class="muted vnote">${esc(v.n)}</p>${v.ext?'':'<p class="muted vnote" id="vmsg" role="status">The video loads from YouTube when you press play.</p>'}</div>`:''}
 <div class="card"><h2>How to play</h2>${ol(T.steps,'ol')}</div><div class="card"><h2>Tips</h2>${ol(T.tips)}</div></div>
@@ -48,7 +48,7 @@ ${v?`<div class="vmeta"><h2 class="vt">${esc(v.t)}</h2><p class="muted">Video by
 <div class="card"><h2>Controls</h2><dl class="keys">${T.keys.map(k=>`<dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd>`).join('')}</dl></div>
 <div class="card"><h2>Difficulty</h2><p><b>${LEVELS[T.lv]}</b></p><p class="muted">${esc(T.why)}</p></div></aside></div></section>`);
  const btn=$('#done'),mark=()=>{btn.textContent=seen[g.id]?'✓ Learned (undo)':'Mark as learned';btn.setAttribute('aria-pressed',!!seen[g.id])};
- btn.onclick=()=>{if(seen[g.id])delete seen[g.id];else seen[g.id]=1;save();mark();$('.gtags').innerHTML=`<span class="tag">${g.c}</span> ${tags(g)}`};mark();
+ btn.onclick=()=>{if(seen[g.id])delete seen[g.id];else seen[g.id]=1;save();mark();$('.gtags').innerHTML=`<span class="tag">${esc(g.c)}</span> ${tags(g)}`};mark();
  if(!$('#vplay'))return;
  $('#vplay').onclick=()=>{
   const msg=$('#vmsg'),fail=t=>{msg.innerHTML=`${t} ${out}`;msg.classList.add('bad')};

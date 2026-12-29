@@ -3,6 +3,7 @@
 use App\Http\Controllers\Player\AccountController;
 use App\Http\Controllers\Player\ArticleController;
 use App\Http\Controllers\Player\CommunityController;
+use App\Http\Controllers\Player\GameController;
 use App\Http\Controllers\Player\PageController;
 use App\Http\Controllers\Player\PasswordResetController;
 use App\Http\Controllers\Player\PlayController;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('player')->group(function () {
     Route::view('/', 'player.home')->name('home');
     Route::view('about', 'player.about')->name('about');
-    Route::view('games', 'player.games')->name('games');
+    Route::get('games', [GameController::class, 'library'])->name('games');
     Route::view('learn', 'player.learn')->name('learn');
     Route::get('profile', [PageController::class, 'profile'])->name('profile'); // guests see what an account is for
     Route::redirect('dashboard', 'profile');

@@ -185,7 +185,8 @@ body.playing #player{display:flex}body.playing #libview,body.playing footer{disp
 .pinfo{padding:6px 16px;font-size:.92rem;color:var(--m);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 18px}
 .pinfo b{color:var(--t)}
 .pframe{position:relative;flex:1;min-height:0}
-#gframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b0e1a}
+#gframe,.xframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b0e1a}#gframe[hidden]{display:none}
+.pfull{flex-basis:100%;white-space:pre-line}.ppic{width:min(320px,100%);height:auto;border-radius:10px}
 .pload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--m);z-index:2}.pload.off{display:none}
 @media(max-width:700px){.pbar h1{flex-basis:100%;order:-1}.pinfo{font-size:.82rem}}
 @media(max-width:700px){.pbar{gap:6px;padding:6px 10px}.pbar .btn.s{padding:5px 10px;font-size:.66rem}.pbar h1{font-size:.9rem;margin:0;flex-basis:auto;order:0;width:100%}.pinfo{max-height:3.6em;overflow:auto;padding:4px 10px;gap:2px 12px}}

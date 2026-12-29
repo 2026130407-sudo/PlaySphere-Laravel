@@ -1,11 +1,11 @@
 # Entity Relationship Diagram
 
-The database has 33 tables with 35 foreign keys, read from a test database after all 16 migrations on 29 December 2026. The diagrams show 31 of them; `sessions` and `migrations` belong to Laravel and have no relationships.
+The database has 36 tables with 45 foreign keys, read from a test database after all 17 migrations on 29 December 2026. The diagrams show 34 of them; `sessions` and `migrations` belong to Laravel and have no relationships.
 GitHub and VS Code (with a Mermaid extension) draw them. All columns are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 How to read the lines: `||--o{` means one to many, `||--o|` means one to at most one.
 
-The player side and the admin side share one database but have no foreign key between them: a player is never an administrator, and the other way round. Players read articles only through their status.
+No foreign key connects a player with an administrator: a player is never an administrator, and the other way round. Both sides share the games. Players read articles only through their status.
 
 ## Player side
 
@@ -255,6 +255,53 @@ erDiagram
     }
 ```
 
+### Game Management
+
+```mermaid
+erDiagram
+    game_versions ||--o{ games : "active_version_id"
+    game_categories ||--o{ games : "category"
+    admins ||--o{ games : "created_by"
+    game_providers ||--o{ games : "provider_id"
+    admins ||--o{ games : "published_by"
+    admins ||--o{ games : "updated_by"
+    games ||--o{ game_versions : "game"
+    admins ||--o{ game_versions : "uploaded_by"
+    admins ||--o{ game_providers : "created_by"
+    admins ||--o{ game_providers : "updated_by"
+    games {
+        varchar code PK
+        varchar title
+        varchar source
+        varchar status
+        varchar category FK
+        bigint active_version_id FK
+        bigint provider_id FK
+        tinyint earns_rewards
+    }
+    game_categories {
+        bigint id PK
+        varchar name UK
+    }
+    game_versions {
+        bigint id PK
+        varchar game FK
+        int number
+        varchar status
+        varchar folder UK
+        char zip_sha256
+    }
+    game_providers {
+        bigint id PK
+        varchar name
+        varchar domain UK
+        tinyint is_active
+    }
+    admins {
+        bigint id PK
+    }
+```
+
 ## All foreign keys
 
 | Table | Column | Points to | When the other row is deleted |
@@ -284,6 +331,16 @@ erDiagram
 | `game_completions` | `user_id` | `users.id` | this row is deleted too |
 | `game_plays` | `game` | `games.code` | not allowed |
 | `game_plays` | `user_id` | `users.id` | this row is deleted too |
+| `game_providers` | `created_by` | `admins.id` | the column becomes empty |
+| `game_providers` | `updated_by` | `admins.id` | the column becomes empty |
+| `game_versions` | `game` | `games.code` | not allowed |
+| `game_versions` | `uploaded_by` | `admins.id` | the column becomes empty |
+| `games` | `active_version_id` | `game_versions.id` | not allowed |
+| `games` | `category` | `game_categories.name` | not allowed |
+| `games` | `created_by` | `admins.id` | the column becomes empty |
+| `games` | `provider_id` | `game_providers.id` | not allowed |
+| `games` | `published_by` | `admins.id` | the column becomes empty |
+| `games` | `updated_by` | `admins.id` | the column becomes empty |
 | `guest_imports` | `user_id` | `users.id` | this row is deleted too |
 | `mood_entries` | `user_id` | `users.id` | this row is deleted too |
 | `reward_transactions` | `game` | `games.code` | not allowed |

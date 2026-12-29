@@ -4,6 +4,7 @@ namespace App\Services\Player;
 
 use App\Exceptions\ApiException;
 use App\Models\Player;
+use App\Services\Games\GameManager;
 use App\Support\Clock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -20,6 +21,11 @@ class GameRewards
     public function open(Player $player, mixed $code): string
     {
         $game = $this->game($code);
+
+        if (! $this->catalogue->available($code)) {
+            throw new ApiException('game_unavailable', 'This game is not available right now.', 404);
+        }
+
         $last = DB::table('game_plays')->where('user_id', $player->id)->orderByDesc('id')->first(['game', 'started_at']);
         $again = $last && $last->game === $game->code
             && $last->started_at > Clock::stamp(now()->subSeconds(config('playsphere.game.reopen_seconds')));
@@ -42,7 +48,8 @@ class GameRewards
         $game = $this->game($in['game'] ?? null);
         [$token, $event, $score] = [$in['play'] ?? null, $in['event'] ?? null, $in['score'] ?? 0];
 
-        if (! $game->earns_rewards) {
+        // uploaded and external games always end here: what they say about a result cannot be checked
+        if (! $game->earns_rewards || ! $game->completion_verified) {
             throw new ApiException('no_reward', 'This game is not connected to rewards.', 409);
         }
 
@@ -115,7 +122,7 @@ class GameRewards
             return 'cap';
         }
 
-        return $this->progress->reward($id, $ref, 'game', 'Completed '.$game->title, $rules['xp'], $rules['points']) ? 'reward' : 'repeat';
+        return $this->progress->reward($id, $ref, 'game', 'Completed '.$game->title, ...GameManager::amounts($game)) ? 'reward' : 'repeat';
     }
 
     private function game(mixed $code): object

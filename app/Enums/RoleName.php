@@ -16,7 +16,11 @@ enum RoleName: string
         'edit-all-articles' => 'Edit, delete and restore every article',
         'view-submissions' => 'View every submitted article and its review history',
         'review-articles' => 'Approve or return submitted articles',
-        'manage-categories' => 'Manage article categories',
+        'manage-categories' => 'Manage the categories of articles and games',
+        'view-games' => 'View every game, its versions and its status',
+        'manage-games' => 'Add games, upload ZIP files, preview them and edit games that are not published',
+        'publish-games' => 'Publish, unpublish, archive and delete games, edit published games and set rewards',
+        'manage-game-providers' => 'Manage the approved websites for external games',
         'manage-admins' => 'Manage administrator accounts',
         'view-all-logs' => 'View the activity of every administrator',
     ];
@@ -25,8 +29,8 @@ enum RoleName: string
     {
         return in_array($permission, match ($this) {
             self::SuperAdmin => array_keys(self::PERMISSIONS),
-            self::Admin => ['view-articles', 'write-articles', 'manage-categories'],
-            self::Moderator => ['view-articles', 'view-submissions'],
+            self::Admin => ['view-articles', 'write-articles', 'manage-categories', 'view-games', 'manage-games'],
+            self::Moderator => ['view-articles', 'view-submissions', 'view-games'],
         }, true);
     }
 
@@ -34,8 +38,8 @@ enum RoleName: string
     {
         return match ($this) {
             self::SuperAdmin => 'Full access, including administrator accounts.',
-            self::Admin => 'Writes and submits articles and manages categories.',
-            self::Moderator => 'Reads submitted and published articles.',
+            self::Admin => 'Writes and submits articles, manages categories and prepares games.',
+            self::Moderator => 'Reads submitted and published articles and the list of games.',
         };
     }
 }

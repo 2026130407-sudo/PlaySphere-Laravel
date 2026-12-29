@@ -1,6 +1,6 @@
 Every automatic test, run on 29 December 2026 in six parallel parts against separate test databases.
 
-299 of 299 passed, 3720 checks.
+427 of 427 passed, 4512 checks.
 
 Admin\ActivityLogTest
   PASSED  every action is recorded once with person record and time
@@ -127,6 +127,125 @@ Admin\DatabaseTest
   PASSED  sample accounts are only made for roles that nobody has
   PASSED  the seeders can run twice without adding anything twice
 
+Admin\GamePackageTest
+  PASSED  a good game is stored with its start page at the top
+  PASSED  the start page must be clear
+  PASSED  dangerous names are refused with data set "traversal"
+  PASSED  dangerous names are refused with data set "traversal inside"
+  PASSED  dangerous names are refused with data set "traversal in a leftover"
+  PASSED  dangerous names are refused with data set "absolute"
+  PASSED  dangerous names are refused with data set "windows drive"
+  PASSED  dangerous names are refused with data set "backslash"
+  PASSED  dangerous names are refused with data set "data stream"
+  PASSED  dangerous names are refused with data set "empty part"
+  PASSED  dangerous names are refused with data set "control character"
+  PASSED  dangerous names are refused with data set "device name"
+  PASSED  dangerous names are refused with data set "dot at the end"
+  PASSED  dangerous names are refused with data set "htaccess"
+  PASSED  dangerous names are refused with data set "env"
+  PASSED  dangerous names are refused with data set "git"
+  PASSED  dangerous names are refused with data set "php"
+  PASSED  dangerous names are refused with data set "php in capitals"
+  PASSED  dangerous names are refused with data set "php in the middle"
+  PASSED  dangerous names are refused with data set "phar"
+  PASSED  dangerous names are refused with data set "jsp"
+  PASSED  dangerous names are refused with data set "exe"
+  PASSED  dangerous names are refused with data set "batch"
+  PASSED  dangerous names are refused with data set "shell"
+  PASSED  dangerous names are refused with data set "archive"
+  PASSED  dangerous names are refused with data set "unknown"
+  PASSED  dangerous names are refused with data set "no type"
+  PASSED  dangerous names are refused with data set "too long"
+  PASSED  a name with a null byte is refused
+  PASSED  links and passwords are refused
+  PASSED  two files for one place are refused
+  PASSED  the limits
+  PASSED  damaged and false zip files are refused
+  PASSED  a false size in the list is found
+  PASSED  the content must match the name
+  PASSED  a refused upload is kept as a failed version and the next one repairs it
+  PASSED  versions are separate and players keep theirs until another is activated
+  PASSED  an interrupted upload is finished as failed
+  PASSED  the form refuses missing wrong and too large files
+
+Admin\GameTest
+  PASSED  guests and players get nothing
+  PASSED  every address checks the role
+  PASSED  the menu and the overview show real numbers
+  PASSED  search and filters with data set #0
+  PASSED  search and filters with data set #1
+  PASSED  search and filters with data set #2
+  PASSED  search and filters with data set #3
+  PASSED  search and filters with data set #4
+  PASSED  search and filters with data set #5
+  PASSED  search and filters with data set #6
+  PASSED  search and filters with data set #7
+  PASSED  search and filters with data set #8
+  PASSED  search and filters with data set #9
+  PASSED  search and filters with data set #10
+  PASSED  search and filters with data set #11
+  PASSED  search and filters with data set #12
+  PASSED  search and filters with data set #13
+  PASSED  search and filters with data set #14
+  PASSED  search and filters with data set #15
+  PASSED  search and filters with data set #16
+  PASSED  search and filters with data set #17
+  PASSED  search and filters with data set #18
+  PASSED  search and filters with data set #19
+  PASSED  search and filters with data set #20
+  PASSED  search and filters with data set #21
+  PASSED  pages keep the filters
+  PASSED  the order
+  PASSED  a game goes from the form to publication and back
+  PASSED  the form explains mistakes with data set "no title"
+  PASSED  the form explains mistakes with data set "long title"
+  PASSED  the form explains mistakes with data set "unknown category"
+  PASSED  the form explains mistakes with data set "difficulty"
+  PASSED  the form explains mistakes with data set "duration"
+  PASSED  the form explains mistakes with data set "range"
+  PASSED  the form explains mistakes with data set "description"
+  PASSED  the form explains mistakes with data set "instructions"
+  PASSED  the form explains mistakes with data set "tags"
+  PASSED  the form explains mistakes with data set "too many tags"
+  PASSED  the form explains mistakes with data set "no cover"
+  PASSED  the form explains mistakes with data set "no source"
+  PASSED  the form explains mistakes with data set "built-in again"
+  PASSED  the form explains mistakes with data set "status"
+  PASSED  the form explains mistakes with data set "rewards"
+  PASSED  the form explains mistakes with data set "both sources"
+  PASSED  the form explains mistakes with data set "zip for an address"
+  PASSED  a false picture is refused
+  PASSED  a built in game can be edited but keeps its code file and history
+  PASSED  deleting keeps records versions and files
+  PASSED  publishing needs the files
+  PASSED  only https addresses of approved websites are accepted with data set #0
+  PASSED  only https addresses of approved websites are accepted with data set #1
+  PASSED  only https addresses of approved websites are accepted with data set #2
+  PASSED  only https addresses of approved websites are accepted with data set #3
+  PASSED  only https addresses of approved websites are accepted with data set #4
+  PASSED  only https addresses of approved websites are accepted with data set #5
+  PASSED  only https addresses of approved websites are accepted with data set #6
+  PASSED  only https addresses of approved websites are accepted with data set #7
+  PASSED  only https addresses of approved websites are accepted with data set #8
+  PASSED  only https addresses of approved websites are accepted with data set #9
+  PASSED  only https addresses of approved websites are accepted with data set #10
+  PASSED  only https addresses of approved websites are accepted with data set #11
+  PASSED  only https addresses of approved websites are accepted with data set #12
+  PASSED  only https addresses of approved websites are accepted with data set #13
+  PASSED  only https addresses of approved websites are accepted with data set #14
+  PASSED  only https addresses of approved websites are accepted with data set #15
+  PASSED  only https addresses of approved websites are accepted with data set #16
+  PASSED  only https addresses of approved websites are accepted with data set #17
+  PASSED  only https addresses of approved websites are accepted with data set #18
+  PASSED  only https addresses of approved websites are accepted with data set #19
+  PASSED  only https addresses of approved websites are accepted with data set #20
+  PASSED  only https addresses of approved websites are accepted with data set #21
+  PASSED  an external game needs to be seen before publication
+  PASSED  approved websites
+  PASSED  categories
+  PASSED  rewards can only be set for games that can be checked
+  PASSED  every kind of action has a label and the log holds no secrets
+
 Admin\LoginTest
   PASSED  guests are sent to the login page
   PASSED  an admin can log in and out
@@ -243,6 +362,21 @@ Player\DailyRewardTest
   PASSED  badges are paid with points and never with xp
   PASSED  achievements and levels come from real activity
   PASSED  ten games and five challenges have their own achievements
+
+Player\GameLibraryTest
+  PASSED  the library has the 24 games as before
+  PASSED  only published games are visible and playable
+  PASSED  the files of an uploaded game are closed off
+  PASSED  a pass cannot be changed or used for ever
+  PASSED  another version replaces the old one for players
+  PASSED  a game with lost files fails gracefully
+  PASSED  a preview of a built in game is closed off too
+  PASSED  an uploaded game never earns anything
+  PASSED  amounts of a built in game are used once a day and old rewards stay
+  PASSED  a game that is taken out keeps its history
+  PASSED  external games depend on their website
+  PASSED  text of administrators cannot become code
+  PASSED  the page opens foreign games in a closed frame
 
 Player\GameRewardTest
   PASSED  a finished game gives xp and points once a day

@@ -17,6 +17,7 @@ A Moderator **reads and reports**. You can open articles, their history and the 
 | Save a list as PDF | Articles > set the filters > **Export list to PDF** |
 | Save an article as PDF | Open it > **Export to PDF** |
 | Reports | Reports > choose a report, dates and filters > **Filter** > **Export report to PDF** |
+| Look at games | Game Management: list, details, versions and activity. You cannot change, preview or publish games |
 | See your own activity | Activity log |
 | Change your password | At the bottom of the menu |
 | Log out | At the bottom of the menu |

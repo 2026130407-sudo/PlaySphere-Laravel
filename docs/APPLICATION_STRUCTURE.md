@@ -11,17 +11,18 @@ PlaySphere is **one** Laravel application. There is no second PHP server and no 
 | `app/Http/Middleware` | Checks before a request reaches a controller: login, blocked accounts, page token, safe headers |
 | `app/Services/Player` | Rules of the player side: accounts, rewards, challenges, saved games, community, leaderboard, imports |
 | `app/Services` | Rules of the admin side: workflow, reports, pictures, PDF, log |
+| `app/Services/Games` | Game Management: checking ZIP files, versions, statuses, closed frame |
 | `app/Policies`, `app/Enums` | Who may do what; fixed lists such as roles and article states |
-| `app/Models` | 22 classes for the tables |
+| `app/Models` | 27 classes for the tables |
 | `app/Console/Commands` | `admin:create-super` and `players:import` |
-| `config/playsphere.php` | Numbers and rules of the game world |
+| `config/playsphere.php`, `config/games.php` | Numbers and rules of the game world; limits of uploaded games |
 | `database/migrations`, `seeders`, `data` | Tables and first content |
 | `resources/views/player`, `admin` | Pages (Blade) |
 | `resources/js`, `resources/css` | Scripts and styles of the admin side, built with Vite |
 | `public/js`, `public/css` | Scripts and styles of the player side |
 | `public/arcade` | The 24 games and `ps-bridge.js`, which reports a win to the page |
 | `public/assets` | Pictures; the covers of the games are in `images/games` |
-| `routes/player.php`, `routes/admin.php` | All addresses |
+| `routes/player.php`, `routes/admin.php`, `routes/apple.php`, `routes/game-files.php` | All addresses |
 | `tests` | Automatic tests |
 | `setup`, `start-playsphere.bat` | Setup and start on Windows |
 
@@ -35,7 +36,7 @@ PlaySphere is **one** Laravel application. There is no second PHP server and no 
 
 ## Addresses
 
-Read from the running program on 29 December 2026: **96 routes, none twice**. The project prompt speaks of 80; the running program has 96.
+Read from the running program on 29 December 2026: **141 routes, none twice**: the 96 of the tables for player side, admin side and Laravel, 36 of Game Management, and 9 of the login with Google, Facebook and Apple.
 
 - `/admin` and `/dashboard` only lead to another page. `/{page}.html` leads old addresses to the new ones.
 - `/profile` is open for everyone: a guest sees the progress of their own browser, never data of an account.
@@ -150,6 +151,49 @@ Read from the running program on 29 December 2026: **96 routes, none twice**. Th
 | POST | `/admin/reviews/{article}/approve` | `ReviewController@approve` | Super Admin |
 | POST | `/admin/reviews/{article}/return` | `ReviewController@sendBack` | Super Admin |
 | GET | `/admin/submissions` | `SubmissionController` | Super Admin, Admin |
+
+### Game Management (36)
+
+Added on 29 December 2026. `/games` now goes through `GameController@library`.
+
+| Method | Address | Program part | Who |
+|---|---|---|---|
+| GET | `/admin/games` | `GameController@overview` | Administrator; `GamePolicy` decides |
+| POST | `/admin/games` | `GameController@store` | Super Admin, Admin |
+| GET | `/admin/games/activity` | `GameController@activity` | Administrator; `GamePolicy` decides |
+| GET | `/admin/games/all` | `GameController@index` | Administrator; `GamePolicy` decides |
+| GET | `/admin/games/categories` | `GameCategoryController@index` | Administrator; `GamePolicy` decides |
+| POST | `/admin/games/categories` | `GameCategoryController@store` | Super Admin, Admin |
+| GET | `/admin/games/categories/create` | `GameCategoryController@create` | Super Admin, Admin |
+| PUT, PATCH | `/admin/games/categories/{category}` | `GameCategoryController@update` | Super Admin, Admin |
+| DELETE | `/admin/games/categories/{category}` | `GameCategoryController@destroy` | Super Admin, Admin |
+| GET | `/admin/games/categories/{category}/edit` | `GameCategoryController@edit` | Super Admin, Admin |
+| GET | `/admin/games/create` | `GameController@create` | Administrator; `GamePolicy` decides |
+| GET | `/admin/games/uploads` | `GameVersionController@index` | Administrator; `GamePolicy` decides |
+| GET | `/admin/games/websites` | `GameProviderController@index` | Super Admin |
+| POST | `/admin/games/websites` | `GameProviderController@store` | Super Admin |
+| GET | `/admin/games/websites/create` | `GameProviderController@create` | Super Admin |
+| PUT, PATCH | `/admin/games/websites/{website}` | `GameProviderController@update` | Super Admin |
+| DELETE | `/admin/games/websites/{website}` | `GameProviderController@destroy` | Super Admin |
+| GET | `/admin/games/websites/{website}/edit` | `GameProviderController@edit` | Super Admin |
+| GET | `/admin/games/{game}` | `GameController@show` | Administrator; `GamePolicy` decides |
+| PUT | `/admin/games/{game}` | `GameController@update` | Administrator; `GamePolicy` decides |
+| DELETE | `/admin/games/{game}` | `GameController@destroy` | Administrator; `GamePolicy` decides |
+| PATCH | `/admin/games/{game}/archive` | `GameStepController@archive` | Administrator; `GamePolicy` decides |
+| PATCH | `/admin/games/{game}/draft` | `GameStepController@draft` | Administrator; `GamePolicy` decides |
+| GET | `/admin/games/{game}/edit` | `GameController@edit` | Administrator; `GamePolicy` decides |
+| GET | `/admin/games/{game}/image/{kind}` | `GameController@image` | Administrator; `GamePolicy` decides |
+| GET | `/admin/games/{game}/preview` | `GameStepController@preview` | Administrator; `GamePolicy` decides |
+| PATCH | `/admin/games/{game}/publish` | `GameStepController@publish` | Administrator; `GamePolicy` decides |
+| PATCH | `/admin/games/{game}/restore` | `GameStepController@restore` | Administrator; `GamePolicy` decides |
+| PATCH | `/admin/games/{game}/rewards` | `GameStepController@rewards` | Administrator; `GamePolicy` decides |
+| PATCH | `/admin/games/{game}/unpublish` | `GameStepController@unpublish` | Administrator; `GamePolicy` decides |
+| POST | `/admin/games/{game}/versions` | `GameVersionController@store` | Administrator; `GamePolicy` decides |
+| DELETE | `/admin/games/{game}/versions/{version}` | `GameVersionController@destroy` | Administrator; `GamePolicy` decides |
+| PATCH | `/admin/games/{game}/versions/{version}/activate` | `GameVersionController@activate` | Administrator; `GamePolicy` decides |
+| GET | `/game-files/{pass}/{path}` | `GameController@files` | Everyone with a valid signed address |
+| GET | `/games/{game}/play` | `GameController@play` | Everyone, published games only |
+| GET | `/games/{game}/{kind}` | `GameController@image` | Everyone, published games only |
 
 ### Laravel (1)
 

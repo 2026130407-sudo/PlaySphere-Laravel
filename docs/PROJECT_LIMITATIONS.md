@@ -14,7 +14,7 @@
 - Administrators cannot hide a post or block a player from the admin side. In the database, `users.is_active = 0` blocks an account.
 - Players cannot delete their account or download their data.
 - Players do not confirm their email address, and there is no second factor.
-- Only wellness articles are managed on the admin side, not games, challenges or badges.
+- Challenges, badges and characters cannot be managed on the admin side.
 - A Super Admin may approve an own article, because a group may have only one. The history shows it.
 
 ## Games
@@ -24,6 +24,15 @@
 - An experienced person can report a believable score without playing. The gain is limited, see [GAME_REWARD_RULES.md](GAME_REWARD_RULES.md).
 - Some games can be won in under 8 seconds. Such a win is not rewarded; the page says so.
 - Tables inside a game show made-up rivals and are labelled. The real leaderboard is on the Community page.
+
+**Uploaded and external games** ([guide](GAME_MANAGEMENT_GUIDE.md)):
+
+- They never give XP or points, because PlaySphere cannot check their results.
+- Uploaded games have no internet, no lasting high scores and no `eval`. Some games do not work under these rules.
+- They are separated from PlaySphere by the browser, not by a second domain.
+- PlaySphere cannot find out by itself whether an external website allows frames.
+- An unpublished built-in game leaves the library, but its file can still be opened with its direct address.
+- The daily limits are the same for all games.
 
 **Small repairs in the copies of 15 games.** The originals are unchanged; 9 games are identical.
 

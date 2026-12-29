@@ -6,6 +6,11 @@ use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\ArticlePdfController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GameCategoryController;
+use App\Http\Controllers\Admin\GameController;
+use App\Http\Controllers\Admin\GameProviderController;
+use App\Http\Controllers\Admin\GameStepController;
+use App\Http\Controllers\Admin\GameVersionController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\PasswordController;
@@ -47,6 +52,46 @@ Route::prefix('admin')->name('admin.')->middleware('private')->group(function ()
         Route::resource('articles', ArticleController::class)->whereNumber('article');
 
         Route::resource('categories', CategoryController::class)->whereNumber('category')->middleware('can:manage-categories');
+
+        // Game Management; who may do what with a game is checked by GamePolicy, the status by App\Services\Games\GameManager
+        Route::prefix('games')->name('games.')->middleware('can:view-games')->group(function () {
+            Route::controller(GameController::class)->group(function () {
+                Route::get('/', 'overview')->name('index');
+                Route::get('/all', 'index')->name('all');
+                Route::get('/activity', 'activity')->name('activity');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->middleware('can:manage-games')->name('store');
+            });
+            Route::get('/uploads', [GameVersionController::class, 'index'])->name('uploads');
+            Route::get('/categories', [GameCategoryController::class, 'index'])->name('categories.index');
+            Route::resource('categories', GameCategoryController::class)->except(['index', 'show'])->whereNumber('category')->middleware('can:manage-categories');
+            Route::resource('websites', GameProviderController::class)->except('show')->whereNumber('website')->middleware('can:manage-game-providers');
+
+            // a deleted game can still be looked at and restored
+            Route::prefix('{game}')->where(['game' => '[a-z0-9-]{1,40}', 'version' => '[0-9]{1,18}'])->group(function () {
+                Route::controller(GameController::class)->group(function () {
+                    Route::get('/', 'show')->withTrashed()->name('show');
+                    Route::get('/edit', 'edit')->name('edit');
+                    Route::put('/', 'update')->name('update');
+                    Route::delete('/', 'destroy')->name('destroy');
+                    Route::get('/image/{kind}', 'image')->withTrashed()->whereIn('kind', ['cover', 'picture'])->name('image');
+                });
+                Route::controller(GameStepController::class)->group(function () {
+                    Route::get('/preview', 'preview')->name('preview');
+                    Route::patch('/publish', 'publish')->name('publish');
+                    Route::patch('/unpublish', 'unpublish')->name('unpublish');
+                    Route::patch('/draft', 'draft')->name('draft');
+                    Route::patch('/archive', 'archive')->name('archive');
+                    Route::patch('/restore', 'restore')->withTrashed()->name('restore');
+                    Route::patch('/rewards', 'rewards')->name('rewards');
+                });
+                Route::controller(GameVersionController::class)->prefix('versions')->name('versions.')->scopeBindings()->group(function () {
+                    Route::post('/', 'store')->name('store');
+                    Route::patch('/{version}/activate', 'activate')->name('activate');
+                    Route::delete('/{version}', 'destroy')->name('destroy');
+                });
+            });
+        });
 
         // accounts: only for Super Admins; which account may be changed is checked by AdminPolicy
         Route::middleware('can:manage-admins')->group(function () {

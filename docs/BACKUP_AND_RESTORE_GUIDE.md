@@ -8,6 +8,7 @@ A backup contains email addresses and mood entries. Keep it private: not on GitH
 |---|---|
 | Accounts, progress, articles, log | Database `playsphere_laravel` |
 | Uploaded article pictures | `storage\app\private\article-images` |
+| Uploaded games and their pictures | `storage\app\private\games` |
 | Settings and passwords | `.env` |
 | Program | The project folder or its Git repository |
 
@@ -19,7 +20,7 @@ This only reads. It asks for the password of `root`:
 D:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysqldump.exe -u root -p --single-transaction --result-file=D:\laragon\www\PlaySphere-Backups\playsphere-laravel.sql playsphere_laravel
 ```
 
-An existing file with this name is overwritten, so put the date into the name. Then copy the folder with the pictures.
+An existing file with this name is overwritten, so put the date into the name. Then copy the two folders with the pictures and the games. Database and folders belong together: without its files, an uploaded game cannot be played.
 
 Make one before an update, before a presentation, and before every change of the database.
 

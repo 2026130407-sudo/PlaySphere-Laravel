@@ -67,12 +67,13 @@ async function pull(g){
 const pushAll=async last=>{if(user&&savesOk)await Promise.all(Object.keys(KEYS).map(g=>push(g,last)))};
 /* open a game with an account: load its save, and get a ticket that the server needs to accept a result */
 async function openGame(g){stopGame();playing=g;warned='';
- const [a,b]=await Promise.allSettled([call('game.open',{game:g}),savesOk?pull(g):null]);
+ const [a,b]=await Promise.allSettled([call('game.open',{game:g}),savesOk&&KEYS[g]?pull(g):null]);
+ if(playing===g&&!KEYS?.[g])return a.status==='fulfilled'?a.value.play:null; // uploaded and external games keep nothing in this browser
  if(playing===g){clearInterval(timer);timer=setInterval(()=>{push(g);push('_shared')},5000)}
  if(b.status==='rejected')tell('Your saved game could not be loaded from your account. This game uses the copy in this browser.');
  return a.status==='fulfilled'?a.value.play:null}
-function stopGame(){clearInterval(timer);const g=playing;playing=null;if(g)setTimeout(()=>{push(g);push('_shared')},400)}
-const leave=()=>{sendPrefs(true);if(playing){push(playing,true);push('_shared',true)}};
+function stopGame(){clearInterval(timer);const g=playing;playing=null;if(g&&KEYS?.[g])setTimeout(()=>{push(g);push('_shared')},400)}
+const leave=()=>{sendPrefs(true);if(playing&&KEYS?.[playing]){push(playing,true);push('_shared',true)}};
 if(user){addEventListener('pagehide',leave);document.addEventListener('visibilitychange',()=>{document.hidden?leave():refresh()})}
 
 /* ---------- settings and goals: sent shortly after the last change ---------- */

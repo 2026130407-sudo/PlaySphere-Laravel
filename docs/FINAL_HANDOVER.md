@@ -59,11 +59,11 @@ Every step and all commands: [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), [DA
 | First Super Admin | `php artisan admin:create-super`. You choose email and password; nothing is included in the project |
 | Other administrators | Super Admin > Administrators > **New account** |
 | Players | **Register** on the website. The two old accounts keep their passwords |
-| Roles | Super Admin: everything. Admin: own articles and categories. Moderator: reads only. See [ROLE_AND_PERMISSION_MATRIX.md](ROLE_AND_PERMISSION_MATRIX.md) |
+| Roles | Super Admin: everything. Admin: own articles, categories, preparing games. Moderator: reads only. See [ROLE_AND_PERMISSION_MATRIX.md](ROLE_AND_PERMISSION_MATRIX.md) |
 
 ## E. Tests
 
-- 299 automatic tests with 3,720 checks: all passed.
+- 427 automatic tests with 4,512 checks: all passed.
 - 18 of 24 games played to a win with a stored reward; 5 opened but not won; 1 gives no reward by design.
 - Not tested: real phones, screen reader, other browsers, online games for two, public server.
 - The setup in the owner's MySQL was checked: 32 tables, 2 old accounts with 278 equal values, limited rights, original database unchanged. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md).
@@ -77,6 +77,7 @@ Results: [TESTING_REPORT.md](TESTING_REPORT.md). Pictures: [TESTING_EVIDENCE_IND
 | Installing | [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
 | Submitting | [IMS566_REQUIREMENTS_MAPPING.md](IMS566_REQUIREMENTS_MAPPING.md), [PROJECT_REPORT.md](PROJECT_REPORT.md) and the Word file in `docs/report` |
 | Presenting | [DEMONSTRATION_GUIDE.md](DEMONSTRATION_GUIDE.md) |
+| Adding games | [GAME_MANAGEMENT_GUIDE.md](GAME_MANAGEMENT_GUIDE.md) |
 | Using | Manuals for [players](PLAYER_USER_MANUAL.md), [administrators](ADMIN_USER_MANUAL.md), [moderators](MODERATOR_USER_MANUAL.md) |
 | Understanding the program | [APPLICATION_STRUCTURE.md](APPLICATION_STRUCTURE.md), [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md), [DATABASE_ERD.md](DATABASE_ERD.md) |
 

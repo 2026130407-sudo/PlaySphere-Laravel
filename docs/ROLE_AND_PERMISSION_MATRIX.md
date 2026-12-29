@@ -14,6 +14,11 @@
 | Manage categories | Yes | Yes | No |
 | Reports and dashboard | All articles | Own articles | All except drafts |
 | Number and activity of players on the dashboard | Yes | No | No |
+| See games and their activity | Yes | Yes | Yes |
+| Add, upload, preview and edit games that are not published | Yes | Yes | No |
+| Manage game categories | Yes | Yes | No |
+| Publish, unpublish, archive, delete and restore games; edit published games | Yes | No | No |
+| Rewards of games, approved websites | Yes | No | No |
 | Export to PDF | What they may read | What they may read | What they may read |
 | Manage accounts | Yes | No | No |
 | Activity log | Everyone's | Own actions | Own actions |

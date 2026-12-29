@@ -75,8 +75,8 @@ class ActivityLogTest extends AdminTestCase
         $this->assertTrue(AdminActivityLog::get()->every(fn ($log) => $log->created_at->toDateTimeString() === '2026-12-28 10:00:00'));
         $this->assertSame('Exported the article list to PDF (1 article; Status: Draft)', AdminActivityLog::where('action', 'article.list-pdf')->value('description'));
         $this->assertSame('Changed the account of Mo: role (Moderator to Admin)', AdminActivityLog::where('action', 'admin.update')->value('description'));
-        // the test above covers every kind of action there is
-        $this->assertEqualsCanonicalizing(array_column(ActivityAction::cases(), 'value'), AdminActivityLog::pluck('action')->all());
+        // this covers every kind of action except those of Game Management, see GameTest and GamePackageTest
+        $this->assertEqualsCanonicalizing(array_diff(array_column(ActivityAction::cases(), 'value'), array_column(ActivityAction::games(), 'value')), AdminActivityLog::pluck('action')->all());
     }
 
     public function test_refused_actions_are_not_recorded(): void

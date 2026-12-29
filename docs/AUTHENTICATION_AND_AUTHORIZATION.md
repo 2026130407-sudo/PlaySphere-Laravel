@@ -68,9 +68,13 @@ Defined once in `app/Enums/RoleName.php`:
 | Manage categories | Yes | Yes | No |
 | Manage administrators | Yes | No | No |
 | View the whole activity log | Yes | No | No |
+| View games | Yes | Yes | Yes |
+| Manage games | Yes | Yes | No |
+| Publish games | Yes | No | No |
+| Manage approved websites | Yes | No | No |
 
 What this means for each page: [ROLE_AND_PERMISSION_MATRIX.md](ROLE_AND_PERMISSION_MATRIX.md).
 
 ## Tests
 
-`AccountTest`, `PageTest`, `ProfileTest`, `CommunityTest`, `SocialLoginTest` (player side); `LoginTest`, `RoleTest`, `AdminAccountTest`, `WorkflowTest`, `ReportTest` (admin side).
+`AccountTest`, `PageTest`, `ProfileTest`, `CommunityTest`, `SocialLoginTest` (player side); `LoginTest`, `RoleTest`, `AdminAccountTest`, `WorkflowTest`, `ReportTest`, `GameTest` (admin side).

@@ -16,6 +16,7 @@ How to use them is in the [Administrator Manual](ADMIN_USER_MANUAL.md) and the [
 | Notifications | `/admin/notifications` | All, own ones | `NotificationController` |
 | Reports | `/admin/reports` | All; numbers depend on the role | `ReportController`, `ArticleReports` |
 | PDF | Buttons in Articles, an article and Reports | All, what they may read | `ArticlePdfController`, `PdfFile` |
+| Game Management | `/admin/games` | All read; Super Admin and Admin prepare; Super Admin publishes | `Admin/Game*Controller`, `app/Services/Games`, see [guide](GAME_MANAGEMENT_GUIDE.md) |
 | Administrators | `/admin/admins` | Super Admin | `AdminController`, `AdminAccounts` |
 | Activity log | `/admin/activity-log` | Super Admin all, others their own | `ActivityLogController`, `ActivityLogger` |
 

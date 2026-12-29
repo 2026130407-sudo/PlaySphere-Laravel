@@ -8,7 +8,7 @@
 
 ## 1. Automatic tests
 
-**299 tests with 3,720 checks: all passed.** They run in a separate test database (`php artisan test`).
+**427 tests with 4,512 checks: all passed.** They run in a separate test database (`php artisan test`).
 
 | Player side | Tests | Admin side | Tests |
 |---|---|---|---|
@@ -18,9 +18,10 @@
 | SaveAndImportTest, LegacyImportTest | 8 + 4 | WorkflowTest, NotificationTest | 18 + 4 |
 | CommunityTest, LeaderboardTest | 8 + 5 | ActivityLogTest, CategoryTest | 6 + 6 |
 | PageTest, CatalogueTest | 13 + 7 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
-| SocialLoginTest | 41 | | |
+| SocialLoginTest | 41 | GameTest, GamePackageTest | 18 + 14 |
+| GameLibraryTest | 13 | | |
 
-The numbers count test functions. Some run several times with different data, which gives 299.
+The numbers count test functions. Some run several times with different data, which gives 427.
 
 ## 2. Games
 
@@ -105,6 +106,27 @@ On 29 December 2026 the running application was tested once more from outside, w
 | `composer audit`, `npm audit` | **Passed:** no known problems |
 | Page time with the start file | About 0.06 seconds in one measurement on this computer |
 | Another computer, public server, many visitors at once, professional security test | **Not tested** |
+
+### Test of Game Management
+
+Made on 29 December 2026 on a separate copy of the application with its own database. The game "Catch the Dots" and a second game that attacks on purpose were made for this test. Neither is in the real database.
+
+| Level | What | Result |
+|---|---|---|
+| Automatic tests | Rights of the three roles at every address, search, filters, pages, form, statuses, versions, rewards, log; 25 kinds of dangerous file names; links, passwords, damaged files, false sizes, ZIP bombs, limits | **Passed**, 128 new tests |
+| Browser: upload to play | Log in, form, real upload, refused file with PHP, preview, draft, publish, Game Library, five dots clicked with the mouse, unpublish, old link | **Passed** |
+| Browser: rewards | Played and with forged messages: 0 XP, 0 points, 0 completed games | **Passed** |
+| Browser: attacks from inside a game, while an administrator and a player were logged in | Cookies, storage, page around it, PlaySphere's data and admin pages, internet, pop-up, form, `eval`, camera, service worker | **Passed:** all refused, in the preview and for players |
+| Browser: the game sends its own frame to `/admin/games`, `/profile`, `/api/state` or another website | Not logged in there; the other website is blocked | **Passed** |
+| External game | A real https website that allows frames: shown. One that refuses: the frame stays empty and the page explains it | **Passed** |
+| Built-in games | All 24 start for a player without an error, and all 24 in the preview | **Passed** |
+| 18 pages at 320, 375, 414, 768, 1024 and 1440 pixels | Nothing too wide. Browser windows, not real phones | **Passed**, 108 views |
+| Dark and light theme of the player side | Library and player page looked at | **Passed** |
+| Migration | Undo and repeat on a database with data, also with the limited rights of the MySQL user: old values equal | **Passed** |
+| Older functions | Admin side 44, player side 30, interface 25 checks | **Passed** |
+| Large games near 50 MB, games made with Unity or Godot | | **Not tested** |
+
+Repaired during these tests: Sudoku had an empty board in the preview, because its inner page got no storage.
 
 ### Test of the login with Google, Facebook and Apple
 

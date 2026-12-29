@@ -13,9 +13,9 @@ class RoleTest extends AdminTestCase
     public static function roles(): array
     {
         return [
-            'Super Admin' => [RoleName::SuperAdmin, ['view-articles', 'write-articles', 'edit-all-articles', 'view-submissions', 'review-articles', 'manage-categories', 'manage-admins', 'view-all-logs']],
-            'Admin' => [RoleName::Admin, ['view-articles', 'write-articles', 'manage-categories']],
-            'Moderator' => [RoleName::Moderator, ['view-articles', 'view-submissions']],
+            'Super Admin' => [RoleName::SuperAdmin, ['view-articles', 'write-articles', 'edit-all-articles', 'view-submissions', 'review-articles', 'manage-categories', 'manage-admins', 'view-all-logs', 'view-games', 'manage-games', 'publish-games', 'manage-game-providers']],
+            'Admin' => [RoleName::Admin, ['view-articles', 'write-articles', 'manage-categories', 'view-games', 'manage-games']],
+            'Moderator' => [RoleName::Moderator, ['view-articles', 'view-submissions', 'view-games']],
         ];
     }
 

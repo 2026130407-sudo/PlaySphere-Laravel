@@ -29,6 +29,33 @@ enum ActivityAction: string
     case CategoryCreate = 'category.create';
     case CategoryUpdate = 'category.update';
     case CategoryDelete = 'category.delete';
+    case GameCreate = 'game.create';
+    case GameUpdate = 'game.update';
+    case GameUrl = 'game.url';
+    case GameUpload = 'game.upload';
+    case GameUploadRefused = 'game.upload-refused';
+    case GameVersion = 'game.version';
+    case GameVersionRemove = 'game.version-remove';
+    case GamePreview = 'game.preview';
+    case GameDraft = 'game.draft';
+    case GamePublish = 'game.publish';
+    case GameUnpublish = 'game.unpublish';
+    case GameArchive = 'game.archive';
+    case GameRestore = 'game.restore';
+    case GameDelete = 'game.delete';
+    case GameRewards = 'game.rewards';
+    case GameCategoryCreate = 'game-category.create';
+    case GameCategoryUpdate = 'game-category.update';
+    case GameCategoryDelete = 'game-category.delete';
+    case GameProviderCreate = 'game-provider.create';
+    case GameProviderUpdate = 'game-provider.update';
+    case GameProviderDelete = 'game-provider.delete';
+
+    /** The entries on the page "Game activity". */
+    public static function games(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $action) => str_starts_with($action->value, 'game')));
+    }
 
     public function label(): string
     {
@@ -57,6 +84,27 @@ enum ActivityAction: string
             self::CategoryCreate => 'Category created',
             self::CategoryUpdate => 'Category renamed',
             self::CategoryDelete => 'Category deleted',
+            self::GameCreate => 'Game created',
+            self::GameUpdate => 'Game edited',
+            self::GameUrl => 'Game address changed',
+            self::GameUpload => 'Game ZIP file accepted',
+            self::GameUploadRefused => 'Game ZIP file refused',
+            self::GameVersion => 'Game version activated',
+            self::GameVersionRemove => 'Game version deleted',
+            self::GamePreview => 'Game previewed',
+            self::GameDraft => 'Game saved as draft',
+            self::GamePublish => 'Game published',
+            self::GameUnpublish => 'Game unpublished',
+            self::GameArchive => 'Game archived',
+            self::GameRestore => 'Game restored',
+            self::GameDelete => 'Game deleted',
+            self::GameRewards => 'Game rewards changed',
+            self::GameCategoryCreate => 'Game category created',
+            self::GameCategoryUpdate => 'Game category renamed',
+            self::GameCategoryDelete => 'Game category deleted',
+            self::GameProviderCreate => 'Game website approved',
+            self::GameProviderUpdate => 'Game website changed',
+            self::GameProviderDelete => 'Game website removed',
         };
     }
 }

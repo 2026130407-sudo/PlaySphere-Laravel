@@ -1,10 +1,9 @@
-/* PlaySphere game catalogue: the 24 supplied games, each one real playable experience.
+/* PlaySphere game catalogue. BUILTIN: the 24 supplied games as they came with the website; database/data/catalogue.json has the same values.
    goal  = the exact event that counts as a verified completion (reported by games/ps-bridge.js)
    conn  = false when the game has no reliable completion event (plays fine, earns no reward)
    mp    = multiplayer note (only listed if the game really has it)
    cdn   = the game loads its UI/engine from a CDN, so it needs an internet connection        */
-const CATS=['Arcade','Puzzle','Strategy','Sports','Memory','Quiz','Casual'];
-const CATALOG=[
+const BUILTIN=[
  {id:'2048',t:'2048',c:'Puzzle',dur:'5-15 min',d:'Slide and merge numbered tiles on a 4x4 grid.',how:'Arrow keys or swipe.',goal:'Reach the 2048 tile',conn:true},
  {id:'ball-pool',t:'8-Ball Pool',c:'Sports',dur:'5-10 min',d:'Billiards against a bot: sink your group, then the 8-ball.',how:'Drag back from the cue ball to aim and set power, release to shoot.',goal:'Win a frame against the bot',conn:true,mp:'2P online (PeerJS)',cdn:'online'},
  {id:'bingo',t:'Bingo Neon',c:'Casual',dur:'5-10 min',d:'Solo bingo against AI callers with selectable winning patterns.',how:'Call balls with Space, dab numbers, press B to claim BINGO.',goal:'Claim a valid BINGO',conn:true,mp:'Room play (same browser)',cdn:true},
@@ -31,4 +30,10 @@ const CATALOG=[
  {id:'world-flags-quiz',t:'World Flags Quiz',c:'Quiz',dur:'3-6 min',d:'Name the country for each flag before the timer runs out.',how:'Click an answer or press 1-4.',goal:'Score 25 points in one run',conn:true,cdn:true}
 ];
 const HUE={Arcade:'#a855f7,#22d3ee',Puzzle:'#2563eb,#22d3ee',Strategy:'#7c3aed,#2563eb',Sports:'#0891b2,#22c55e',Memory:'#ec4899,#a855f7',Quiz:'#f59e0b,#ec4899',Casual:'#14b8a6,#2563eb'};
+/* The library itself comes from Game Management: PS_BOOT.games has every published game with its current title, category and cover.
+   Uploaded and external games are only there. "src" is their source and "conn" is never true for them. */
+const CATALOG=((window.PS_BOOT||{}).games||BUILTIN).map(g=>({cdn:(BUILTIN.find(b=>b.id===g.id)||{}).cdn,...g}));
+const CATS=[...new Set(['Arcade','Puzzle','Strategy','Sports','Memory','Quiz','Casual',...CATALOG.map(g=>g.c)])];
 const gameById=id=>CATALOG.find(g=>g.id===id);
+/* also for games in the history of a player that are not in the library any more */
+const gameTitle=id=>(gameById(id)||{t:((window.PS_BOOT||{}).formerGames||{})[id]||(BUILTIN.find(g=>g.id===id)||{t:id}).t}).t;

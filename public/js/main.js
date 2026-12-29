@@ -58,7 +58,7 @@ const PS={
     Every verified completion is recorded as a session (completed-games stat); only the first per game per day earns XP. */
  completeGame(id,m={}){this.sync();const k=`game:${id}:${this.today}`;let r='repeat';
   if(!this.has(k)){const n=this.d.ledger.filter(e=>e.day===this.today&&e.id.startsWith('game:')).length;
-   if(n>=GAME_DAILY_CAP)r='cap';else{this.award(k,'Completed '+(m.title||id),GAME_XP,GAME_PTS);r='reward'}}
+   if(n>=GAME_DAILY_CAP)r='cap';else{this.award(k,'Completed '+(m.title||id),m.xp??GAME_XP,m.pts??GAME_PTS);r='reward'}}
   this.d.sessions.push({game:id,day:this.today,ts:this.now(),score:m.score||0,secs:m.secs||0,r});this.save();this.fire();return r},
  /* A game was opened (statistic only: never rewarded). Re-opening the same game within 2 minutes is not counted again. */
  played(id){const p=this.d.plays=this.d.plays||[],l=p[p.length-1];if(l&&l.game===id&&this.now()-l.ts<12e4)return;p.push({game:id,day:this.today,ts:this.now()});if(p.length>500)p.splice(0,p.length-500);this.save();this.fire()},
@@ -137,9 +137,9 @@ function demoShow(n){const u=dmUser(n);if(!u)return;const D=document.createEleme
 const needLogin=()=>{if(PSA.on)return false;toast('Please log in to talk with other players.');return true};
 let gf='All',lbp='weekly',gs=0,gStart=0,cur=null;
 const put=(s,h)=>{const e=$(s);if(e)e.innerHTML=h};
-/* cover art of a game: public/assets/images/games/<game id>.webp, sources in docs/ARTWORK_ATTRIBUTION.md; the colours show until the picture is there */
-const gcover=g=>`<div class="cover" style="--h:${HUE[g.c]||"#a855f7,#22d3ee"}"><img src="${PSB}assets/images/games/${g.id}.webp" width="960" height="576" alt="${esc(g.t)} cover art" loading="lazy" decoding="async"></div>`;
-const gcard=g=>{if(!g)return"";return `<div class="card gm reveal">${gcover(g)}<div class="in"><h3>${g.t}</h3><p><span class="tag">${g.c}</span> ${g.mp?`<span class="tag">Multiplayer</span> `:""}${g.conn?`<span class="tag ok-t">Earns rewards</span>`:`<span class="tag demo">No rewards yet</span>`}</p><p class="muted">${g.d}</p><p class="muted">${g.dur}${g.cdn?" | needs internet":""}</p><a class="btn s" href="${PSB}games?play=${g.id}">Play</a></div></div>`};
+/* cover art of a game: the picture from Game Management, or public/assets/images/games/<game id>.webp, sources in docs/ARTWORK_ATTRIBUTION.md; the colours show until the picture is there */
+const gcover=g=>`<div class="cover" style="--h:${HUE[g.c]||"#a855f7,#22d3ee"}"><img src="${g.cover?esc(g.cover):`${PSB}assets/images/games/${g.id}.webp`}" width="960" height="576" alt="${esc(g.t)} cover art" loading="lazy" decoding="async"></div>`;
+const gcard=g=>{if(!g)return"";return `<div class="card gm reveal">${gcover(g)}<div class="in"><h3>${esc(g.t)}</h3><p><span class="tag">${esc(g.c)}</span> ${g.diff?`<span class="tag">${esc(g.diff)}</span> `:""}${g.mp?`<span class="tag">Multiplayer</span> `:""}${g.conn?`<span class="tag ok-t">Earns rewards</span>`:`<span class="tag demo">No rewards${g.src?'':' yet'}</span>`}</p><p class="muted">${esc(g.d)}</p><p class="muted">${esc(g.dur)}${g.cdn||g.src==='external'?" | needs internet":""}</p><a class="btn s" href="${PSB}games?play=${g.id}">Play</a></div></div>`};
 const ptxt=(q,p)=>`${p[0]} / ${p[1]}`;
 function renderAll(){
  if($('#featured')&&!$('#featured .gm')){ // the games never change: drawn once, so the covers do not flicker

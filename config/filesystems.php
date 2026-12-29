@@ -38,6 +38,15 @@ return [
             'report' => false,
         ],
 
+        // uploaded games and their pictures, see config/games.php; never inside the public folder
+        'games' => [
+            'driver' => 'local',
+            'root' => env('GAME_STORAGE_PATH') ?: storage_path('app/private/games'),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

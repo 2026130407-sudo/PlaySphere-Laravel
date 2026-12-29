@@ -24,25 +24,32 @@ class ArticleImages
 
     public function store(UploadedFile $file): string
     {
+        $path = self::FOLDER.'/'.Str::random(32).'.webp';
+        Storage::disk('local')->put($path, self::redraw($file, 'image', self::MAX_WIDTH));
+
+        return $path;
+    }
+
+    /** The picture as a new WebP file. $field is where an error message belongs. */
+    public static function redraw(UploadedFile $file, string $field, int $maxWidth): string
+    {
         $picture = @imagecreatefromstring($file->getContent());
 
         if (! $picture) {
-            throw ValidationException::withMessages(['image' => 'This picture is damaged or not supported. Choose another one.']);
+            throw ValidationException::withMessages([$field => 'This picture is damaged or not supported. Choose another one.']);
         }
 
         // photos of phones are often stored lying on their side with a note how to turn them
         $turn = [3 => 180, 6 => -90, 8 => 90][$file->getMimeType() === 'image/jpeg' ? (@exif_read_data($file->getPathname())['Orientation'] ?? 1) : 1] ?? 0;
         $picture = $turn ? imagerotate($picture, $turn, 0) : $picture;
         imagepalettetotruecolor($picture);
-        $picture = imagesx($picture) > self::MAX_WIDTH ? imagescale($picture, self::MAX_WIDTH) : $picture;
+        $picture = imagesx($picture) > $maxWidth ? imagescale($picture, $maxWidth) : $picture;
         imagesavealpha($picture, true);
 
         ob_start();
         imagewebp($picture, null, 85);
-        $path = self::FOLDER.'/'.Str::random(32).'.webp';
-        Storage::disk('local')->put($path, ob_get_clean());
 
-        return $path;
+        return ob_get_clean();
     }
 
     public function delete(?string $path): void

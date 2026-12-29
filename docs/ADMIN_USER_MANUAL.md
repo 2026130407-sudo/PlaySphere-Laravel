@@ -33,6 +33,8 @@
 
 **Categories:** Categories > **New category**, or edit and delete one. A category that has articles cannot be deleted.
 
+**Add a game:** Game Management > **Add new game** > choose the ZIP file and fill in the form > **Save game** > **Preview game**. A Super Admin publishes it. Everything about it: [Game Management Guide](GAME_MANAGEMENT_GUIDE.md).
+
 ## 3. Super Admin
 
 ![Dashboard of a Super Admin](screenshots/21-dashboard-super-admin.png)
@@ -51,6 +53,10 @@
 **Reports:** choose a report > set dates, status, category or author > **Filter** > **Export report to PDF**.
 
 ![Reports](screenshots/26-reports.png)
+
+**Games:** Game Management > open a game > **Preview game** > **Publish game**. There you also unpublish, archive, change rewards and go back to an earlier version.
+
+![Game Management](screenshots/40-game-management.png)
 
 **Accounts:** Administrators > **New account**. Give the first password to its owner privately. You can edit an account, reset its password (your own password is needed) or block it. After a reset, the person is logged out everywhere. A blocked person is logged out at once. You cannot block yourself.
 

@@ -23,9 +23,9 @@
 | `public/js`, `public/css` | Scripts and styles of the player side |
 | `public/arcade` | The 24 games |
 | `public/assets`, `resources/artwork-archive` | Pictures, see [ASSET_INVENTORY.md](ASSET_INVENTORY.md) |
-| `routes` | `player.php` and `admin.php` with every address; `apple.php` for the answer of Apple |
+| `routes` | `player.php` and `admin.php` with every address; `apple.php` for the answer of Apple, `game-files.php` for the files of uploaded games |
 | `setup`, `start-playsphere.bat` | Setup and start on Windows |
 | `tests` | Automatic tests |
 | `docs` | These documents |
 
-Size on 29 December 2026: 106 files with about 6,200 lines in `app`, 65 views, 105 routes, and 299 tests in about 4,500 lines.
+Size on 29 December 2026: 135 files with about 8,800 lines in `app`, 84 views, 141 routes, and 427 tests in about 5,500 lines.
