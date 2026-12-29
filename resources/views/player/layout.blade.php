@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="{{ App\Support\Page::file('css/style.css') }}">
 @yield('styles')
 <script>
-window.PSB={{ Js::from(App\Support\Page::base()) }};window.PS_BOOT={{ Js::from($boot) }};
+window.PSB={{ Js::from(App\Support\Page::base()) }};window.PS_BOOT={{ Js::from($boot) }};window.PS_ADMIN={{ Js::from(route('admin.home')) }};
 /* the chosen theme, before the first paint: from the account, or for a guest from this browser */
 (function(){var h=document.documentElement,b=window.PS_BOOT.state,s={};try{s=(b?b:JSON.parse(localStorage.getItem('ps_state2')||'{}')).set||{}}catch(e){}
 var t=s.theme||'dark';h.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(s.reduce)h.dataset.motion='reduce'})();

@@ -14,6 +14,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Js;
 use Tests\PlayerTestCase;
 
 class PageTest extends PlayerTestCase
@@ -48,6 +49,29 @@ class PageTest extends PlayerTestCase
                 $this->assertFileExists(public_path($file), "used on $page");
             }
         }
+    }
+
+    public function test_the_menu_leads_to_the_admin_login_but_opens_no_admin_page(): void
+    {
+        $menu = file_get_contents(public_path('js/layout.js'));
+        $this->assertSame(1, substr_count($menu, 'Admin Login'));
+        $this->assertStringContainsString('href="${safe(PS_ADMIN)}"', $menu);
+        $this->assertFileExists(public_path('assets/icons/shield-check.svg'));
+
+        // the address follows the domain of the site
+        $this->get('/')->assertSee('window.PS_ADMIN='.Js::from(route('admin.home')), false);
+        $this->get('https://play.example.test/')->assertSee('window.PS_ADMIN='.Js::from('https://play.example.test/admin'), false);
+
+        // guest and logged-in player: only the login form
+        foreach ([null, $this->player('Luna')] as $player) {
+            $player && $this->as($player);
+            $this->followingRedirects()->get('/admin')->assertOk()->assertSee(route('admin.login.store'), false);
+            $this->get('/admin/dashboard')->assertRedirect(route('admin.login'));
+            $this->get('/admin/admins')->assertRedirect(route('admin.login'));
+        }
+
+        // an administrator who is logged in goes on to the dashboard
+        $this->actingAs(Admin::factory()->create(), 'admin')->get('/admin')->assertRedirect(route('admin.dashboard'));
     }
 
     public function test_old_addresses_lead_to_the_new_ones(): void

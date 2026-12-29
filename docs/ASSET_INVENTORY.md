@@ -109,6 +109,7 @@ The 25 files of the games (24 games and one shared script) are in `public/arcade
 
 ## Pictures that were added
 
+- `public/assets/icons/shield-check.svg`: icon of the menu entry Admin Login, made for this project.
 - `public/assets/images/games`: the covers of the 24 games, WebP, together 1.1 MB. Before, the cards showed a symbol on a coloured area. Creators, sources and licences: [ARTWORK_ATTRIBUTION.md](ARTWORK_ATTRIBUTION.md).
 - `public/images/logo.svg`: the logo for the admin side, from the admin project.
 - `docs/screenshots`: pictures of the running application, taken with Google Chrome on 29 December 2026 with made-up accounts. `17-game-covers.webp` is an overview made from the 24 cover files.

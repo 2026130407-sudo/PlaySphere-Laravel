@@ -35,7 +35,7 @@ PHP 8.3, Laravel 13, MySQL 8 (32 tables), Blade, Bootstrap 5.3 on the admin side
 
 ## Tests
 
-`php artisan test` runs 248 automatic tests and uses only the database `playsphere_laravel_test`. Results: [testing report](docs/TESTING_REPORT.md), pictures: [evidence](docs/TESTING_EVIDENCE_INDEX.md).
+`php artisan test` runs 249 automatic tests and uses only the database `playsphere_laravel_test`. Results: [testing report](docs/TESTING_REPORT.md), pictures: [evidence](docs/TESTING_EVIDENCE_INDEX.md).
 
 ## Good to know
 

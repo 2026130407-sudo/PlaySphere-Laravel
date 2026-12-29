@@ -1,6 +1,6 @@
 # Administrator Manual
 
-**Address on this computer:** http://127.0.0.1:8001/admin. The pictures show made-up sample data.
+**Address on this computer:** http://127.0.0.1:8001/admin, or on the website: menu (☰) > **Admin Login**. The pictures show made-up sample data.
 
 ## 1. For everyone
 

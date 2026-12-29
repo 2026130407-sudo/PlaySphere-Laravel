@@ -56,7 +56,7 @@ Laravel also runs the player side: accounts, rewards, challenges, saved games, c
 | Search and data export | 4 | Articles, Reports, PDF |
 | User interface and responsiveness | 6 | Pictures in `docs/evidence` and `docs/screenshots` |
 | Navigation and usability | 4 | Manuals for players, administrators and moderators |
-| Code quality and framework | 4 | [APPLICATION_STRUCTURE.md](APPLICATION_STRUCTURE.md), [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md), 248 tests |
+| Code quality and framework | 4 | [APPLICATION_STRUCTURE.md](APPLICATION_STRUCTURE.md), [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md), 249 tests |
 | Report and user manual | 6 | [PROJECT_REPORT.md](PROJECT_REPORT.md) |
 | Presentation and teamwork | 6 | [DEMONSTRATION_GUIDE.md](DEMONSTRATION_GUIDE.md), [IMS566_PRESENTATION_GUIDE.md](IMS566_PRESENTATION_GUIDE.md) |
 

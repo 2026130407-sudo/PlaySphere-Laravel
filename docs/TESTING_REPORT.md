@@ -8,7 +8,7 @@
 
 ## 1. Automatic tests
 
-**248 tests with 3,177 checks: all passed.** They run in a separate test database (`php artisan test`).
+**249 tests with 3,196 checks: all passed.** They run in a separate test database (`php artisan test`).
 
 | Player side | Tests | Admin side | Tests |
 |---|---|---|---|
@@ -17,9 +17,9 @@
 | GameRewardTest, DailyRewardTest | 11 + 7 | ArticleImageTest, ArticleSearchTest | 4 + 3 |
 | SaveAndImportTest, LegacyImportTest | 8 + 4 | WorkflowTest, NotificationTest | 18 + 4 |
 | CommunityTest, LeaderboardTest | 8 + 5 | ActivityLogTest, CategoryTest | 6 + 6 |
-| PageTest, CatalogueTest | 12 + 7 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
+| PageTest, CatalogueTest | 13 + 7 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
 
-The numbers count test functions. Some run several times with different data, which gives 248.
+The numbers count test functions. Some run several times with different data, which gives 249.
 
 ## 2. Games
 
@@ -119,6 +119,17 @@ Made on 29 December 2026, after the 24 covers replaced the symbols. Everything t
 | New player: register, log in and out, avatar, game reward, mood, post, comment, 4 daily challenges, ledger, ranking, refused double claims | **Passed**, 30 of 30 checks |
 | Admin side: 3 roles, article from draft to publication, Wellness Articles, 3 kinds of PDF, forbidden pages | **Passed**, 44 of 44 |
 | Real phone or tablet | **Not tested**, only window sizes |
+
+### Test of the menu entry "Admin Login"
+
+Made on 29 December 2026 in a temporary database.
+
+| Test | Result |
+|---|---|
+| Six widths from 320 to 1440 pixels, dark and light: entry visible, nothing covered, no overflow, menu opens and closes | **Passed** |
+| Click as a guest and as a logged-in player, from five pages | **Passed:** the existing admin login form, no loop |
+| Wrong password; protected admin pages as a player | **Passed:** refused, back to the login form |
+| Super Admin logs in, uses the menu entry again, logs out | **Passed:** goes straight to the dashboard while logged in |
 
 ## 6. Faults found by testing and repaired
 

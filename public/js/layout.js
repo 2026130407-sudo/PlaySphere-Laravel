@@ -65,6 +65,9 @@ ${me?`<button class="ml" type="button" data-logout>
 <img class="mi" src="${PSB}assets/icons/star.svg" alt="">Rewards Vault</a>
 <a href="${PSB}about#contact" data-f="about" data-sec="contact">
 <img class="mi" src="${PSB}assets/icons/shield.svg" alt="">Contact Us</a>
+${window.PS_ADMIN?`<div class="mg">ADMINISTRATION</div>
+<a href="${safe(PS_ADMIN)}">
+<img class="mi" src="${PSB}assets/icons/shield-check.svg" alt=""><span>Admin Login<small>Access the administration panel</small></span></a>`:""}
 </aside>`;
 const FOOTER=`<footer>
 <div class="wrap">

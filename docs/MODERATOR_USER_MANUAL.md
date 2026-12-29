@@ -2,7 +2,7 @@
 
 A Moderator **reads and reports**. You can open articles, their history and the reports, but you cannot change, submit, approve or delete anything.
 
-**Address on this computer:** http://127.0.0.1:8001/admin. A Super Admin gives you the account.
+**Address on this computer:** http://127.0.0.1:8001/admin, or on the website: menu (☰) > **Admin Login**. A Super Admin gives you the account.
 
 ![Dashboard of a Moderator](screenshots/32-dashboard-moderator.png)
 

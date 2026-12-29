@@ -1,6 +1,6 @@
 Every automatic test, run on 29 December 2026 in six parallel parts against separate test databases.
 
-248 of 248 passed, 3177 checks.
+249 of 249 passed, 3196 checks.
 
 Admin\ActivityLogTest
   PASSED  every action is recorded once with person record and time
@@ -273,6 +273,7 @@ Player\LegacyImportTest
 Player\PageTest
   PASSED  every page opens for guests and players
   PASSED  local scripts styles and pictures on the pages exist
+  PASSED  the menu leads to the admin login but opens no admin page
   PASSED  old addresses lead to the new ones
   PASSED  only published articles exist for players
   PASSED  a new article appears after its approval and its text stays text
