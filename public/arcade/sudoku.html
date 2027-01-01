@@ -523,6 +523,8 @@ header { display: flex; align-items: center; justify-content: space-between; mar
 .instructions strong { color: var(--purple); }
 .overlay { position: fixed; inset: 0; background: rgba(31,20,45,.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
 .overlay.show { display: flex; }
+#sayNote { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 10px 16px; border-radius: 999px; background: #1f142d; color: white; font-size: 13px; font-weight: 700; opacity: 0; visibility: hidden; transition: opacity .2s; z-index: 9; pointer-events: none; }
+#sayNote.show { opacity: 1; visibility: visible; }
 .win-card { width: 100%; max-width: 350px; padding: 30px; text-align: center; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.15); }
 .win-star { font-size: 55px; margin-bottom: 10px; }
 .win-card h2 { color: var(--purple); margin-bottom: 8px; }
@@ -607,6 +609,7 @@ header { display: flex; align-items: center; justify-content: space-between; mar
     </aside>
 </div>
 </div>
+<div id="sayNote" role="status" aria-live="polite"></div>
 <div class="overlay" id="winOverlay">
     <div class="win-card">
         <div class="win-star">🏆 ⭐</div>
@@ -756,7 +759,7 @@ function enterNumber(num) {
         puzzle[row][col] = num; cell.textContent = num; cell.classList.add('error');
         playSound('wrong'); mistakes++; document.getElementById('mistakes').textContent = mistakes + ' / 3';
         updateStats();
-        if (mistakes >= 3) { clearInterval(timerInterval); alert('Three mistakes! Starting a new puzzle.'); startGame(); }
+        if (mistakes >= 3) { clearInterval(timerInterval); completed = true; showEnd('😕', 'Three mistakes', 'This puzzle is over. Take a breath and try a new one.', 'New Puzzle'); }
     }
 }
 
@@ -795,7 +798,23 @@ function checkWin() {
     const base = currentLevel === 'hard' ? 300 : currentLevel === 'medium' ? 200 : 100;
     const score = Math.max(50, base - mistakes * 25);
     parent.postMessage({ type: 'sudoku:win', score: score, level: currentLevel, seconds: seconds, mistakes: mistakes }, '*');
+    showEnd('🏆 ⭐', 'Congratulations!', 'You successfully completed the Sudoku puzzle!', 'Continue Playing');
+}
+
+function showEnd(icon, title, text, button) {
+    const card = document.querySelector('#winOverlay .win-card');
+    card.querySelector('.win-star').textContent = icon;
+    card.querySelector('h2').textContent = title;
+    card.querySelector('p').textContent = text;
+    document.getElementById('winButton').textContent = button;
     document.getElementById('winOverlay').classList.add('show');
+}
+
+/* short note that goes away by itself, so the game never stops for a browser window */
+function say(text) {
+    const note = document.getElementById('sayNote');
+    note.textContent = text; note.classList.add('show');
+    clearTimeout(say.timer); say.timer = setTimeout(() => note.classList.remove('show'), 2200);
 }
 
 function updateStars() {
@@ -827,18 +846,20 @@ document.getElementById('newGame').addEventListener('click', startGame);
 document.getElementById('erase').addEventListener('click', eraseCell);
 document.getElementById('erasePad').addEventListener('click', eraseCell);
 document.getElementById('check').addEventListener('click', () => {
-    if (!selected) { alert('Please select a cell first.'); return; }
+    if (!selected) { say('Please select a cell first.'); return; }
     const {row, col} = selected;
-    if (puzzle[row][col] === 0) alert('This cell is still empty.');
-    else if (puzzle[row][col] === solution[row][col]) alert('Correct number! ✓');
-    else alert('Incorrect number. Try again!');
+    if (puzzle[row][col] === 0) say('This cell is still empty.');
+    else if (puzzle[row][col] === solution[row][col]) say('Correct number! ✓');
+    else say('Incorrect number. Try again!');
 });
 document.getElementById('winButton').addEventListener('click', () => { document.getElementById('winOverlay').classList.remove('show'); startGame(); });
 document.addEventListener('keydown', event => {
-    if (completed || !selected) return;
+    if (completed) return;
+    if (!selected) { if (event.key.startsWith('Arrow')) { event.preventDefault(); selectCell(4, 4); } return; }
     if (event.key >= '1' && event.key <= '9') enterNumber(Number(event.key));
     if (event.key === 'Backspace' || event.key === 'Delete') eraseCell();
     if (event.key.startsWith('Arrow')) {
+        event.preventDefault();
         let {row, col} = selected;
         if (event.key === 'ArrowUp') row = Math.max(0, row - 1);
         if (event.key === 'ArrowDown') row = Math.min(8, row + 1);
