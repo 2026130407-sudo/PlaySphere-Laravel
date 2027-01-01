@@ -61,6 +61,17 @@ See [PLAYER_USER_MANUAL.md](PLAYER_USER_MANUAL.md), section 7.
 |---|---|
 | No email with the reset link | Without a mail account the link is written into `storage\logs\laravel.log`. See [MAIL_AND_CONTACT_GUIDE.md](MAIL_AND_CONTACT_GUIDE.md) |
 | A game stays empty | It loads parts from the internet. Check the connection |
+| A change is not visible in the browser | Press Ctrl + F5 once |
+| The phone cannot open the website | The normal start answers only on this computer. Follow [REAL_DEVICE_TEST_CHECKLIST.md](REAL_DEVICE_TEST_CHECKLIST.md), section 1. Both devices need the same Wi-Fi, and Windows must allow PHP in **private** networks |
+
+## Login with Google
+
+| Message or problem | What to do |
+|---|---|
+| Is everything filled in? | `php artisan google:check` tests the settings. It shows no secret |
+| "Access blocked" or error 403 at Google | The app is in the status **Testing**, and the address is not a test user. Google Cloud > Google Auth Platform > **Audience** > **Test users** > **Add users** |
+| "redirect_uri_mismatch" | Open the website with `http://127.0.0.1:8001`, not with `localhost` or a network address |
+| The button is not active | The settings are missing in `.env`, or `php artisan optimize:clear` is needed |
 
 ## Changes in `.env` or in the program are not visible
 
