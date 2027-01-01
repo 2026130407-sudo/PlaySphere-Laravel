@@ -692,7 +692,10 @@
         return copy;
       }
 
+      // Only one change of question may be waiting; Skip or New Run replaces it.
+      var nextTimer = null;
       function nextQuestion() {
+        clearTimeout(nextTimer);
         locked = false;
         timeLeft = 15;
         var pool = shuffle(FLAGS);
@@ -753,7 +756,7 @@
         persist();
         syncUI();
 
-        setTimeout(function () {
+        nextTimer = setTimeout(function () {
           if (lives <= 0) {
             document.getElementById("quizPrompt").textContent = "Game Over! Final Score: " + score + " — Press New Run";
           } else {
@@ -818,7 +821,7 @@
           sfx(180, 75, 0.2, "sawtooth");
           toast("Time's up! Flag: " + currentFlag.name);
           syncUI();
-          setTimeout(function () {
+          nextTimer = setTimeout(function () {
             if (lives <= 0) {
               document.getElementById("quizPrompt").textContent = "Game Over! Final Score: " + score + " — Press New Run";
             } else {
