@@ -206,6 +206,7 @@ PASSED: one article, the article list with a filter, and the four reports (summa
 | No emails are sent | Low for a local demonstration | NEEDS ATTENTION |
 | The contact form sends nothing and says so | Low | NEEDS ATTENTION |
 | Some games and the fonts need the internet | Low: games without internet are listed in the demonstration guide | NEEDS ATTENTION |
+| Origin of three article pictures (`game.jpg`, `healthy.jpg`, `mentalHealth.jpg`) not recorded, see [ARTWORK_ATTRIBUTION.md](ARTWORK_ATTRIBUTION.md) | Medium: the repository is public | NEEDS USER ACTION |
 | The repository has no licence | Low | NEEDS USER ACTION |
 
 ## 14. What the owner and the group do
@@ -214,7 +215,8 @@ PASSED: one article, the article list with a filter, and the four reports (summa
 2. Test on a real phone or tablet (section 7).
 3. Complete the yellow places in the Word draft: names, roles, contact, reflection, statement about AI. Do this only in the submitted file, **not in the public repository**.
 4. Compare the draft with the assignment sheet and your lecturer's rules about AI.
-5. Practise the demonstration once with [DEMONSTRATION_GUIDE.md](DEMONSTRATION_GUIDE.md).
+5. Write down where the three article pictures come from, or replace them.
+6. Practise the demonstration once with [DEMONSTRATION_GUIDE.md](DEMONSTRATION_GUIDE.md).
 
 ## 15. Readiness for IMS566
 
