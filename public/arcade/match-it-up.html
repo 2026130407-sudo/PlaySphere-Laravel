@@ -1001,7 +1001,7 @@ footer{text-align:center;color:#a28c9a;font-size:10px;font-weight:900;letter-spa
 (()=&gt;{
 const symbols=[&#x27;🍓&#x27;,&#x27;🍋&#x27;,&#x27;🍇&#x27;,&#x27;🍉&#x27;,&#x27;🍒&#x27;,&#x27;🥝&#x27;,&#x27;🍍&#x27;,&#x27;🍊&#x27;,&#x27;🫐&#x27;,&#x27;🥑&#x27;,&#x27;🍑&#x27;,&#x27;🥥&#x27;];
 const levels={easy:{pairs:6,cols:4},medium:{pairs:8,cols:4},hard:{pairs:12,cols:6}};
-let level=&#x27;easy&#x27;,deck=[],first=null,lock=false,matches=0,moves=0,seconds=0,timer=null,started=false,stars=0;
+let round=0,level=&#x27;easy&#x27;,deck=[],first=null,lock=false,matches=0,moves=0,seconds=0,timer=null,started=false,stars=0;
 const $=id=&gt;document.getElementById(id);
 const board=$(&#x27;gameBoard&#x27;);
 function timeText(){return String(Math.floor(seconds/60)).padStart(2,&#x27;0&#x27;)+&#x27;:&#x27;+String(seconds%60).padStart(2,&#x27;0&#x27;)}
@@ -1010,7 +1010,7 @@ function startTimer(){if(timer)return;timer=setInterval(()=&gt;{seconds++;$(&#x2
 function update(){ $(&#x27;moves&#x27;).textContent=moves;$(&#x27;matched&#x27;).textContent=matches+&#x27;/&#x27;+levels[level].pairs;$(&#x27;stars&#x27;).textContent=stars;$(&#x27;timer&#x27;).textContent=timeText()}
 function shuffle(a){for(let i=a.length-1;i&gt;0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function begin(next=level){
- level=next;stopTimer();seconds=0;moves=0;matches=0;stars=0;first=null;lock=false;started=false;
+ level=next;stopTimer();seconds=0;moves=0;matches=0;stars=0;first=null;lock=false;round++;started=false;
  const cfg=levels[level];$(&#x27;levelDescription&#x27;).textContent=&#x27;Match all &#x27;+cfg.pairs+&#x27; pairs to win!&#x27;;$(&#x27;winModal&#x27;).classList.remove(&#x27;show&#x27;);
  document.querySelectorAll(&#x27;.level-btn&#x27;).forEach(b=&gt;b.classList.toggle(&#x27;active&#x27;,b.dataset.level===level));
  board.style.gridTemplateColumns=`repeat(${cfg.cols},minmax(0,1fr))`;
@@ -1029,7 +1029,7 @@ function flip(card){
   one.classList.add(&#x27;matched&#x27;);second.classList.add(&#x27;matched&#x27;);one.disabled=true;second.disabled=true;matches++;
   if(matches===levels[level].pairs)finish();else update();
  }else{
-  lock=true;update();setTimeout(()=&gt;{[one,second].forEach(c=&gt;{c.classList.remove(&#x27;flipped&#x27;);c.textContent=&#x27;✦&#x27;;c.setAttribute(&#x27;aria-label&#x27;,&#x27;Hidden card&#x27;)});lock=false},850)
+  lock=true;update();const mine=round;setTimeout(()=&gt;{if(mine!==round)return;[one,second].forEach(c=&gt;{c.classList.remove(&#x27;flipped&#x27;);c.textContent=&#x27;✦&#x27;;c.setAttribute(&#x27;aria-label&#x27;,&#x27;Hidden card&#x27;)});lock=false},850)
  }
 }
 function finish(){
