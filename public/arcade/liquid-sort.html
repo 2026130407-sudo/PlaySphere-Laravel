@@ -94,44 +94,44 @@ function addHubPoints(points){
 function levelConfig(){const colours=Math.min(3+Math.floor((level-1)/2),Math.min(COLORS.length,12));return {colours,extras:level<3?2:level<7?3:4};}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function makePuzzle(){
- const cfg=levelConfig(), solved=Array.from({length:cfg.colours},(_,i)=>Array(CAP).fill(COLORS[i]));
- // Start from a solved board and make many legal pours. This keeps every puzzle solvable,
- // while deliberately creating at least one visibly mixed-up jar.
- const scrambleMoves=90 + level*32;
+ // Deal all layers at random into the coloured tubes and leave the extra tubes empty. Any layer may be
+ // poured onto any colour, so with two or more empty tubes every deal can be solved.
+ const cfg=levelConfig(), layers=Array.from({length:cfg.colours*CAP},(_,i)=>COLORS[i%cfg.colours]);
  let state;
- let attempts=0;
  do {
-  state=solved.map(t=>t.slice()).concat(Array.from({length:cfg.extras},()=>[]));
-  let previous=-1;
-  for(let n=0;n<scrambleMoves;n++){
-   const choices=[];
-   for(let a=0;a<state.length;a++){
-    if(!state[a].length) continue;
-    for(let b=0;b<state.length;b++){
-     if(a===b || state[b].length>=CAP) continue;
-     const sameTop=!state[b].length || state[b][state[b].length-1]===state[a][state[a].length-1];
-     if(sameTop && !(a===previous && state[b].length===0)) choices.push([a,b]);
-    }
+  shuffle(layers);
+  state=Array.from({length:cfg.colours},(_,i)=>layers.slice(i*CAP,(i+1)*CAP));
+ } while(state.some(t=>new Set(t).size<2));
+ return state.concat(Array.from({length:cfg.extras},()=>[]));
+}
+// How far a board is from sorted: layers above a foreign colour move twice, a second tube of a colour moves over.
+function disorder(T){
+ let n=0;const home={};
+ for(const t of T){if(!t.length)continue;let k=1;while(k<t.length&&t[k]===t[0])k++;n+=2*(t.length-k);const c=t[0];if(home[c]!==undefined){n+=Math.min(home[c],k);home[c]=Math.max(home[c],k);}else home[c]=k;}
+ return n;
+}
+// Looks ahead for a way to the sorted board and returns its first pour.
+function findPour(){
+ const key=T=>T.map(t=>t.join()).sort().join('|'), seen=new Set([key(tubes)]);
+ let beam=[{T:tubes,first:null}];
+ for(let depth=0;depth<120&&beam.length;depth++){
+  const next=[];
+  for(const {T,first} of beam)for(let a=0;a<T.length;a++){
+   if(!T[a].length)continue;
+   let emptyTried=false;
+   for(let b=0;b<T.length;b++){
+    if(a===b||T[b].length>=CAP)continue;
+    if(!T[b].length){if(emptyTried||T[a].length===1)continue;emptyTried=true;}
+    const N=T.slice();N[a]=T[a].slice(0,-1);N[b]=[...T[b],T[a][T[a].length-1]];
+    const k=key(N);if(seen.has(k))continue;seen.add(k);
+    const pour=first||[a,b], left=disorder(N);
+    if(left===0&&N.every(t=>!t.length||t.length===CAP))return pour;
+    next.push({T:N,first:pour,left});
    }
-   if(!choices.length) break;
-   const [a,b]=choices[Math.floor(Math.random()*choices.length)];
-   const colour=state[a][state[a].length-1];
-   let count=0;
-   // Move a small amount at a time to break up colour groups across jars.
-   const maxPour=1;
-   while(state[a].length && state[a][state[a].length-1]===colour &&
-         state[b].length<CAP && count<maxPour){
-    state[b].push(state[a].pop());
-    count++;
-   }
-   previous=b;
   }
-  attempts++;
- } while(
-  attempts<18 &&
-  !state.some(t=>t.length>1 && t.some(c=>c!==t[0]))
- );
- return state;
+  next.sort((x,y)=>x.left-y.left);beam=next.slice(0,24);
+ }
+ return null;
 }
 function newLevel(){tubes=makePuzzle();selected=-1;moves=0;history=[];started=true;levelWon=false;awarded=false;$('message').textContent='Tap a tube to pick it up, then tap another tube to pour.';$('nextBtn').style.display='none';$('modal').classList.remove('show');render();updateMeta();}
 function render(){
@@ -177,8 +177,7 @@ function restart(){if(!started){newLevel();return;}tubes=makePuzzle();selected=-
 function undo(){if(!history.length||levelWon)return;tubes=history.pop();selected=-1;moves=Math.max(0,moves-1);$('message').textContent='Last move undone.';render();}
 function hint(){
  if(levelWon)return;
- let found=null;
- for(let a=0;a<tubes.length&&!found;a++)if(tubes[a].length){for(let b=0;b<tubes.length;b++)if(a!==b&&tubes[b].length<CAP){found=[a,b];break;}}
+ const found=findPour();
  if(!found){toast('No available pour right now. Try undo or restart.');return;}
  selected=found[0];render();$('tubes').children[found[1]].classList.add('hint');$('message').textContent=`Try pouring Tube ${found[0]+1} into Tube ${found[1]+1}.`;clearTimeout(hintTimer);hintTimer=setTimeout(()=>{document.querySelectorAll('.tube').forEach(x=>x.classList.remove('hint'));},1600);
 }

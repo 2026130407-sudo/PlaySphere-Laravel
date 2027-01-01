@@ -2,7 +2,7 @@
    Rewards come only from PS.completeGame(), fed by validated messages from arcade/ps-bridge.js.
    With an account the server gives every opened game a ticket and decides about the reward itself. */
 (()=>{
- const lib=$('#lib'),fr=$('#gframe'),MIN_SECS=8,GAP_SECS=60,BUILD='20270102g'; // BUILD: change it whenever a game file changes, so browsers fetch the new copy
+ const lib=$('#lib'),fr=$('#gframe'),MIN_SECS=8,GAP_SECS=60,BUILD='20270102h'; // BUILD: change it whenever a game file changes, so browsers fetch the new copy
  let cat='All',q='',cur=null,loadedAt=0,seen=new Set(),loadId=0,ticket=null,ev=0;
  $('#rewardInfo').textContent=`+${GAME_XP} XP and +${GAME_PTS} PTS, once per game per day (max ${GAME_DAILY_CAP} rewarded games a day).`;
 
