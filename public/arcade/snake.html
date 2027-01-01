@@ -631,13 +631,17 @@
         <div class="game-action-bar">
           <div class="game-title-meta">
             <h2>SNAKE RUSH — Night Market Snack Runner</h2>
-            <span>Arrow keys / WASD / Swipe to steer • Space or Shift for Turbo Dash • Feast on snacks to grow</span>
+            <span>Arrow keys / WASD / Swipe to steer • Space or Shift for Turbo Dash • P to pause • Feast on snacks to grow</span>
           </div>
 
           <div class="action-buttons">
             <button type="button" class="tool-btn" id="restartRunBtn" title="Start New Run">
               <span>↻</span>
               <span>New Run</span>
+            </button>
+            <button type="button" class="tool-btn" id="pauseRunBtn" title="Pause or go on (P)">
+              <span aria-hidden="true">⏸</span>
+              <span id="pauseRunLabel">Pause</span>
             </button>
             <button type="button" class="tool-btn active" id="soundToggleBtn" title="Toggle Sound">
               <span id="soundIcon">🔊</span>
@@ -1271,13 +1275,16 @@
 
         spawnSnack();
         state = "PLAYING";
+        setPaused(false);
         saved.runsPlayed += 1;
         saveStats(saved);
         syncUI();
       }
 
       // Unified direction handler supporting string names ("UP", "DOWN", "LEFT", "RIGHT") or numeric codes
+      var overAt = 0;
       function setDirection(directionInput) {
+        if (paused) setPaused(false);
         var vec = null;
         if (typeof directionInput === "string") {
           var upper = directionInput.toUpperCase();
@@ -1315,12 +1322,14 @@
       }
 
       function triggerTurboDash() {
+        if (paused) { setPaused(false); return; }
         if (state === "MENU") {
           startRun();
           return;
         }
         if (state === "GAMEOVER") {
-          startRun();
+          // A key pressed right after the crash must not skip the result.
+          if (performance.now() - overAt >= 700) startRun();
           return;
         }
         if (dashEnergy >= 25) {
@@ -1335,6 +1344,7 @@
       function endRun() {
         if (state === "GAMEOVER") return;
         state = "GAMEOVER";
+        overAt = performance.now();
         isDashing = false;
         shakeFrames = 14;
         SoundFX.crash();
@@ -1740,11 +1750,56 @@
         ctx.restore();
       }
 
-      function loop() {
-        update();
+      // 60 game steps a second on every screen, whether it refreshes 30, 60 or 144 times a second.
+      var STEP_MS = 1000 / 60, lastFrameAt = 0, owedMs = 0;
+      var paused = false;
+
+      function setPaused(on) {
+        if (on && state !== "PLAYING") return;
+        paused = on;
+        owedMs = 0;
+        document.getElementById("pauseRunLabel").textContent = on ? "Resume" : "Pause";
+      }
+
+      function drawPaused() {
+        ctx.save();
+        ctx.fillStyle = "rgba(9, 11, 18, 0.68)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "900 34px Inter, sans-serif";
+        ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2 - 8);
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "700 16px Inter, sans-serif";
+        ctx.fillText("Press P or tap here to go on", canvas.width / 2, canvas.height / 2 + 28);
+        ctx.restore();
+      }
+
+      function loop(now) {
+        var passed = lastFrameAt ? Math.min(100, now - lastFrameAt) : STEP_MS;
+        lastFrameAt = now;
+        if (!paused) {
+          owedMs += Math.abs(passed - STEP_MS) < 2 ? STEP_MS : passed;
+          while (owedMs >= STEP_MS - 0.01) {
+            owedMs -= STEP_MS;
+            update();
+          }
+        }
         render();
+        if (paused) drawPaused();
         window.requestAnimationFrame(loop);
       }
+
+      document.getElementById("pauseRunBtn").addEventListener("click", function () {
+        setPaused(!paused);
+        this.blur();
+      });
+      window.addEventListener("keydown", function (e) {
+        if ((e.key === "p" || e.key === "P") && !e.repeat) setPaused(!paused);
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) setPaused(true);
+      });
 
       // Keyboard controls (Arrows, WASD, Space/Shift for Turbo Dash, Enter to restart)
       window.addEventListener("keydown", function (e) {
@@ -1789,8 +1844,8 @@
         touchStartY = e.clientY;
         swipedDuringTouch = false;
 
-        if (state === "MENU" || state === "GAMEOVER") {
-          startRun();
+        if (paused || state === "MENU" || state === "GAMEOVER") {
+          triggerTurboDash();
           swipedDuringTouch = true;
         }
       });
