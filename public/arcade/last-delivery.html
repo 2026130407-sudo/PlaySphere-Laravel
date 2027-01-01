@@ -525,7 +525,10 @@ button{pointer-events:auto;border:0;border-radius:999px;background:linear-gradie
 button:active{transform:translateY(2px)}
 .hint{font-size:11px;line-height:1.7;color:#f1cdbb;margin-top:17px}
 .hidden{display:none!important}
-#mobileHint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.12em;color:#fff0d4a8;pointer-events:none;display:none}
+#mobileHint{position:fixed;bottom:62px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.12em;color:#fff0d4a8;pointer-events:none;display:none}
+#pausedNote{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#2c203b99;color:#fff0ce;font-weight:900;font-size:34px;letter-spacing:.12em;pointer-events:none}
+#pausedNote small{font-size:12px}
+#pauseToggle{position:fixed;left:14px;bottom:14px;pointer-events:auto;min-width:0;padding:10px 13px;font-size:11px;background:#2c203bd9;color:#fff0d6;border:1px solid #ffffff30;box-shadow:none}
 #soundToggle{position:fixed;right:14px;bottom:14px;pointer-events:auto;min-width:0;padding:10px 13px;font-size:11px;background:#2c203bd9;color:#fff0d6;border:1px solid #ffffff30;box-shadow:none}
 @media (min-width:800px){#hud{padding:18px 24px}.pill{font-size:13px}.pill strong{font-size:20px}}
 </style>
@@ -543,14 +546,16 @@ button:active{transform:translateY(2px)}
   <div id="centerToast">PARCEL +1</div>
 </div>
 <div id="mobileHint">← SWIPE TO MOVE · ↑ JUMP · ↓ SLIDE →</div>
+<div id="pausedNote" class="hidden">PAUSED<br><small>PRESS P OR THE BUTTON TO GO ON</small></div>
+<button id="pauseToggle" class="hidden">❚❚ PAUSE</button>
 <button id="soundToggle" class="hidden">♫ SOUND ON</button>
 <div id="start" class="overlay">
   <div class="panel">
     <div class="eyebrow">ONE PACKAGE. ONE LAST RUN.</div>
     <h1>LAST<br>DELIVERY</h1>
     <p class="subtitle">The sun is setting. The clock tower is waiting. Make this delivery count.</p>
-    <button id="startBtn">SWIPE TO RUN</button>
-    <div class="hint">← → CHANGE LANES &nbsp; · &nbsp; ↑ JUMP &nbsp; · &nbsp; ↓ SLIDE<br>DESKTOP: USE THE ARROW KEYS</div>
+    <button id="startBtn">START THE RUN</button>
+    <div class="hint">← → CHANGE LANES &nbsp; · &nbsp; ↑ JUMP &nbsp; · &nbsp; ↓ SLIDE<br>SWIPE OR USE THE ARROW KEYS &nbsp; · &nbsp; P TO PAUSE</div>
   </div>
 </div>
 <div id="end" class="overlay hidden">
@@ -666,11 +671,13 @@ function spawnObstacle(lane,z,type){
   box(g,1.25,.78,1.1,type==='vent'?mats.metal:mat(0x8b9699),0,.39,0);
   for(let i=-2;i<=2;i++)box(g,.08,.52,.08,mats.dark,i*.2,.4,.57,false);
  }else if(type==='slide'){
-  box(g,5.5,.12,.12,mats.dark,0,3.05,0);
-  for(let i=-1;i<=1;i++){const cloth=box(g,.75,.95,.08,mat(i===1?0xd97b66:0xe8c6a0),i*1.35,2.52,0,false);cloth.rotation.z=.05}
+  box(g,2.3,.12,.12,mats.dark,0,3.05,0);
+  for(let i=-1;i<=1;i++){const cloth=box(g,.64,1.25,.08,mat(i===1?0xd97b66:0xe8c6a0),i*.74,2.38,0,false);cloth.rotation.z=.05}
+  for(const x of [-1.12,1.12])box(g,.09,3.05,.09,mats.dark,x,1.52,0);
  }else{
   box(g,2.2,.12,.16,mat(0xffc16c),0,.04,0,false);
   box(g,2.2,.12,.16,mat(0x51313e),0,.04,-3.6,false);
+  box(g,2.2,.05,3.44,mat(0x201b2b),0,.02,-1.8,false);
   g.userData.gap=true;
  }
  obstacles.push({mesh:g,lane,type,passed:false});
@@ -684,13 +691,15 @@ function spawnParcel(lane,z){
  const halo=new THREE.Mesh(new THREE.SphereGeometry(.65,12,12),new THREE.MeshBasicMaterial({color:0xffc36e,transparent:true,opacity:.13,depthWrite:false}));g.add(halo);
  parcels.push({mesh:g,lane,collected:false,baseY:1.25});
 }
-let patternIndex=0;
+let patternIndex=0,lastRowFull=false;
 function spawnRow(z){
  const stretch=progressDistance<480?0:progressDistance<1050?1:2;
  const choices=stretch===0?['vent','ac','slide']:stretch===1?['vent','ac','slide','gap']:['vent','ac','slide','gap'];
  const r=patternIndex++;
  let lanes=[0,1,2].sort(()=>Math.random()-.5);
- const count=stretch===0?1:stretch===1?(Math.random()<.55?2:1):(Math.random()<.78?2:3);
+ let count=stretch===0?1:stretch===1?(Math.random()<.55?2:1):(Math.random()<.78?2:3);
+ if(count===3&&lastRowFull)count=2;
+ lastRowFull=count===3;
  for(let i=0;i<count;i++){
   const lane=lanes[i], type=choices[Math.floor(Math.random()*choices.length)];
   spawnObstacle(lane,z-(i%2)*1.4,type);
@@ -700,24 +709,14 @@ function spawnRow(z){
  if(Math.random()<.35)spawnParcel((safe+1)%3,z-9);
 }
 
-const gapTiles=[];
-function addGapVisual(lane,z){
- const g=new THREE.Group();g.position.set(laneX[lane],.005,z);world.add(g);
- box(g,2.55,.08,5.1,mat(0x201b2b),0,0,0,false);
- box(g,2.55,.16,.18,mats.roof2,0,.08,-2.55,false);
- gapTiles.push(g);
-}
-for(let i=0;i<8;i++){
- const lane=(i*7+1)%3;const z=-95-i*23;addGapVisual(lane,z);
- spawnObstacle(lane,z+2.5,'gap');
-}
-
+// The houses beside the roof pass by together with it.
+const sideGroup=new THREE.Group();world.add(sideGroup);
 for(let i=0;i<18;i++){
- const z=-15-i*12;
+ const g=new THREE.Group();g.position.z=-15-i*12;sideGroup.add(g);
  for(const side of [-1,1]){
   const x=side*(7+Math.random()*3);
-  box(world,5,2+Math.random()*5,7,mat([0x80545a,0x9a5c54,0x604655][i%3]),x,1,z,false);
-  if(i%3===0)box(world,1.1,4,1.1,mats.brick,x,4,z,false);
+  box(g,5,2+Math.random()*5,7,mat([0x80545a,0x9a5c54,0x604655][i%3]),x,1,0,false);
+  if(i%3===0)box(g,1.1,4,1.1,mats.brick,x,4,0,false);
  }
 }
 
@@ -746,7 +745,7 @@ function startMusic(){
  if(!audioCtx||musicTimer)return;
  const notes=[110,146.83,164.81,220,164.81,146.83,130.81,164.81];
  musicTimer=setInterval(()=>{
-  if(state!=='running')return;
+  if(state!=='running'||paused)return;
   const n=notes[musicStep%notes.length],t=audioCtx.currentTime;
   tone(n,.24,'triangle',.07);tone(n*2,.16,'sine',.035,.02);
   if(musicStep%4===0)tone(55,.18,'sine',.08);
@@ -754,10 +753,10 @@ function startMusic(){
  },230);
 }
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
-function setState(s){state=s;$('hud').style.display=s==='running'?'block':'none';$('mobileHint').style.display=s==='running'&&innerWidth<700?'block':'none';$('soundToggle').classList.toggle('hidden',s!=='running')}
+function setState(s){state=s;$('hud').style.display=s==='running'?'block':'none';$('mobileHint').style.display=s==='running'&&innerWidth<700?'block':'none';$('soundToggle').classList.toggle('hidden',s!=='running');$('pauseToggle').classList.toggle('hidden',s!=='running')}
 function resetGame(){
  obstacles.forEach(o=>obstacleGroup.remove(o.mesh));parcels.forEach(p=>parcelGroup.remove(p.mesh));obstacles.length=0;parcels.length=0;
- lane=1;score=0;elapsed=0;progressDistance=0;speed=17;jumpT=0;slideT=0;patternIndex=0;lastSpawn=-48;spawnDistance=0;
+ lane=1;score=0;elapsed=0;progressDistance=0;speed=17;jumpT=0;slideT=0;patternIndex=0;lastRowFull=false;setPaused(false);lastSpawn=-48;spawnDistance=0;
  player.position.x=0;player.position.y=0;body.position.y=0;
  for(let i=0;i<13;i++)spawnRow(-35-i*13);
  $('parcels').textContent='00';$('progress').style.width='0%';$('stretch').textContent='01 / 03';$('timer').textContent='01:15';
@@ -765,22 +764,32 @@ function resetGame(){
 function startGame(){initAudio();if(audioCtx.state==='suspended')audioCtx.resume();resetGame();$('start').classList.add('hidden');$('end').classList.add('hidden');setState('running');startMusic();clock.start()}
 function endGame(win){
  if(state!=='running')return;
- setState(win?'won':'lost');stopMusic();
+ setState(win?'won':'lost');stopMusic();endedAt=performance.now();
  if(win){sfx('bells');$('endEyebrow').textContent='DELIVERY COMPLETE';$('endTitle').innerHTML='RIGHT<br>ON TIME';$('endText').textContent='The bells ring over the rooftops. One last delivery, made.'}
  else{$('endEyebrow').textContent='THE SUN SETS';$('endTitle').innerHTML='DELIVERY<br>FAILED';$('endText').textContent='The rooftops got the better of this run. The next delivery is yours.'}
  $('finalScore').textContent=String(score).padStart(2,'0');$('end').classList.remove('hidden');
  parent.postMessage({type:'runrun:end',score:score,won:win},'*');
 }
+let paused=false,endedAt=0;
+function setPaused(on){
+ paused=on&&state==='running';
+ $('pauseToggle').textContent=paused?'▶ GO ON':'❚❚ PAUSE';$('pausedNote').classList.toggle('hidden',!paused);
+}
+// Enter or Space also starts; not right after a fall, so the result can be read
+function startByKey(){if(state!=='running'&&performance.now()-endedAt>700)startGame()}
 function act(a){
  if(state!=='running')return;
+ if(paused){setPaused(false);return}
  if(a==='left')lane=Math.max(0,lane-1);
  if(a==='right')lane=Math.min(2,lane+1);
- if(a==='jump'&&jumpT<=0&&slideT<=0){jumpT=.78;sfx('jump')}
- if(a==='slide'&&slideT<=0&&jumpT<=0){slideT=.72;sfx('whoosh')}
+ if(a==='jump'&&jumpT<=0){slideT=0;jumpT=.78;sfx('jump')}
+ if(a==='slide'&&slideT<=0){jumpT=0;slideT=.72;sfx('whoosh')}
  if(a==='left'||a==='right')sfx('whoosh');
 }
 addEventListener('keydown',e=>{
  const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'slide',' ':'jump'};
+ if((e.key==='p'||e.key==='P'||e.key==='Escape')&&!e.repeat&&state==='running'){e.preventDefault();setPaused(!paused);return}
+ if((e.key==='Enter'||e.key===' ')&&state!=='running'){e.preventDefault();startByKey();return}
  if(map[e.key]){e.preventDefault();act(map[e.key])}
 });
 let touchStart=null;
@@ -790,7 +799,9 @@ renderer.domElement.addEventListener('touchend',e=>{
  if(Math.max(Math.abs(dx),Math.abs(dy))>24){if(Math.abs(dx)>Math.abs(dy))act(dx>0?'right':'left');else act(dy<0?'jump':'slide')}
  touchStart=null;
 },{passive:true});
-$('startBtn').onclick=startGame;$('retryBtn').onclick=()=>{$('end').classList.add('hidden');$('start').classList.remove('hidden');setState('ready')};
+$('startBtn').onclick=startGame;$('retryBtn').onclick=startGame;
+$('pauseToggle').onclick=()=>{setPaused(!paused);$('pauseToggle').blur()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setPaused(true)});
 $('soundToggle').onclick=()=>{soundOn=!soundOn;$('soundToggle').textContent=soundOn?'♫ SOUND ON':'♫ SOUND OFF';if(!soundOn&&master)master.gain.value=0;else if(master)master.gain.value=.22};
 function updateHud(){
  $('parcels').textContent=String(score).padStart(2,'0');
@@ -823,6 +834,7 @@ function update(dt){
  tower.scale.setScalar(1+progressDistance/totalDistance*.85);
  for(const d of decks){d.position.z+=speed*dt;if(d.position.z>22)d.position.z-=264}
  for(const d of decorGroup.children){d.position.z+=speed*dt;if(d.position.z>30)d.position.z-=240}
+ for(const d of sideGroup.children){d.position.z+=speed*dt;if(d.position.z>22)d.position.z-=216}
  for(const o of obstacles){
   o.mesh.position.z+=speed*dt;
   if(!o.passed&&o.mesh.position.z>playerZ-.5){
@@ -844,13 +856,14 @@ function update(dt){
  for(let i=parcels.length-1;i>=0;i--)if(parcels[i].collected||parcels[i].mesh.position.z>22){parcelGroup.remove(parcels[i].mesh);parcels.splice(i,1)}
  if(toastT>0){toastT-=dt;if(toastT<=0)$('centerToast').style.opacity='0'}
  spawnDistance+=speed*dt;
- if(spawnDistance>13){spawnDistance=0;const z=-105-Math.random()*8;spawnRow(z)}
+ const rowGap=Math.max(13,speed*.62);
+ if(spawnDistance>rowGap){spawnDistance-=rowGap;spawnRow(-108-Math.random()*3)}
  updateHud();
 }
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
- if(state==='running')update(dt);
+ if(state==='running'&&!paused)update(dt);
  renderer.render(scene,camera);
 }
 animate();
