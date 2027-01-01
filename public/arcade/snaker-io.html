@@ -1490,6 +1490,11 @@
         if (e.code === 'KeyZ') toggleZoom();
         if (e.code === 'KeyM') sound.toggle();
       });
+      // A key let go outside the page must not keep steering
+      window.addEventListener('blur', () => {
+        input.keys.clear();
+        input.boosting = false;
+      });
       window.addEventListener('keyup', (e) => {
         input.keys.delete(e.code);
         if (e.code === 'Space') input.boosting = false;
