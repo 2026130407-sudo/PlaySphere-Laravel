@@ -1038,6 +1038,7 @@
               resetShotFlags();
               cb.vx = Math.cos(angle) * Math.max(0, Math.min(MAX_POWER, power));
               cb.vy = Math.sin(angle) * Math.max(0, Math.min(MAX_POWER, power));
+              state.shotLive = true;
               sfx.clack(power * 0.45);
               sendOnlineSnapshot();
               return;
@@ -1185,6 +1186,7 @@
         state.shotPocketed = [];
         state.firstHitId = null;
         state.scratchedThisShot = false;
+        state.shotLive = false;
       }
 
       const cueBall = () => state.balls[0];
@@ -1259,7 +1261,9 @@
         }
 
         // End-of-shot evaluation
-        if (!anyMoving() && (state.shotPocketed.length > 0 || state.scratchedThisShot || state.firstHitId !== null)) {
+        // Every shot ends the turn or keeps it, also one that touched no ball at all.
+        if (state.shotLive && !anyMoving()) {
+          state.shotLive = false;
           evaluateTurn();
         }
       }
@@ -1295,6 +1299,7 @@
           state.turn = opp;
           showToast(`Scratch! ${playerName(opp)} gets Ball-in-Hand.`);
         } else if (!pocketedOwn) {
+          if (state.firstHitId === null) showToast(`No ball hit. ${playerName(opp)} is next.`);
           state.turn = opp;
         } else {
           showToast(`${playerName(state.turn)} keeps shooting!`);
@@ -1344,7 +1349,10 @@
           const cb = cueBall();
           if (cb.pocketed || state.ballInHand) {
             cb.pocketed = false;
-            cb.x = W * 0.25; cb.y = H / 2; cb.vx = 0; cb.vy = 0;
+            // the first free spot on the line, never on top of another ball
+            const free = (y) => state.balls.every((b) => b.pocketed || b.id === 0 || Math.hypot(b.x - W * 0.25, b.y - y) > BALL_R * 2 + 1);
+            cb.x = W * 0.25; cb.vx = 0; cb.vy = 0;
+            cb.y = [0, 30, -30, 60, -60, 90, -90, 120, -120].map((d) => H / 2 + d).find(free) ?? H / 2;
             state.ballInHand = false;
           }
           const grp = state.groups[2];
@@ -1360,6 +1368,7 @@
           const speed = 13 + Math.random() * 8;
           cb.vx = Math.cos(angle) * speed;
           cb.vy = Math.sin(angle) * speed;
+          state.shotLive = true;
           sfx.clack(speed * 0.45);
         }, 700);
       }
@@ -1637,6 +1646,7 @@
           } else {
             cb.vx = Math.cos(state.aimAngle) * state.aimPower;
             cb.vy = Math.sin(state.aimAngle) * state.aimPower;
+            state.shotLive = true;
             sfx.clack(state.aimPower * 0.45);
             sendOnlineSnapshot();
           }
@@ -1743,11 +1753,19 @@
         window.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('open'); });
       }
 
-      function loop() {
+      // The balls roll equally fast on every screen, whether it refreshes 30, 60 or 144 times a second.
+      const STEP_MS = 1000 / 60;
+      let lastFrameAt = 0, owedMs = 0;
+      function loop(frameAt = 0) {
+        const passed = lastFrameAt ? Math.min(100, frameAt - lastFrameAt) : STEP_MS;
+        lastFrameAt = frameAt;
+        owedMs += Math.abs(passed - STEP_MS) < 2 ? STEP_MS : passed;
+        let steps = 0;
+        while (owedMs >= STEP_MS - 0.01) { owedMs -= STEP_MS; steps += 2; }
         const guestIsFollowingHost = state.mode === 'online' &&
           state.online.phase === 'connected' && state.online.myPlayer === 2;
         if (!guestIsFollowingHost) {
-          for (let s = 0; s < 2; s++) stepPhysics();
+          for (let s = 0; s < steps; s++) stepPhysics();
           if (state.mode === 'online' && state.online.phase === 'connected' &&
               state.online.myPlayer === 1 && anyMoving()) {
             const now = performance.now();
