@@ -1,6 +1,6 @@
 # IMS566 Requirements Mapping
 
-Source: *IMS566 Guideline Group Project*, as listed in the group's own submission checklist. **Process of the project:** Wellness Article Submission and Approval.
+Source: *IMS566 Guideline Group Project*, as listed in the group's own submission checklist. **Process of the project:** running a digital wellness platform. Players, games, results and rewards are managed by the system, and wellness articles go through a submission and approval process, which shows the complete form workflow.
 
 ## 1. System (section 3.1)
 
@@ -16,17 +16,17 @@ Source: *IMS566 Guideline Group Project*, as listed in the group's own submissio
 | Detail view | Done | Click a title | E23 |
 | Update | Done | **Edit** | E24 |
 | Delete | Done, with bin and restore | **Move to bin** | E25, E26 |
-| Search and filter | Done | Articles, Reports, Activity log | E35, E37 |
+| Search and filter | Done | Articles, Users, Games, Reports, Activity log | E35, E37 |
 | Export to PDF | Done: list, article, four reports | **Export to PDF** | E45 to E47 |
-| Responsive navigation and pages | Done at six widths | Make the window narrow | E13 to E15, E40 |
+| Responsive navigation and pages | Done at 14 screen sizes in Chrome, [report](PHASE_3_RESPONSIVE_AND_FINAL_POLISH_REPORT.md). Real devices: open | Make the window narrow | E13 to E15, E40 |
 
-Laravel also runs the player side: accounts, rewards, challenges, saved games, community and leaderboard.
+Laravel also runs the player side: accounts, rewards, challenges, saved games, community and leaderboard. Administrators manage the games and look up players.
 
 ## 2. Source code (section 3.2)
 
 | Requirement | State |
 |---|---|
-| Source code on GitHub | Done, private: https://github.com/2026130407-sudo/PlaySphere-Laravel. **Open:** access for the lecturer |
+| Source code on GitHub | Done, public: https://github.com/2026130407-sudo/PlaySphere-Laravel |
 | Clean, structured, commented code | Done, checked with Laravel Pint |
 
 ## 3. Report and user manual (section 3.3), as one PDF
@@ -36,7 +36,7 @@ Laravel also runs the player side: accounts, rewards, challenges, saved games, c
 | Section | State |
 |---|---|
 | a) Introduction | Draft ready |
-| b) GitHub link | Ready. **Open:** access for the lecturer |
+| b) GitHub link | Ready. The repository is public |
 | c) ERD | Ready |
 | d) System requirements | Ready |
 | e) User interface | Ready |

@@ -42,7 +42,7 @@ PHP 8.3, Laravel 13, MySQL 8 (36 tables), Blade, Bootstrap 5.3 on the admin side
 
 - Emails are written into a log file until a mail account is set up. The contact form is a demonstration.
 - Some games load parts from the internet.
-- Login with Google, Facebook and Apple is programmed and tested with prepared answers, but needs your own provider settings and was not tested with the real providers: [setup guide](docs/SOCIAL_LOGIN_SETUP_GUIDE.md).
+- Login with Google, Facebook and Apple is programmed and needs your own provider settings. Google accepts the settings of the owner and its login page opens; a complete login with a real account is not confirmed yet. Facebook and Apple were tested with prepared answers only: [setup guide](docs/SOCIAL_LOGIN_SETUP_GUIDE.md).
 - Uploaded and external games never give XP or points, and uploaded games run in a closed frame without internet: [Game Management](docs/GAME_MANAGEMENT_GUIDE.md).
 - All limits: [limitations](docs/PROJECT_LIMITATIONS.md).
 
@@ -56,6 +56,6 @@ PHP 8.3, Laravel 13, MySQL 8 (36 tables), Blade, Bootstrap 5.3 on the admin side
 | IMS566 | [Requirements mapping](docs/IMS566_REQUIREMENTS_MAPPING.md), [report draft](docs/PROJECT_REPORT.md), [demonstration](docs/DEMONSTRATION_GUIDE.md), [presentation](docs/IMS566_PRESENTATION_GUIDE.md) |
 | Program | [Architecture](docs/SYSTEM_ARCHITECTURE.md), [structure and addresses](docs/APPLICATION_STRUCTURE.md), [player features](docs/PLAYER_FEATURES.md), [admin features](docs/ADMIN_FEATURES.md), [article workflow](docs/ARTICLE_WORKFLOW.md), [game rewards](docs/GAME_REWARD_RULES.md) |
 | Safety | [Login and rights](docs/AUTHENTICATION_AND_AUTHORIZATION.md), [role matrix](docs/ROLE_AND_PERMISSION_MATRIX.md), [security report](docs/SECURITY_REPORT.md), [packages](docs/PACKAGE_EVALUATION.md) |
-| Database | [Design](docs/DATABASE_DESIGN.md), [ERD](docs/DATABASE_ERD.md), [data dictionary](docs/DATA_DICTIONARY.md) |
-| Quality | [Gap analysis](docs/GAP_ANALYSIS.md), [traceability matrix](docs/REQUIREMENT_TRACEABILITY_MATRIX.md), [testing plan](docs/TESTING_PLAN.md), [testing report](docs/TESTING_REPORT.md), [Phase 2](docs/PHASE_2_GAME_IMPROVEMENT_REPORT.md), [Phase 3](docs/PHASE_3_RESPONSIVE_AND_FINAL_POLISH_REPORT.md), [device checklist](docs/REAL_DEVICE_TEST_CHECKLIST.md), [evidence](docs/TESTING_EVIDENCE_INDEX.md) |
+| Database | [Design](docs/DATABASE_DESIGN.md), [ERD](docs/DATABASE_ERD.md), [ERD as one PDF](docs/database/erd/playsphere_erd_complete.pdf), [data dictionary](docs/DATA_DICTIONARY.md) |
+| Quality | [Gap analysis](docs/GAP_ANALYSIS.md), [traceability matrix](docs/REQUIREMENT_TRACEABILITY_MATRIX.md), [testing plan](docs/TESTING_PLAN.md), [testing report](docs/TESTING_REPORT.md), [Phase 2](docs/PHASE_2_GAME_IMPROVEMENT_REPORT.md), [Phase 3](docs/PHASE_3_RESPONSIVE_AND_FINAL_POLISH_REPORT.md), [final verification](docs/PHASE_4_FINAL_PROJECT_VERIFICATION_REPORT.md), [device checklist](docs/REAL_DEVICE_TEST_CHECKLIST.md), [evidence](docs/TESTING_EVIDENCE_INDEX.md) |
 | Background | [History](docs/PROJECT_HISTORY.md), [artwork credits and licences](docs/ARTWORK_ATTRIBUTION.md), [existing features](docs/EXISTING_FEATURES.md), [old database](docs/DATABASE_ANALYSIS.md), [mapping](docs/MIGRATION_MAPPING.md), [migration report](docs/MIGRATION_REPORT.md), [decisions](docs/TECHNICAL_DECISIONS.md), [references](docs/RESEARCH_REFERENCES.md), [inventory](docs/PROJECT_INVENTORY.md), [assets](docs/ASSET_INVENTORY.md), [tools](docs/TOOLS_AND_SKILLS_USAGE.md), [GitHub](docs/GITHUB_GUIDE.md) |

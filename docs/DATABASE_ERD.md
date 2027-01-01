@@ -6,7 +6,7 @@
 
 ## Short version
 
-The database has 36 tables with 45 foreign keys, read from a test database after all 20 migrations on 29 December 2026. The diagrams show 34 of them; `sessions` and `migrations` belong to Laravel and have no relationships.
+The database has 36 tables with 45 foreign keys, read from a test database after all 20 migrations on 29 December 2026 and compared with the real database on 2 January 2027: identical. The diagrams show 34 of them; `sessions` and `migrations` belong to Laravel and have no relationships.
 GitHub and VS Code (with a Mermaid extension) draw them. All columns are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 How to read the lines: `||--o{` means one to many, `||--o|` means one to at most one.

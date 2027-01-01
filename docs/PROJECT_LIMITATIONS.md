@@ -5,7 +5,7 @@
 | Limitation | Effect | What is needed |
 |---|---|---|
 | No mail account | Reset links are only written into `storage\logs\laravel.log` | [MAIL_AND_CONTACT_GUIDE.md](MAIL_AND_CONTACT_GUIDE.md) |
-| No settings for Google, Facebook and Apple | The buttons are switched off. The login was tested only with prepared answers, never with the real providers. Apple also needs a paid membership and a domain with https | [SOCIAL_LOGIN_SETUP_GUIDE.md](SOCIAL_LOGIN_SETUP_GUIDE.md) |
+| Login with Google, Facebook and Apple | Google is set up on the computer of the owner: Google accepts the settings and its login page opens. A complete login with a real account is not confirmed yet. Facebook and Apple have no settings, so their buttons are not active. Apple also needs a paid membership and a domain with https | [SOCIAL_LOGIN_SETUP_GUIDE.md](SOCIAL_LOGIN_SETUP_GUIDE.md) |
 | Contact form is a demonstration | Messages are not stored or sent; the page says so | Decide who reads them and for how long |
 | No licence chosen | Without one, nobody else may copy or change the code | [GITHUB_GUIDE.md](GITHUB_GUIDE.md) |
 
@@ -22,6 +22,7 @@
 - Ten games load parts from the internet: Bingo, Cyber-Recon, Lantern Fist, Last Delivery, Ping Pong 3D, Snaker.io, Star Circuit, Tic-Tac-Toe, Till Town, World Flags Quiz. The fonts of the website do so too.
 - Playing against another person in 8-Ball Pool, Connect Four, Ping Pong 3D and Tic-Tac-Toe uses outside services and was not tested.
 - An experienced person can report a believable score without playing. The gain is limited, see [GAME_REWARD_RULES.md](GAME_REWARD_RULES.md).
+- All 23 games with rewards were won by scripts in Chrome. Whether they are easy or hard for people was not tested.
 - Some games can be won in under 8 seconds. Such a win is not rewarded; the page says so.
 - Tables inside a game show made-up rivals and are labelled. The real leaderboard is on the Community page.
 
@@ -53,7 +54,7 @@ The shared file `ps-bridge.js` adds the line about made-up rivals.
 
 ## Not tested
 
-Wins in 5 games · real phones · other browsers than Chrome · screen readers · a public server · many visitors at once · a professional security test. Details: [TESTING_REPORT.md](TESTING_REPORT.md).
+Real phones and tablets · other browsers than Chrome · screen readers · a public server · many visitors at once · a professional security test. Details: [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Security
 

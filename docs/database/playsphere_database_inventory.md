@@ -1,6 +1,6 @@
 # PlaySphere Database Inventory
 
-**Database:** `playsphere_laravel`, MySQL 8.4.3, the only database of PlaySphere. Read from the real database on 29 December 2026.
+**Database:** `playsphere_laravel`, MySQL 8.4.3, the only database of PlaySphere. Read from the real database on 29 December 2026. The structure was compared again on 2 January 2027: unchanged.
 
 **Totals:** 36 tables, 273 columns, 45 foreign keys, 109 indexes, 3 check rules. No views, triggers or stored routines. Every table uses InnoDB, `utf8mb4` and has a primary key.
 

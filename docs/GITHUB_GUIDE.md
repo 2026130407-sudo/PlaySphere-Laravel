@@ -1,13 +1,13 @@
 # GitHub Guide
 
-**State on 29 December 2026:** the project is in the private repository https://github.com/2026130407-sudo/PlaySphere-Laravel, branch `main`. Only the owner has access. The two earlier repositories, `PlaySphere` and `PlaySphere-Admin`, were not changed.
+**State on 2 January 2027:** the project is in the public repository https://github.com/2026130407-sudo/PlaySphere-Laravel, branch `main`. Everybody can read it, only the owner can change it. The two earlier repositories, `PlaySphere` and `PlaySphere-Admin`, were not changed.
 
 ## The repository
 
 | | |
 |---|---|
 | Name | `PlaySphere-Laravel` |
-| Visibility | **Private.** You decide who gets access: Settings, Collaborators |
+| Visibility | **Public** since 29 December 2026. Changing files needs an invitation: Settings, Collaborators. Never add names, student numbers or private contact data to the files |
 | Description | PlaySphere: wellness and gaming website with an article approval system. Laravel 13, MySQL 8, Bootstrap 5.3 |
 | Why a new repository | The two old ones hold different programs with their own history. Nothing can be lost there |
 

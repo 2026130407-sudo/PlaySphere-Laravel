@@ -1,6 +1,6 @@
 # Testing Report
 
-**Date:** 29 December 2026 and 1 January 2027. **Computer:** Windows 11, PHP 8.3.33, MySQL 8.4.3, Laravel 13.49.0, Chrome.
+**Date:** 29 December 2026 to 2 January 2027. The latest results are in the reports of [Phase 2](PHASE_2_GAME_IMPROVEMENT_REPORT.md), [Phase 3](PHASE_3_RESPONSIVE_AND_FINAL_POLISH_REPORT.md) and [Phase 4](PHASE_4_FINAL_PROJECT_VERIFICATION_REPORT.md). **Computer:** Windows 11, PHP 8.3.33, MySQL 8.4.3, Laravel 13.49.0, Chrome.
 
 **Where:** in temporary MySQL servers made for testing. After the owner's approval, the setup also ran in the owner's MySQL; tests never use it. Pictures and lists of results: [TESTING_EVIDENCE_INDEX.md](TESTING_EVIDENCE_INDEX.md).
 
@@ -8,7 +8,7 @@
 
 ## 1. Automatic tests
 
-**460 tests with 4,928 checks: all passed** on 1 January 2027. They run on a temporary MySQL server (`php artisan test`).
+**460 tests with 4,928 checks: all passed** on 2 January 2027. They run on a temporary MySQL server (`php artisan test`).
 
 | Player side | Tests | Admin side | Tests |
 |---|---|---|---|
@@ -26,6 +26,8 @@ The numbers count test functions. Some run several times with different data, wh
 ## 2. Games
 
 Scripts played the games in Chrome with real key and mouse events, like a person. They read the screen to decide, but never changed a game or its score.
+
+State of 29 December 2026. **Since 2 January 2027 all 23 games with rewards have been won**, see the [Phase 2](PHASE_2_GAME_IMPROVEMENT_REPORT.md) and [Phase 4](PHASE_4_FINAL_PROJECT_VERIFICATION_REPORT.md) reports.
 
 | Result | Games |
 |---|---|

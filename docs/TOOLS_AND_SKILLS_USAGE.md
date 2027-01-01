@@ -25,7 +25,7 @@
 | Assistants working in parallel | Yes | Reading web pages; three independent reviews of security, correctness and documents (reading only) | Their findings were checked in the code before anything was changed. Several writers in the same files would disturb each other |
 | Skills for Word, PDF, slides | Yes | No | The documents are Markdown files |
 | Skill or integration for Laravel or MySQL | No | No | Terminal used instead |
-| GitHub | Browser and terminal | Yes | Private repository in the owner's account, with the owner's approval. Claude is not a collaborator |
+| GitHub | Browser and terminal | Yes | Public repository in the owner's account, with the owner's approval. Claude is not a collaborator |
 | Real phones, screen reader, mail account | No | No | Listed as not tested or blocked in [TESTING_REPORT.md](TESTING_REPORT.md) |
 
 **About AI assistance:** most of the program code, tests and documents were written with Claude Code. Ask your lecturer how this has to be declared, and make sure that every group member can explain the parts they present.

@@ -70,6 +70,27 @@ Then open http://127.0.0.1:8001/login and choose **Continue with Google**.
 
 For the public website choose **Publish app** under **Audience**.
 
+### Test with your real Google account
+
+The settings are accepted by Google. Only a person can do the last step. Nobody needs your password or the client secret for it, also no assistant.
+
+1. Google Auth Platform > **Audience**: if the status is **Testing**, your Google address must be in the list **Test users**. Only these addresses can log in, at most 100.
+2. Start PlaySphere and open http://127.0.0.1:8001/login, not `localhost` and not the network address.
+3. Choose **Continue with Google**, log in at Google and agree to name and email.
+4. PlaySphere asks for a username the first time. Choose one. **Expected:** a new account with 0 XP and 0 points.
+5. Log out and choose **Continue with Google** again. **Expected:** the same account, no second one.
+6. Log out, choose Google again and cancel there. **Expected:** the login page with a message, nobody is logged in.
+7. Open http://127.0.0.1:8001/admin. **Expected:** the Admin Login. A Google player never becomes an administrator.
+
+If the address already belongs to a PlaySphere account, PlaySphere asks once for the password of that account before it connects both.
+
+| Point | OK or message |
+|---|---|
+| First login | |
+| Second login, same account | |
+| Cancelled login | |
+| No access to the admin side | |
+
 ## Step 4: Facebook
 
 1. Open [Meta for Developers](https://developers.facebook.com/apps/) and create an app for signing in with Facebook Login.

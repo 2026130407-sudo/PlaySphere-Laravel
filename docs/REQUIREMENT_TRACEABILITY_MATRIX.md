@@ -25,7 +25,7 @@ Requirement → implementation → source file → test → result → what is l
 | P2 | Change password | Ends other logins | `Accounts` | `AccountTest`, browser | Tested and passed | |
 | P3 | Reset password by email | Link for 60 minutes, once | `PasswordResetController` | `PageTest`, E48 | Tested and passed on this computer | Real mailbox: **Blocked** |
 | P4 | Profile with real data | All numbers from the database | `PlayerState` | `ProfileTest`, E02, E05 | Tested and passed | |
-| P5 | 24 games | One page, games in a frame | `public/arcade`, `games.js` | `CatalogueTest`, E04, E49 | All open: tested and passed. 18 won | Wins in 5 games: **Not tested** |
+| P5 | 24 games | One page, games in a frame | `public/arcade`, `games.js` | `CatalogueTest`, E04, E49 | All open, all 23 games with rewards won by scripts: tested and passed | Difficulty for people: **Not tested** |
 | P6 | Rewards decided by the server | Ticket, checks, ledger | `GameRewards`, `Progress` | `GameRewardTest`, T03 | Tested and passed | A believable score can be invented |
 | P7 | Daily challenges | Checked against the records of the day | `DailyRewards` | `DailyRewardTest`, E09, E10 | Tested and passed | |
 | P8 | Achievements, Rewards Vault | Unlocked by the server | `Progress` | `DailyRewardTest`, `GameRewardTest`, E12 | Tested and passed | |
@@ -66,6 +66,6 @@ Requirement → implementation → source file → test → result → what is l
 | Q3 | Accessibility | Labels, focus, skip link, keyboard | `layout.js`, `main.js` | Browser | Tested and passed | Screen reader: **Not tested** |
 | Q4 | Security | See the report | [SECURITY_REPORT.md](SECURITY_REPORT.md) | Automatic tests, review | Tested and passed | No professional test |
 | Q5 | Packages maintained and safe | Checked one by one | [PACKAGE_EVALUATION.md](PACKAGE_EVALUATION.md) | Both audits | Tested and passed | |
-| Q6 | Repository ready | Private repository | [GITHUB_GUIDE.md](GITHUB_GUIDE.md) | List of files searched for secrets | Tested and passed | Access for the lecturer: decision of the group |
+| Q6 | Repository ready | Public repository | [GITHUB_GUIDE.md](GITHUB_GUIDE.md) | List of files searched for secrets | Tested and passed | Licence: decision of the group |
 
 No requirement has the result "Tested and failed" at the moment. Faults found on the way are in [TESTING_REPORT.md](TESTING_REPORT.md), part 6.

@@ -6,18 +6,18 @@
 
 ### 1.1 Background
 
-PlaySphere is a wellness and gaming website with the motto "Relax. Play. Recharge." Visitors play short browser games, complete daily challenges, log their mood and read articles about stress, sleep and healthy digital habits. For IMS566, the website and its administration were brought together in one information management system built with Laravel and MySQL.
+PlaySphere is a digital wellness platform with the motto "Relax. Play. Recharge." Its purpose is stress relief through short browser games. Daily challenges, achievements and rewards motivate, a mood check-in and articles about stress, sleep and healthy digital habits add the wellness side. For IMS566, the website and its administration were brought together in one information management system built with Laravel and MySQL.
 
 ### 1.2 Problem
 
 - Students and working people need short breaks, but many websites for breaks have no healthy limit and no reliable information.
-- The first version of PlaySphere had no administration for its articles. They stood in a program file, so nobody could write, check or withdraw one without changing code.
+- The first version of PlaySphere had no administration for its games and articles. They stood in program files, so nobody could add, check or withdraw one without changing code.
 - Without an approval step, wrong or unsupported health information could reach readers.
 
 ### 1.3 Objectives
 
 1. Provide one system for players and administrators with one database.
-2. Manage wellness articles completely: create, read, update, delete, search and export.
+2. Manage games and wellness articles completely: create, read, update, delete, search and export.
 3. Publish an article only after a Super Admin has approved it.
 4. Give each administrator only the rights that the role needs.
 5. Let the server, not the browser, decide about XP and points.
@@ -27,8 +27,8 @@ PlaySphere is a wellness and gaming website with the motto "Relax. Play. Recharg
 
 | Included | Not included |
 |---|---|
-| Player side with 24 games, accounts, rewards, community and articles | Making new games |
-| Admin side with three roles, approval, reports and PDF | Managing games or players on the admin side |
+| Player side with 24 games, accounts, rewards, community and articles | Changing the XP or points of a player by hand |
+| Admin side with three roles: Game Management, article approval, a read-only list of players, reports and PDF | Hiding posts or blocking players on the admin side |
 | Use on one computer with Laragon | A public website |
 
 ### 1.5 Users
@@ -37,19 +37,23 @@ PlaySphere is a wellness and gaming website with the motto "Relax. Play. Recharg
 |---|---|
 | Guest | Try games and read articles without an account |
 | Player | Keep progress, earn rewards, take part in the community |
-| Admin | Write articles and submit them |
-| Super Admin | Review articles, manage administrators, see all reports |
+| Admin | Write articles and submit them, prepare games, look up players |
+| Super Admin | Review articles, publish games, manage administrators, see all reports |
 | Moderator | Read submissions and reports |
 
 ## 2. GitHub repository
 
 Address: https://github.com/2026130407-sudo/PlaySphere-Laravel
 
-[GROUP: the repository is private. Give your lecturer access before you submit, then remove this line.]
+The repository is public. It contains the code and the documents, but no passwords, no backups and no data of players.
 
 ## 3. Database design
 
 One MySQL 8 database, `playsphere_laravel`, serves both sides: 36 tables with 45 foreign keys. Tables with personal data of players are separate from those of administrators, so an administrator is never a player by accident. Important rules are in the database itself: a category that is in use cannot be deleted, and the same reward cannot be booked twice.
+
+![ERD: all 36 tables in ten modules](database/erd/playsphere_erd_master_overview.png)
+
+The complete ERD with one diagram for each module is in `docs/database/erd/playsphere_erd_complete.pdf`. The next three pictures show the main parts.
 
 ![ERD: games and rewards](evidence/E41-erd-games-and-rewards.png)
 ![ERD: account, wellness and community](evidence/E42-erd-account-and-community.png)
@@ -109,7 +113,7 @@ The player side keeps the design of the original website: a dark theme with purp
 ![Light theme](screenshots/14-light-theme.png)
 ![Dashboard of the Super Admin](screenshots/21-dashboard-super-admin.png)
 
-The pages were checked at 320, 375, 414, 768, 1024 and 1440 pixels.
+The pages were checked in Chrome at 14 screen sizes from 320 × 568 to 1920 × 1080 pixels, in both themes. Real phones and tablets are not tested yet.
 
 ![Home page, 414 pixels wide](evidence/E13-phone-414-home.png)
 
@@ -166,14 +170,14 @@ Four reports can be filtered by date, status, category and author. The PDF conta
 - Roles are checked on the server for every request. A forbidden page answers 403.
 - Uploaded games are not trusted: the ZIP file is checked, the game runs in a closed frame and gives no rewards.
 - A game only reports a result. The server checks it and books each reward once.
-- 460 automatic tests with 4,928 checks passed on 1 January 2027. 18 of the 24 games were also played to a win.
-- Not tested: real phones, other browsers than Chrome, a public server. Emails to a real mailbox need a mail account.
+- 460 automatic tests with 4,928 checks passed on 2 January 2027. All 23 games with rewards were also played to a win by scripts.
+- Not tested: real phones, other browsers than Chrome, a public server, and a complete login with a real Google account. Emails to a real mailbox need a mail account.
 
 Details: `docs/SECURITY_REPORT.md`, `docs/TESTING_REPORT.md`, `docs/PROJECT_LIMITATIONS.md`.
 
 ## 8. Team: roles and contributions
 
-[GROUP: complete the table. Only write what each person really did.]
+[GROUP: complete the table. Only write what each person really did. Do this in the Word file: this file is in a public repository, so names and student numbers do not belong here.]
 
 | Name | Student number | Role | Contribution |
 |---|---|---|---|

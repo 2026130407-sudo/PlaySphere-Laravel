@@ -9,7 +9,7 @@
 | 80 routes | 96, none twice: [APPLICATION_STRUCTURE.md](APPLICATION_STRUCTURE.md) |
 | 24 games transferred | True. One had been won; now 18 |
 | 40 characters, 547 pictures | True: 40 characters. The 547 files are 533 pictures and 14 JSON files, all identical to the originals |
-| 150 XP and 75 points for a win | True for 18 games played to the end |
+| 150 XP and 75 points for a win | True for 18 games played to the end at that time, and for all 23 games with rewards since 2 January 2027 |
 | Backup of 28 December 2026, 4:28 PM Malaysia time, 2 accounts | True, but not the newest state. A new backup was made on 29 December and used for the setup |
 | Three roles with fixed rights | True, tested for each role |
 | Reset links only in the log file | True |
@@ -44,8 +44,7 @@
 |---|---|---|---|---|
 | **Blocked:** real emails | `.env` | No mail account | [MAIL_AND_CONTACT_GUIDE.md](MAIL_AND_CONTACT_GUIDE.md), part 2 | Request a link for your own address |
 | **Partially implemented:** contact form | `about.blade.php`, `main.js` | The group must decide where messages go | Plan in the same guide, part 3 | Listed there |
-| **Not tested:** wins in 5 games | `public/arcade` | Long or difficult for a script | Play them once | Message "+150 XP and +75 PTS" |
 | **Not tested:** online games for two | 4 games | A second person is needed | Two computers | Play one round |
-| **Not tested:** real phones, other browsers, screen reader | | No devices | Open the website on them; follow [TESTING_PLAN.md](TESTING_PLAN.md) | |
+| **Not tested:** real phones, other browsers, screen reader | | No devices | Follow [REAL_DEVICE_TEST_CHECKLIST.md](REAL_DEVICE_TEST_CHECKLIST.md) | |
 | **Not implemented:** moderation of players, deleting an account, email confirmation, second factor | | Not required; larger decisions | See [PROJECT_LIMITATIONS.md](PROJECT_LIMITATIONS.md) | New tests |
 | **Open:** report parts of the group | [PROJECT_REPORT.md](PROJECT_REPORT.md) | Only the group can write them | Fill in the marked places | Read it together |

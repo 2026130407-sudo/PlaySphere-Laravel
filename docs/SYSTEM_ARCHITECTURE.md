@@ -16,6 +16,26 @@ flowchart LR
     S2 --> PDF[PDF files]
 ```
 
+## The parts
+
+| Part | Built with |
+|---|---|
+| Server | PHP 8.3 and Laravel 13: routes, login, rules, pages, PDF |
+| Database | MySQL 8, 36 tables in ten modules: [DATABASE_ERD.md](DATABASE_ERD.md) |
+| Player pages | Blade, CSS and JavaScript without a framework; changes go through `/api` as JSON |
+| Admin pages | Blade and Tailwind CSS, built with Vite |
+| Games | 24 HTML files in `public/arcade`, each shown in a frame. `ps-bridge.js` is the only connection to PlaySphere |
+
+| Modules for players | Modules for administrators |
+|---|---|
+| Home, About, Contact | Dashboard and notifications |
+| Accounts: registration, login, Google, password reset | Articles, categories, My Submissions |
+| Games and Immersive Mode | Review Queue with approval |
+| Profile with dashboard, Avatar Studio, mood | Game Management |
+| Daily Challenges, Achievements, Rewards Vault | Users (read only) |
+| Community and Leaderboard | Reports, PDF export, Activity Log |
+| Play & Learn, Wellness Articles | Administrators and roles |
+
 ## Two sides, one application
 
 - One browser can be logged in as a player and as an administrator at the same time. Laravel calls this two *guards*: `player` (table `users`) and `admin` (table `admins`). Logging out of one keeps the other.

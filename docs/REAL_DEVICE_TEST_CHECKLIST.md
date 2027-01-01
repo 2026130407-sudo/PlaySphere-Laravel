@@ -1,6 +1,6 @@
 # Real-Device Test Checklist
 
-Phase 3 was tested in Google Chrome with simulated screen sizes and simulated touch. **No real phone or tablet was used.** This list is for the tests on your own devices. It takes about 15 minutes for each device.
+PlaySphere was tested in Google Chrome with simulated screen sizes and simulated touch. **No real phone or tablet was used.** This list is for the tests on your own devices. It takes about 15 minutes for each device.
 
 Result for each line: **OK**, **FAULT** (write down what happened) or **-** (not possible on this device).
 
