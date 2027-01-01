@@ -1092,6 +1092,24 @@
           ctx.restore();
         }
 
+        if (shrunk() > 1.5 && (state === "MENU" || state === "GAMEOVER")) {
+          ctx.save();
+          ctx.fillStyle = state === "MENU" ? "rgba(15, 23, 42, 0.5)" : "rgba(15, 23, 42, 0.55)";
+          ctx.fillRect(0, 0, W, PLAY_H);
+          if (state === "MENU") {
+            writeLarge([["CLUMSY BIRD", 26, "#ffffff"]], null, PLAY_H * 0.2);
+            writeLarge([["Tap to start flapping", 16, "#ffffff"]], null, PLAY_H * 0.76);
+          } else {
+            writeLarge([
+              ["GAME OVER", 21, "#0f172a"],
+              ["Score: " + score + "  •  Best: " + saved.bestScore, 15, "#334155"],
+              ["Tap to flap again", 15, "#5b46d9"]
+            ], ["#f8fafc", "#1e293b"], PLAY_H * 0.56);
+          }
+          ctx.restore();
+          return;
+        }
+
         if (state === "MENU") {
           ctx.save();
           ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
@@ -1136,6 +1154,41 @@
         }
       }
 
+      // On a phone the picture is drawn at about a third of its size. Writing made for a large screen would be unreadable
+      // there, so below this size the same information is written larger and in short lines. Only the writing changes.
+      function shrunk() {
+        return canvas.width / (canvas.clientWidth || canvas.width);
+      }
+
+      // lines: [text, size on the screen, colour]; panel: [fill, border] or nothing
+      function writeLarge(lines, panel, middle) {
+        var k = shrunk(), gap = 7 * k, widest = 0, height = -gap;
+        ctx.textAlign = "center";
+        lines.forEach(function (l) {
+          ctx.font = "800 " + l[1] * k + "px Inter, Arial, sans-serif";
+          widest = Math.max(widest, ctx.measureText(l[0]).width);
+          height += l[1] * k + gap;
+        });
+        var top = (middle || canvas.height / 2) - height / 2;
+        if (panel) {
+          var pad = 14 * k;
+          ctx.fillStyle = panel[0];
+          ctx.strokeStyle = panel[1];
+          ctx.lineWidth = 1.5 * k;
+          ctx.beginPath();
+          ctx.roundRect((canvas.width - widest) / 2 - pad, top - pad, widest + pad * 2, height + pad * 2, 12 * k);
+          ctx.fill();
+          ctx.stroke();
+        }
+        lines.forEach(function (l) {
+          ctx.font = "800 " + l[1] * k + "px Inter, Arial, sans-serif";
+          ctx.fillStyle = l[2];
+          top += l[1] * k;
+          ctx.fillText(l[0], canvas.width / 2, top - l[1] * k * 0.14);
+          top += gap;
+        });
+      }
+
       // 60 game steps a second on every screen, whether it refreshes 30, 60 or 144 times a second.
       var STEP_MS = 1000 / 60, lastFrameAt = 0, owedMs = 0;
       var paused = false;
@@ -1151,6 +1204,11 @@
         ctx.save();
         ctx.fillStyle = "rgba(9, 11, 18, 0.68)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (shrunk() > 1.5) {
+          writeLarge([["PAUSED", 24, "#f8fafc"], ["Tap here to go on", 15, "#fbbf24"]]);
+          ctx.restore();
+          return;
+        }
         ctx.textAlign = "center";
         ctx.fillStyle = "#f8fafc";
         ctx.font = "900 34px Inter, sans-serif";
