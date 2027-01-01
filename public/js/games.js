@@ -2,7 +2,7 @@
    Rewards come only from PS.completeGame(), fed by validated messages from arcade/ps-bridge.js.
    With an account the server gives every opened game a ticket and decides about the reward itself. */
 (()=>{
- const lib=$('#lib'),fr=$('#gframe'),MIN_SECS=8,GAP_SECS=60,BUILD='20270102n'; // BUILD: change it whenever a game file changes, so browsers fetch the new copy
+ const lib=$('#lib'),fr=$('#gframe'),MIN_SECS=8,GAP_SECS=60,BUILD='20270102p'; // BUILD: change it whenever a game file changes, so browsers fetch the new copy
  let cat='All',q='',cur=null,loadedAt=0,seen=new Set(),loadId=0,ticket=null,ev=0;
  $('#rewardInfo').textContent=`+${GAME_XP} XP and +${GAME_PTS} PTS, once per game per day (max ${GAME_DAILY_CAP} rewarded games a day).`;
 
@@ -79,6 +79,7 @@
  lib.addEventListener('click',e=>{const a=e.target.closest('a[href*="play="]');if(a&&plainClick(e)){e.preventDefault();e.stopPropagation();open(new URL(a.href).searchParams.get('play'),true)}},true);
  $('#pBack').onclick=()=>close(true);
  $('#pReload').onclick=()=>{if(cur)load()};
+ $('#pFull').hidden=!document.fullscreenEnabled; // an iPhone has no fullscreen for pages; there the game already fills the screen
  $('#pFull').onclick=()=>{const p=document.getElementById('player');(document.fullscreenElement?document.exitFullscreen():p.requestFullscreen&&p.requestFullscreen())};
  addEventListener('popstate',()=>{const id=new URLSearchParams(location.search).get('play');if(id&&gameById(id))open(id,false);else close(false)});
 

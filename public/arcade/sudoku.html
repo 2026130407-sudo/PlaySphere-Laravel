@@ -539,14 +539,15 @@ header { display: flex; align-items: center; justify-content: space-between; mar
     .game-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .level-header { margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
     .level-header h2 { font-size: 15px; }
-    .level-btn { padding: 8px 10px; font-size: 10px; }
+    .level-btn { padding: 8px 12px; font-size: 12px; min-height: 38px; }
+    .action-btn, .erase-btn { min-height: 42px; font-size: 12px; }
     .board-area { max-width: min(100%, 430px); }
     .cell { font-size: clamp(12px, 4vw, 19px); }
-    .side-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .side-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
     .panel-card { padding: 10px; }
     .panel-card h3 { margin-bottom: 7px; font-size: 10px; }
-    .number-pad { gap: 4px; }
-    .number-btn { font-size: 14px; aspect-ratio: 1.4; }
+    .number-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .number-btn { font-size: 18px; aspect-ratio: auto; min-height: 46px; padding: 0; }
     .instructions { display: none; }
     .game-actions { margin-top: 9px; }
     .game-info { margin-top: 8px; }
