@@ -905,7 +905,7 @@
         <div class="game-action-bar">
           <div class="game-title-meta">
             <h2>2048 Classic Edition</h2>
-            <span>Arrow keys / WASD / Swipe to merge tiles • Space to restart</span>
+            <span>Arrow keys / WASD / Swipe to merge tiles • Space twice to restart</span>
           </div>
 
           <div class="action-buttons">
@@ -1406,7 +1406,16 @@
           } else if (event.key === " " || event.keyCode === 32) {
             if (activeTag !== "BUTTON") {
               event.preventDefault();
-              self.emit("restart");
+              // Space sits under the thumb: ask twice before it throws away a running game.
+              var now = Date.now();
+              var ended = /game-(over|won)/.test(document.getElementById("gameMessage").className);
+              if (ended || now - (self.spaceAt || 0) < 3000) {
+                self.spaceAt = 0;
+                self.emit("restart");
+              } else if (!event.repeat) {
+                self.spaceAt = now;
+                showToast("Press Space again to start a new game.");
+              }
             }
           }
         });
