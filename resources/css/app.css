@@ -883,3 +883,49 @@ code {
     border-radius: .5rem;
     background: #0b0e1a;
 }
+
+/* touch screens: what can be tapped is about 40 px high, also links inside tables and lists */
+@media (max-width: 1199.98px) {
+    .btn,
+    .btn-sm,
+    .form-control,
+    .form-select,
+    .page-link {
+        min-height: 2.5rem;
+    }
+
+    .btn-sm,
+    a.btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-close {
+        min-width: 2.5rem;
+        min-height: 2.5rem;
+        padding: 0;
+    }
+
+    .app-content a:not(.btn, .stretched-link, .page-link, .nav-link, .badge, p a, .app-tabs a),
+    .app-content a:not(.btn):has(.bi-arrow-left),
+    .offcanvas-lg a.small {
+        display: inline-block;
+        padding: .5rem 0;
+    }
+
+    .app-tabs a {
+        min-height: 2.6rem;
+    }
+
+    /* more room for the finger, without moving anything */
+    .form-check-label {
+        padding: .5rem 0;
+        margin: -.5rem 0;
+    }
+}
+
+/* long notes stay easy to read on a wide screen */
+.app-content p:not(.text-center, .text-center p) {
+    max-width: 75ch;
+}
