@@ -1243,8 +1243,9 @@ function drawPacman() {
 
     if (!pacman) return;
 
-    const x = pacman.x * TILE + TILE / 2;
-    const y = pacman.y * TILE + TILE / 2;
+    const at = glide(pacman, 125);
+    const x = at.x * TILE + TILE / 2;
+    const y = at.y * TILE + TILE / 2;
 
     const mouth =
         Math.abs(Math.sin(animationTimer / 75)) * 0.45;
@@ -1285,8 +1286,9 @@ function drawPacman() {
 
 function drawGhost(ghost) {
 
-    const x = ghost.x * TILE + TILE / 2;
-    const y = ghost.y * TILE + TILE / 2;
+    const at = glide(ghost, powerMode ? 340 : 240);
+    const x = at.x * TILE + TILE / 2;
+    const y = at.y * TILE + TILE / 2;
 
     let color = ghost.color;
 
@@ -1560,6 +1562,9 @@ function checkCollision() {
 
 }
 
+let resting = false;
+let restTimer = 0;
+
 function loseLife() {
 
     if (!running) return;
@@ -1588,14 +1593,13 @@ function loseLife() {
 
     // Brief pause after losing a life
 
-    paused = true;
+    // The player's own pause stays as it is
+    resting = true;
 
-    setTimeout(() => {
+    clearTimeout(restTimer);
 
-        if (running && !gameOver) {
-            paused = false;
-        }
-
+    restTimer = setTimeout(() => {
+        resting = false;
     }, 1100);
 
 }
@@ -1719,6 +1723,44 @@ function playSound(frequency, duration) {
 // DRAW EVERYTHING
 // =====================================
 
+// Where a figure is drawn: it glides from the last tile to the next one
+function glide(figure, duration) {
+
+    const now = performance.now();
+
+    if (figure.toX !== figure.x || figure.toY !== figure.y) {
+
+        const far = Math.abs(figure.x - figure.toX) + Math.abs(figure.y - figure.toY) !== 1;
+
+        figure.fromX = far ? figure.x : figure.toX;
+        figure.fromY = far ? figure.y : figure.toY;
+        figure.toX = figure.x;
+        figure.toY = figure.y;
+        figure.since = now;
+    }
+
+    const part = Math.min(1, (now - figure.since) / duration);
+
+    return {
+        x: figure.fromX + (figure.x - figure.fromX) * part,
+        y: figure.fromY + (figure.y - figure.fromY) * part
+    };
+}
+
+function drawPaused() {
+
+    ctx.fillStyle = "rgba(5, 5, 20, 0.6)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff000";
+    ctx.font = "bold 40px Arial";
+    ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2 - 14);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "16px Arial";
+    ctx.fillText("Press Space or Resume to go on", canvas.width / 2, canvas.height / 2 + 24);
+}
+
 function drawGame() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1731,6 +1773,8 @@ function drawGame() {
 
     drawPacman();
 
+    if (paused && running) drawPaused();
+
 }
 
 // =====================================
@@ -1741,7 +1785,8 @@ function gameLoop(timestamp) {
 
     animationFrame = requestAnimationFrame(gameLoop);
 
-    if (!running || paused || gameOver) {
+    if (!running || paused || resting || gameOver) {
+        animationTimer = 0;
         drawGame();
         return;
     }
@@ -1778,7 +1823,7 @@ function gameLoop(timestamp) {
 
     // Spawn cherry occasionally
 
-    if (!cherry && Math.random() < 0.001) {
+    if (!cherry && Math.random() < 0.00006 * delta) {
         spawnCherry();
     }
 
@@ -1789,6 +1834,14 @@ function gameLoop(timestamp) {
         movePlayer();
 
         lastPlayerMove = timestamp;
+    }
+
+    // Checked between both moves too, so Pac-Man and a ghost cannot swap places unnoticed
+    checkCollision();
+
+    if (!running || resting) {
+        drawGame();
+        return;
     }
 
     // Ghost movement
@@ -1830,6 +1883,8 @@ function startGame() {
     animationTimer = 0;
     lastPlayerMove = 0;
     lastGhostMove = 0;
+    resting = false;
+    clearTimeout(restTimer);
 
     createMaze();
     createPlayer();
@@ -1927,6 +1982,39 @@ document.addEventListener("keydown", event => {
 // =====================================
 // MOBILE CONTROLS
 // =====================================
+
+// Swipe over the maze; a turn is taken as soon as the finger has moved far enough
+canvas.style.touchAction = "none";
+
+let swipeFrom = null;
+
+canvas.addEventListener("pointerdown", event => {
+    swipeFrom = { x: event.clientX, y: event.clientY };
+});
+
+canvas.addEventListener("pointermove", event => {
+
+    if (!swipeFrom || !pacman) return;
+
+    const dx = event.clientX - swipeFrom.x;
+    const dy = event.clientY - swipeFrom.y;
+
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+
+    pacman.nextDirection = Math.abs(dx) > Math.abs(dy)
+        ? (dx > 0 ? "right" : "left")
+        : (dy > 0 ? "down" : "up");
+
+    swipeFrom = { x: event.clientX, y: event.clientY };
+});
+
+window.addEventListener("pointerup", () => { swipeFrom = null; });
+window.addEventListener("pointercancel", () => { swipeFrom = null; });
+
+// Leaving the page pauses the game
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden && running && !paused) togglePause();
+});
 
 document.querySelectorAll(".arrow-btn").forEach(button => {
 
