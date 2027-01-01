@@ -1,12 +1,12 @@
 # PlaySphere Database Relationships
 
-All 45 foreign keys of `playsphere_laravel`, read from the real database on 29 December 2026. Diagram: [playsphere_database_erd.svg](playsphere_database_erd.svg).
+All 45 foreign keys of `playsphere_laravel`, read from the real database on 29 December 2026. Diagrams: [master overview](erd/playsphere_erd_master_overview.png), and one for each module in the folder `erd`.
 
 **"If the parent is deleted":** CASCADE = the rows go too; SET NULL = the row stays without the link; RESTRICT = MySQL refuses the deletion.
 
 **Player history is protected.** A player with progress, rewards, plays, results, saved games, achievements, moods, characters or history cannot be deleted in the database. Every account has a row in `user_progress` from the start, so this covers all players.
 
-## A. Authentication and accounts
+## A. User & Authentication
 
 | Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
 |---|---|---|---|---|---|
@@ -14,16 +14,7 @@ All 45 foreign keys of `playsphere_laravel`, read from the real database on 29 D
 | `social_accounts.user_id` | `users.id` | many to one | no | CASCADE | NO ACTION |
 | `user_profiles.user_id` | `users.id` | one to one | no | CASCADE | NO ACTION |
 
-## B. Admin management
-
-| Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
-|---|---|---|---|---|---|
-| `admin_activity_logs.admin_id` | `admins.id` | many to one | yes | SET NULL | NO ACTION |
-| `admin_notifications.admin_id` | `admins.id` | many to one | no | CASCADE | NO ACTION |
-| `admin_notifications.article_id` | `articles.id` | many to one | no | CASCADE | NO ACTION |
-| `admins.role_id` | `admin_roles.id` | many to one | no | RESTRICT | NO ACTION |
-
-## C. Game management
+## B. Game Management
 
 | Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
 |---|---|---|---|---|---|
@@ -38,7 +29,7 @@ All 45 foreign keys of `playsphere_laravel`, read from the real database on 29 D
 | `games.published_by` | `admins.id` | many to one | yes | SET NULL | NO ACTION |
 | `games.updated_by` | `admins.id` | many to one | yes | SET NULL | NO ACTION |
 
-## D. Player game activity
+## C. Player Activity & Game Progress
 
 | Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
 |---|---|---|---|---|---|
@@ -50,7 +41,7 @@ All 45 foreign keys of `playsphere_laravel`, read from the real database on 29 D
 | `game_plays.user_id` | `users.id` | many to one | no | RESTRICT | NO ACTION |
 | `user_game_saves.user_id` | `users.id` | many to one | no | RESTRICT | NO ACTION |
 
-## E. XP and rewards
+## D. XP, Points & Rewards
 
 | Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
 |---|---|---|---|---|---|
@@ -58,14 +49,16 @@ All 45 foreign keys of `playsphere_laravel`, read from the real database on 29 D
 | `reward_transactions.user_id` | `users.id` | many to one | no | RESTRICT | NO ACTION |
 | `user_progress.user_id` | `users.id` | one to one | no | RESTRICT | NO ACTION |
 
-## F. Avatar system
+## E. Avatar & Achievements
 
 | Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
 |---|---|---|---|---|---|
 | `avatar_selections.hero` | `avatars.code` | many to one | no | RESTRICT | NO ACTION |
 | `avatar_selections.user_id` | `users.id` | many to one | no | RESTRICT | NO ACTION |
+| `user_achievements.achievement` | `achievements.code` | many to one | no | RESTRICT | NO ACTION |
+| `user_achievements.user_id` | `users.id` | many to one | no | RESTRICT | NO ACTION |
 
-## G. Community
+## F. Community & Leaderboard
 
 | Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
 |---|---|---|---|---|---|
@@ -75,21 +68,14 @@ All 45 foreign keys of `playsphere_laravel`, read from the real database on 29 D
 | `community_likes.user_id` | `users.id` | many to one | no | CASCADE | NO ACTION |
 | `community_posts.user_id` | `users.id` | many to one | no | CASCADE | NO ACTION |
 
-## H. Daily challenges and mood
+## G. Wellness & Daily Challenges
 
 | Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
 |---|---|---|---|---|---|
 | `activity_days.user_id` | `users.id` | many to one | no | RESTRICT | NO ACTION |
 | `mood_entries.user_id` | `users.id` | many to one | no | RESTRICT | NO ACTION |
 
-## I. Achievements
-
-| Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
-|---|---|---|---|---|---|
-| `user_achievements.achievement` | `achievements.code` | many to one | no | RESTRICT | NO ACTION |
-| `user_achievements.user_id` | `users.id` | many to one | no | RESTRICT | NO ACTION |
-
-## J. Wellness articles
+## H. Wellness Articles & Approval Workflow
 
 | Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
 |---|---|---|---|---|---|
@@ -100,6 +86,15 @@ All 45 foreign keys of `playsphere_laravel`, read from the real database on 29 D
 | `articles.category_id` | `article_categories.id` | many to one | no | RESTRICT | NO ACTION |
 | `articles.reviewed_by` | `admins.id` | many to one | yes | SET NULL | NO ACTION |
 | `articles.submitted_by` | `admins.id` | many to one | yes | SET NULL | NO ACTION |
+
+## I. Administration & Permissions
+
+| Column | Refers to | Type | Optional | If the parent is deleted | If its key changes |
+|---|---|---|---|---|---|
+| `admin_activity_logs.admin_id` | `admins.id` | many to one | yes | SET NULL | NO ACTION |
+| `admin_notifications.admin_id` | `admins.id` | many to one | no | CASCADE | NO ACTION |
+| `admin_notifications.article_id` | `articles.id` | many to one | no | CASCADE | NO ACTION |
+| `admins.role_id` | `admin_roles.id` | many to one | no | RESTRICT | NO ACTION |
 
 ## Result of the audit
 

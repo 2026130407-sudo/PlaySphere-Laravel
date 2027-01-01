@@ -9,32 +9,43 @@ PlaySphere uses one database, `playsphere_laravel`, for the player side and the 
 - Backups are next to the project in `PlaySphere-Backups` and never go to GitHub.
 - The automatic tests need no database on this server. They start a temporary MySQL server and delete it afterwards (`tests/TemporaryMysql.php`).
 
-## 2. Groups
+## 2. Modules
 
-| Group | Tables | Names |
+| Module | Tables | Names |
 |---|--:|---|
-| **A. Authentication and accounts** | 6 | `guest_imports`, `password_reset_tokens`, `sessions`, `social_accounts`, `user_profiles`, `users` |
-| **B. Admin management** | 4 | `admin_activity_logs`, `admin_notifications`, `admin_roles`, `admins` |
-| **C. Game management** | 4 | `game_categories`, `game_providers`, `game_versions`, `games` |
-| **D. Player game activity** | 4 | `activity_log`, `game_completions`, `game_plays`, `user_game_saves` |
-| **E. XP and rewards** | 3 | `reward_transactions`, `user_progress`, `vault_items` |
-| **F. Avatar system** | 2 | `avatar_selections`, `avatars` |
-| **G. Community** | 3 | `community_comments`, `community_likes`, `community_posts` |
-| **H. Daily challenges and mood** | 3 | `activity_days`, `challenges`, `mood_entries` |
-| **I. Achievements** | 2 | `achievements`, `user_achievements` |
-| **J. Wellness articles** | 4 | `article_categories`, `article_sources`, `article_submission_histories`, `articles` |
-| **K. System** | 1 | `migrations` |
+| **A. User & Authentication** | 5 | `users`, `user_profiles`, `social_accounts`, `guest_imports`, `password_reset_tokens` |
+| **B. Game Management** | 4 | `games`, `game_categories`, `game_versions`, `game_providers` |
+| **C. Player Activity & Game Progress** | 4 | `game_plays`, `game_completions`, `user_game_saves`, `activity_log` |
+| **D. XP, Points & Rewards** | 3 | `user_progress`, `reward_transactions`, `vault_items` |
+| **E. Avatar & Achievements** | 4 | `avatars`, `avatar_selections`, `achievements`, `user_achievements` |
+| **F. Community & Leaderboard** | 3 | `community_posts`, `community_comments`, `community_likes` |
+| **G. Wellness & Daily Challenges** | 3 | `challenges`, `activity_days`, `mood_entries` |
+| **H. Wellness Articles & Approval Workflow** | 4 | `articles`, `article_categories`, `article_sources`, `article_submission_histories` |
+| **I. Administration & Permissions** | 4 | `admins`, `admin_roles`, `admin_activity_logs`, `admin_notifications` |
+| **J. Laravel System & Supporting Tables** | 2 | `sessions`, `migrations` |
 
-`mood_entries` is with the challenges, because a mood check-in is one of them. `activity_log` is the history that a player sees in the profile; the actions of administrators are in `admin_activity_logs`.
+Each module with its diagram and relationships: [playsphere_database_modules.md](playsphere_database_modules.md).
 
-## 3. How to see the groups
+## 3. How to see groups in phpMyAdmin
 
-phpMyAdmin has no folders for tables. Instead, every table has a comment that starts with its group, for example `D GAME ACTIVITY: opened games`.
+phpMyAdmin has no folders for tables. Every table has a comment that starts with its group. Settings, Main panel, Database structure, switch on "Show table comments"; then open the database and click the heading "Comment". In HeidiSQL, click the heading "Comment".
 
-- **phpMyAdmin:** Settings, Main panel, Database structure, switch on "Show table comments". Then open the database and click the heading "Comment" to sort by group.
-- **HeidiSQL:** open the database and click the heading "Comment".
-- **SQL:** `SELECT table_comment, table_name FROM information_schema.tables WHERE table_schema = 'playsphere_laravel' ORDER BY 1, 2;`
-- **dbdiagram.io:** paste [playsphere_database_schema.dbml](playsphere_database_schema.dbml); each group has its own colour.
+These labels are a little finer than the modules of the ERD, and **their letters are different**. The database was not changed for the new ERD.
+
+| Module in the ERD | Labels in phpMyAdmin |
+|---|---|
+| A. User & Authentication | `A ACCOUNTS` |
+| B. Game Management | `C GAMES` |
+| C. Player Activity & Game Progress | `D GAME ACTIVITY` |
+| D. XP, Points & Rewards | `E REWARDS` |
+| E. Avatar & Achievements | `F AVATARS`, `I ACHIEVEMENTS` |
+| F. Community & Leaderboard | `G COMMUNITY` |
+| G. Wellness & Daily Challenges | `H CHALLENGES` |
+| H. Wellness Articles & Approval Workflow | `J ARTICLES` |
+| I. Administration & Permissions | `B ADMIN` |
+| J. Laravel System & Supporting Tables | `A ACCOUNTS`, `K SYSTEM` |
+
+- **dbdiagram.io:** paste [playsphere_database_schema.dbml](playsphere_database_schema.dbml); it uses the modules of the ERD.
 
 ## 4. Why no table was renamed, merged or removed
 
@@ -65,9 +76,13 @@ None of them changes a name, column, index or existing record. All were tried on
 
 | File | Content |
 |---|---|
-| `playsphere_database_erd.svg`, `.png` | Complete diagram |
-| `playsphere_database_erd_a_accounts` to `_j_articles` | One diagram for each group, with all columns |
+| `erd/playsphere_erd_master_overview` | All 36 tables in ten modules, with the links between the modules (A3) |
+| `erd/playsphere_erd_module_a_…` to `_j_…` | One diagram for each module (A4) |
+| `erd/playsphere_erd_relationship_list` | All 45 foreign keys on one page (A4) |
+| `playsphere_database_modules.md` | Every module explained, with its diagram |
 | `playsphere_database_schema.dbml` | Schema for dbdiagram.io |
 | `playsphere_database_inventory.md` | Every table with purpose, keys and rows |
 | `playsphere_database_relationships.md` | Every foreign key and the audit |
-| `playsphere_database_validation.md` | Every table before and after |
+| `playsphere_database_validation.md` | Every table before and after the migrations of 29 December 2026 |
+
+The diagrams are there as PNG and SVG. The PDF files are not on GitHub.

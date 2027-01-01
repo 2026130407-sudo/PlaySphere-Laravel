@@ -1,13 +1,13 @@
 // PlaySphere: database schema for https://dbdiagram.io
-// Made from the real structure of playsphere_laravel. 36 tables, 45 foreign keys, 11 groups.
+// Made from the real structure of playsphere_laravel. 36 tables, 45 foreign keys, 10 modules, the same as in the ERD.
 // Documentation only: never import it into MySQL. The migrations in database/migrations are the source of the structure.
 
 Project playsphere_laravel {
   database_type: 'MySQL'
-  Note: 'PlaySphere: eleven groups by function'
+  Note: 'PlaySphere: 10 modules'
 }
 
-// ---------- ACCOUNTS ----------
+// ---------- A. User & Authentication ----------
 
 Table guest_imports [headercolor: #1D4ED8] {
   user_id "bigint unsigned" [pk, note: 'one import per account']
@@ -24,22 +24,6 @@ Table password_reset_tokens [headercolor: #1D4ED8] {
   created_at timestamp [null]
 
   Note: 'links for a new password'
-}
-
-Table sessions [headercolor: #1D4ED8] {
-  id varchar(255) [pk]
-  user_id "bigint unsigned" [null]
-  ip_address varchar(45) [null]
-  user_agent text [null]
-  payload longtext [not null]
-  last_activity int [not null]
-
-  indexes {
-    last_activity [name: 'sessions_last_activity_index']
-    user_id [name: 'sessions_user_id_index']
-  }
-
-  Note: 'open visits (Laravel)'
 }
 
 Table social_accounts [headercolor: #1D4ED8] {
@@ -87,75 +71,7 @@ Table users [headercolor: #1D4ED8] {
   Note: 'player accounts'
 }
 
-// ---------- ADMIN ----------
-
-Table admin_activity_logs [headercolor: #6D28D9] {
-  id "bigint unsigned" [pk, increment]
-  admin_id "bigint unsigned" [null]
-  action varchar(50) [not null]
-  subject_type varchar(50) [not null]
-  subject_id "bigint unsigned" [null]
-  subject_code varchar(40) [null, note: 'the code of a game; other records use subject_id']
-  description varchar(255) [not null]
-  created_at timestamp [null]
-
-  indexes {
-    admin_id [name: 'admin_activity_logs_admin_id_foreign']
-    created_at [name: 'admin_activity_logs_created_at_index']
-    subject_code [name: 'admin_activity_logs_subject_code_index']
-    (subject_type, subject_id) [name: 'admin_activity_logs_subject_type_subject_id_index']
-  }
-
-  Note: 'what administrators did'
-}
-
-Table admin_notifications [headercolor: #6D28D9] {
-  id "bigint unsigned" [pk, increment]
-  admin_id "bigint unsigned" [not null]
-  article_id "bigint unsigned" [not null]
-  type admin_notifications_type [not null]
-  message varchar(255) [not null]
-  read_at timestamp [null]
-  created_at timestamp [null]
-
-  indexes {
-    (admin_id, read_at) [name: 'admin_notifications_admin_id_read_at_index']
-    article_id [name: 'admin_notifications_article_id_foreign']
-  }
-
-  Note: 'messages to administrators'
-}
-
-Table admin_roles [headercolor: #6D28D9] {
-  id "bigint unsigned" [pk, increment]
-  name varchar(50) [not null, unique]
-  description varchar(255) [null]
-  created_at timestamp [null]
-  updated_at timestamp [null]
-
-  Note: 'roles of administrators'
-}
-
-Table admins [headercolor: #6D28D9] {
-  id "bigint unsigned" [pk, increment]
-  role_id "bigint unsigned" [not null]
-  name varchar(100) [not null]
-  email varchar(190) [not null, unique]
-  password varchar(255) [not null]
-  is_active tinyint(1) [not null, default: 1]
-  remember_token varchar(100) [null]
-  last_login_at timestamp [null]
-  created_at timestamp [null]
-  updated_at timestamp [null]
-
-  indexes {
-    role_id [name: 'admins_role_id_foreign']
-  }
-
-  Note: 'administrator accounts'
-}
-
-// ---------- GAMES ----------
+// ---------- B. Game Management ----------
 
 Table game_categories [headercolor: #BE185D] {
   id "bigint unsigned" [pk, increment]
@@ -263,7 +179,7 @@ Table games [headercolor: #BE185D] {
   Note: 'Game Library'
 }
 
-// ---------- GAME ACTIVITY ----------
+// ---------- C. Player Activity & Game Progress ----------
 
 Table activity_log [headercolor: #C2410C] {
   id "bigint unsigned" [pk, increment]
@@ -334,9 +250,9 @@ Table user_game_saves [headercolor: #C2410C] {
   Note: 'saved games of players'
 }
 
-// ---------- REWARDS ----------
+// ---------- D. XP, Points & Rewards ----------
 
-Table reward_transactions [headercolor: #A16207] {
+Table reward_transactions [headercolor: #92650A] {
   id "bigint unsigned" [pk, increment]
   user_id "bigint unsigned" [not null]
   ref varchar(60) [not null, note: 'what was rewarded, e.g. game:2048:2026-12-28']
@@ -359,7 +275,7 @@ Table reward_transactions [headercolor: #A16207] {
   Note: 'ledger of XP and points'
 }
 
-Table user_progress [headercolor: #A16207] {
+Table user_progress [headercolor: #92650A] {
   user_id "bigint unsigned" [pk]
   xp "int unsigned" [not null, default: 0, note: 'sum of reward_transactions.xp']
   points "int unsigned" [not null, default: 0, note: 'sum of reward_transactions.points, never below 0']
@@ -370,7 +286,7 @@ Table user_progress [headercolor: #A16207] {
   Note: 'XP, points and level'
 }
 
-Table vault_items [headercolor: #A16207] {
+Table vault_items [headercolor: #92650A] {
   id "int unsigned" [pk]
   name varchar(60) [not null]
   cost "int unsigned" [not null]
@@ -378,9 +294,19 @@ Table vault_items [headercolor: #A16207] {
   Note: 'badges in the Rewards Vault'
 }
 
-// ---------- AVATARS ----------
+// ---------- E. Avatar & Achievements ----------
 
-Table avatar_selections [headercolor: #A21CAF] {
+Table achievements [headercolor: #86198F] {
+  code varchar(30) [pk]
+  description varchar(255) [not null]
+  metric varchar(20) [not null, note: 'level, games, quests, xp, posts or distinct_games']
+  target "int unsigned" [not null]
+  position "smallint unsigned" [not null]
+
+  Note: 'list of achievements'
+}
+
+Table avatar_selections [headercolor: #86198F] {
   id "bigint unsigned" [pk, increment]
   user_id "bigint unsigned" [not null]
   hero varchar(20) [not null]
@@ -398,7 +324,7 @@ Table avatar_selections [headercolor: #A21CAF] {
   Note: 'chosen characters'
 }
 
-Table avatars [headercolor: #A21CAF] {
+Table avatars [headercolor: #86198F] {
   code varchar(20) [pk, note: 'also the file name of the artwork']
   name varchar(40) [not null]
   role varchar(40) [not null]
@@ -413,7 +339,22 @@ Table avatars [headercolor: #A21CAF] {
   Note: 'list of characters'
 }
 
-// ---------- COMMUNITY ----------
+Table user_achievements [headercolor: #86198F] {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  achievement varchar(30) [not null]
+  source user_achievements_source [not null, default: 'server']
+  unlocked_at datetime(3) [null, note: 'empty when the original date is unknown']
+
+  indexes {
+    achievement [name: 'user_achievements_achievement_foreign']
+    (user_id, achievement) [unique, name: 'user_achievements_user_id_achievement_unique']
+  }
+
+  Note: 'unlocked achievements'
+}
+
+// ---------- F. Community & Leaderboard ----------
 
 Table community_comments [headercolor: #0E7490] {
   id "bigint unsigned" [pk, increment]
@@ -458,7 +399,7 @@ Table community_posts [headercolor: #0E7490] {
   Note: 'posts of players'
 }
 
-// ---------- CHALLENGES ----------
+// ---------- G. Wellness & Daily Challenges ----------
 
 Table activity_days [headercolor: #0F766E] {
   id "bigint unsigned" [pk, increment]
@@ -500,34 +441,7 @@ Table mood_entries [headercolor: #0F766E] {
   Note: 'mood check-ins'
 }
 
-// ---------- ACHIEVEMENTS ----------
-
-Table achievements [headercolor: #4D7C0F] {
-  code varchar(30) [pk]
-  description varchar(255) [not null]
-  metric varchar(20) [not null, note: 'level, games, quests, xp, posts or distinct_games']
-  target "int unsigned" [not null]
-  position "smallint unsigned" [not null]
-
-  Note: 'list of achievements'
-}
-
-Table user_achievements [headercolor: #4D7C0F] {
-  id "bigint unsigned" [pk, increment]
-  user_id "bigint unsigned" [not null]
-  achievement varchar(30) [not null]
-  source user_achievements_source [not null, default: 'server']
-  unlocked_at datetime(3) [null, note: 'empty when the original date is unknown']
-
-  indexes {
-    achievement [name: 'user_achievements_achievement_foreign']
-    (user_id, achievement) [unique, name: 'user_achievements_user_id_achievement_unique']
-  }
-
-  Note: 'unlocked achievements'
-}
-
-// ---------- ARTICLES ----------
+// ---------- H. Wellness Articles & Approval Workflow ----------
 
 Table article_categories [headercolor: #15803D] {
   id "bigint unsigned" [pk, increment]
@@ -604,7 +518,75 @@ Table articles [headercolor: #15803D] {
   Note: 'wellness articles'
 }
 
-// ---------- SYSTEM ----------
+// ---------- I. Administration & Permissions ----------
+
+Table admin_activity_logs [headercolor: #6D28D9] {
+  id "bigint unsigned" [pk, increment]
+  admin_id "bigint unsigned" [null]
+  action varchar(50) [not null]
+  subject_type varchar(50) [not null]
+  subject_id "bigint unsigned" [null]
+  subject_code varchar(40) [null, note: 'the code of a game; other records use subject_id']
+  description varchar(255) [not null]
+  created_at timestamp [null]
+
+  indexes {
+    admin_id [name: 'admin_activity_logs_admin_id_foreign']
+    created_at [name: 'admin_activity_logs_created_at_index']
+    subject_code [name: 'admin_activity_logs_subject_code_index']
+    (subject_type, subject_id) [name: 'admin_activity_logs_subject_type_subject_id_index']
+  }
+
+  Note: 'what administrators did'
+}
+
+Table admin_notifications [headercolor: #6D28D9] {
+  id "bigint unsigned" [pk, increment]
+  admin_id "bigint unsigned" [not null]
+  article_id "bigint unsigned" [not null]
+  type admin_notifications_type [not null]
+  message varchar(255) [not null]
+  read_at timestamp [null]
+  created_at timestamp [null]
+
+  indexes {
+    (admin_id, read_at) [name: 'admin_notifications_admin_id_read_at_index']
+    article_id [name: 'admin_notifications_article_id_foreign']
+  }
+
+  Note: 'messages to administrators'
+}
+
+Table admin_roles [headercolor: #6D28D9] {
+  id "bigint unsigned" [pk, increment]
+  name varchar(50) [not null, unique]
+  description varchar(255) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  Note: 'roles of administrators'
+}
+
+Table admins [headercolor: #6D28D9] {
+  id "bigint unsigned" [pk, increment]
+  role_id "bigint unsigned" [not null]
+  name varchar(100) [not null]
+  email varchar(190) [not null, unique]
+  password varchar(255) [not null]
+  is_active tinyint(1) [not null, default: 1]
+  remember_token varchar(100) [null]
+  last_login_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    role_id [name: 'admins_role_id_foreign']
+  }
+
+  Note: 'administrator accounts'
+}
+
+// ---------- J. Laravel System & Supporting Tables ----------
 
 Table migrations [headercolor: #475569] {
   id "int unsigned" [pk, increment]
@@ -614,15 +596,23 @@ Table migrations [headercolor: #475569] {
   Note: 'database steps (Laravel)'
 }
 
-// ---------- Fixed lists ----------
+Table sessions [headercolor: #475569] {
+  id varchar(255) [pk]
+  user_id "bigint unsigned" [null]
+  ip_address varchar(45) [null]
+  user_agent text [null]
+  payload longtext [not null]
+  last_activity int [not null]
 
-Enum admin_notifications_type {
-  "submission_received"
-  "review_needed"
-  "returned"
-  "approved"
-  "unpublished"
+  indexes {
+    last_activity [name: 'sessions_last_activity_index']
+    user_id [name: 'sessions_user_id_index']
+  }
+
+  Note: 'open visits (Laravel)'
 }
+
+// ---------- Fixed lists ----------
 
 Enum activity_log_kind {
   "ach"
@@ -654,14 +644,14 @@ Enum reward_transactions_source {
   "import"
 }
 
-Enum activity_days_kind {
-  "hero"
-  "social"
-}
-
 Enum user_achievements_source {
   "server"
   "import"
+}
+
+Enum activity_days_kind {
+  "hero"
+  "social"
 }
 
 Enum article_submission_histories_action {
@@ -677,6 +667,14 @@ Enum articles_status {
   "pending"
   "returned"
   "published"
+}
+
+Enum admin_notifications_type {
+  "submission_received"
+  "review_needed"
+  "returned"
+  "approved"
+  "unpublished"
 }
 
 // ---------- Relationships ----------
@@ -729,71 +727,68 @@ Ref user_progress_user_id_foreign: user_progress.user_id - users.id [delete: res
 
 // ---------- Groups ----------
 
-TableGroup A_accounts [color: #1D4ED8] {
+TableGroup A_User_Authentication [color: #1D4ED8] {
   guest_imports
   password_reset_tokens
-  sessions
   social_accounts
   user_profiles
   users
 }
 
-TableGroup B_admin [color: #6D28D9] {
-  admin_activity_logs
-  admin_notifications
-  admin_roles
-  admins
-}
-
-TableGroup C_games [color: #BE185D] {
+TableGroup B_Game_Management [color: #BE185D] {
   game_categories
   game_providers
   game_versions
   games
 }
 
-TableGroup D_game_activity [color: #C2410C] {
+TableGroup C_Player_Activity_Game_Progress [color: #C2410C] {
   activity_log
   game_completions
   game_plays
   user_game_saves
 }
 
-TableGroup E_rewards [color: #A16207] {
+TableGroup D_XP_Points_Rewards [color: #92650A] {
   reward_transactions
   user_progress
   vault_items
 }
 
-TableGroup F_avatars [color: #A21CAF] {
+TableGroup E_Avatar_Achievements [color: #86198F] {
+  achievements
   avatar_selections
   avatars
+  user_achievements
 }
 
-TableGroup G_community [color: #0E7490] {
+TableGroup F_Community_Leaderboard [color: #0E7490] {
   community_comments
   community_likes
   community_posts
 }
 
-TableGroup H_challenges [color: #0F766E] {
+TableGroup G_Wellness_Daily_Challenges [color: #0F766E] {
   activity_days
   challenges
   mood_entries
 }
 
-TableGroup I_achievements [color: #4D7C0F] {
-  achievements
-  user_achievements
-}
-
-TableGroup J_articles [color: #15803D] {
+TableGroup H_Wellness_Articles_Approval_Workflow [color: #15803D] {
   article_categories
   article_sources
   article_submission_histories
   articles
 }
 
-TableGroup K_system [color: #475569] {
+TableGroup I_Administration_Permissions [color: #6D28D9] {
+  admin_activity_logs
+  admin_notifications
+  admin_roles
+  admins
+}
+
+TableGroup J_Laravel_System_Supporting_Tables [color: #475569] {
   migrations
+  sessions
 }

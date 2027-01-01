@@ -1,24 +1,23 @@
 # Database Design
 
-**Database:** `playsphere_laravel` in MySQL 8, `utf8mb4`, 36 tables with 45 foreign keys. Diagram: [DATABASE_ERD.md](DATABASE_ERD.md). Every column: [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
+**Database:** `playsphere_laravel` in MySQL 8, `utf8mb4`, 36 tables with 45 foreign keys. Diagram: [master ERD overview](database/erd/playsphere_erd_master_overview.png). Every column: [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
-## Groups
+## Modules
 
-| Group | Tables | Names |
+| Module | Tables | Names |
 |---|--:|---|
-| **A. Authentication and accounts** | 6 | `guest_imports`, `password_reset_tokens`, `sessions`, `social_accounts`, `user_profiles`, `users` |
-| **B. Admin management** | 4 | `admin_activity_logs`, `admin_notifications`, `admin_roles`, `admins` |
-| **C. Game management** | 4 | `game_categories`, `game_providers`, `game_versions`, `games` |
-| **D. Player game activity** | 4 | `activity_log`, `game_completions`, `game_plays`, `user_game_saves` |
-| **E. XP and rewards** | 3 | `reward_transactions`, `user_progress`, `vault_items` |
-| **F. Avatar system** | 2 | `avatar_selections`, `avatars` |
-| **G. Community** | 3 | `community_comments`, `community_likes`, `community_posts` |
-| **H. Daily challenges and mood** | 3 | `activity_days`, `challenges`, `mood_entries` |
-| **I. Achievements** | 2 | `achievements`, `user_achievements` |
-| **J. Wellness articles** | 4 | `article_categories`, `article_sources`, `article_submission_histories`, `articles` |
-| **K. System** | 1 | `migrations` |
+| **A. User & Authentication** | 5 | `users`, `user_profiles`, `social_accounts`, `guest_imports`, `password_reset_tokens` |
+| **B. Game Management** | 4 | `games`, `game_categories`, `game_versions`, `game_providers` |
+| **C. Player Activity & Game Progress** | 4 | `game_plays`, `game_completions`, `user_game_saves`, `activity_log` |
+| **D. XP, Points & Rewards** | 3 | `user_progress`, `reward_transactions`, `vault_items` |
+| **E. Avatar & Achievements** | 4 | `avatars`, `avatar_selections`, `achievements`, `user_achievements` |
+| **F. Community & Leaderboard** | 3 | `community_posts`, `community_comments`, `community_likes` |
+| **G. Wellness & Daily Challenges** | 3 | `challenges`, `activity_days`, `mood_entries` |
+| **H. Wellness Articles & Approval Workflow** | 4 | `articles`, `article_categories`, `article_sources`, `article_submission_histories` |
+| **I. Administration & Permissions** | 4 | `admins`, `admin_roles`, `admin_activity_logs`, `admin_notifications` |
+| **J. Laravel System & Supporting Tables** | 2 | `sessions`, `migrations` |
 
-Every table has a comment that starts with its group. Diagrams, DBML file, inventory and audit: [database/playsphere_database_organization.md](database/playsphere_database_organization.md).
+Diagram and explanation of each module: [database/playsphere_database_modules.md](database/playsphere_database_modules.md). In phpMyAdmin every table has a comment that starts with its group; those labels are a little finer, see [database/playsphere_database_organization.md](database/playsphere_database_organization.md).
 
 ## Rules kept by the database itself
 
