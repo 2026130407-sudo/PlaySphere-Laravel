@@ -1,6 +1,6 @@
 # Testing Report
 
-**Date:** 29 December 2026. **Computer:** Windows 11, PHP 8.3.33, MySQL 8.4.3, Laravel 13.49.0, Chrome.
+**Date:** 29 December 2026 and 1 January 2027. **Computer:** Windows 11, PHP 8.3.33, MySQL 8.4.3, Laravel 13.49.0, Chrome.
 
 **Where:** in temporary MySQL servers made for testing. After the owner's approval, the setup also ran in the owner's MySQL; tests never use it. Pictures and lists of results: [TESTING_EVIDENCE_INDEX.md](TESTING_EVIDENCE_INDEX.md).
 
@@ -8,7 +8,7 @@
 
 ## 1. Automatic tests
 
-**428 tests with 4,555 checks: all passed.** They run on a temporary MySQL server (`php artisan test`).
+**457 tests with 4,826 checks: all passed** on 1 January 2027. They run on a temporary MySQL server (`php artisan test`).
 
 | Player side | Tests | Admin side | Tests |
 |---|---|---|---|
@@ -19,9 +19,9 @@
 | CommunityTest, LeaderboardTest | 8 + 5 | ActivityLogTest, CategoryTest | 6 + 6 |
 | PageTest, CatalogueTest | 13 + 7 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
 | SocialLoginTest | 41 | GameTest, GamePackageTest | 18 + 14 |
-| GameLibraryTest | 13 | | |
+| GameLibraryTest | 13 | UserTest, LayoutTest | 10 + 5 |
 
-The numbers count test functions. Some run several times with different data, which gives 428.
+The numbers count test functions. Some run several times with different data, which gives 457.
 
 ## 2. Games
 
@@ -106,6 +106,22 @@ On 29 December 2026 the running application was tested once more from outside, w
 | `composer audit`, `npm audit` | **Passed:** no known problems |
 | Page time with the start file | About 0.06 seconds in one measurement on this computer |
 | Another computer, public server, many visitors at once, professional security test | **Not tested** |
+
+### Test of the new admin design and the section Users
+
+On 1 January 2027, in a throwaway copy with made-up players.
+
+| Test | Result |
+|---|---|
+| One light or dark setting for both sides, 39 checks with real clicks in Chrome: both directions, Admin Login, after login and logout of an administrator and a player, in the account of a player, on a second device, in two open pages, System Default | **Passed** after a repair |
+| 41 admin pages as Super Admin in both themes at the six widths, 492 views: sideways scrolling, cut-off parts, size of buttons | **Passed** after two repairs: the tabs on phones, the list of users on tablets |
+| The same pages: contrast of text in both themes, also on colour gradients; the menu and the confirmation window at 320 pixels | **Passed** |
+| Login page in both themes at the six widths, with the way back to the main website | **Passed** |
+| Users: real figures compared with the records, search, filters, order, pages, details, a guest, a player and each role; no request can change a player | **Passed** (UserTest) |
+| Whole path of an article from draft to the player side, PDFs, roles, player pages and covers: 44 checks by direct requests | **Passed** |
+| A new player: account, rewards, limits, badges, community: 30 checks | **Passed** |
+| All 24 games started from their card | **Passed** |
+| Admin pages with a screen reader, on a real phone or tablet, in other browsers than Chrome | **Not tested** |
 
 ### Test of Game Management
 

@@ -108,7 +108,7 @@ class GameTest extends AdminTestCase
         $this->actingAs($this->admin(RoleName::Moderator))->get('/admin/dashboard')->assertSee('Game Management')->assertSee(route('admin.games.index'), false);
         $this->uploaded(published: true);
         $page = $this->actingAs($this->admin())->get('/admin/games')->assertOk()->assertSee('Uploaded version 1 of the game')->getContent();
-        preg_match_all('~text-secondary">([^<]+)</div>\s*<div class="fs-2[^>]*>(\d+)<~', $page, $found);
+        preg_match_all('~between gap-2"><div class="text-secondary">([^<]+)</div>.*?<div class="figure-value">(\d+)<~s', $page, $found);
         $this->assertSame(['All games' => '25', 'Built-in' => '24', 'Uploaded' => '1', 'External' => '0', 'Draft' => '0', 'Validating' => '0', 'Ready for preview' => '0',
             'Validation failed' => '0', 'Published' => '25', 'Unpublished' => '0', 'Archived' => '0'], array_combine($found[1], $found[2]));
     }

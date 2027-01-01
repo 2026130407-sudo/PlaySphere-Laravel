@@ -21,6 +21,8 @@ enum RoleName: string
         'manage-games' => 'Add games, upload ZIP files, preview them and edit games that are not published',
         'publish-games' => 'Publish, unpublish, archive and delete games, edit published games and set rewards',
         'manage-game-providers' => 'Manage the approved websites for external games',
+        'view-players' => 'View players with their email, XP, points, games and rewards',
+        'view-player-moods' => 'See the mood check-ins of players',
         'manage-admins' => 'Manage administrator accounts',
         'view-all-logs' => 'View the activity of every administrator',
     ];
@@ -29,7 +31,7 @@ enum RoleName: string
     {
         return in_array($permission, match ($this) {
             self::SuperAdmin => array_keys(self::PERMISSIONS),
-            self::Admin => ['view-articles', 'write-articles', 'manage-categories', 'view-games', 'manage-games'],
+            self::Admin => ['view-articles', 'write-articles', 'manage-categories', 'view-games', 'manage-games', 'view-players'],
             self::Moderator => ['view-articles', 'view-submissions', 'view-games'],
         }, true);
     }

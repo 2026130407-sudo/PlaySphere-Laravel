@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\ArticleStatus;
+use App\Enums\GameStatus;
 use App\Enums\SubmissionAction;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
@@ -10,11 +11,13 @@ use App\Models\AdminActivityLog;
 use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Models\ArticleSubmissionHistory;
+use App\Models\Game;
 use App\Models\Player;
 use App\Models\Reward;
 use App\Support\Clock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -48,8 +51,11 @@ class DashboardController extends Controller
             'accounts' => $admin->can('manage-admins')
                 ? ['total' => Admin::count(), 'blocked' => Admin::where('is_active', false)->count()]
                 : null,
+            'games' => $admin->can('view-games') ? ['total' => Game::count(), 'published' => Game::where('status', GameStatus::Published)->count()] : null,
+            'players' => $admin->can('view-players') ? ['total' => Player::count(), 'active' => Player::where('is_active', true)->count()] : null,
+            'newPlayers' => $admin->can('view-players') ? Player::latest('created_at')->latest('id')->limit(5)->get(['id', 'username', 'created_at']) : null,
+            'summary' => $admin->can('view-players') ? $this->summary() : null,
             // numbers only, never who did what
-            'players' => $admin->can('manage-admins') ? Player::where('is_active', true)->count() : null,
             'playerDays' => $admin->can('manage-admins') ? $this->playerDays() : null,
             'months' => $this->months($admin),
             // everyone's submissions and reviews, or for an author the changes to their own articles
@@ -61,6 +67,20 @@ class DashboardController extends Controller
                 ->orderByRaw("status = 'returned' desc")->latest('updated_at')->limit(5)->get(),
             'logs' => AdminActivityLog::with('admin')->visibleTo($admin)->latest('id')->limit(6)->get(),
         ]);
+    }
+
+    /** What all players did so far, as sums. */
+    private function summary(): array
+    {
+        $rewards = DB::table('reward_transactions')->selectRaw('coalesce(sum(xp), 0) as xp, coalesce(-sum(case when points < 0 then points end), 0) as spent')->first();
+
+        return [
+            'Games finished by players' => DB::table('game_completions')->count(),
+            'XP earned by players' => (int) $rewards->xp,
+            'Points spent in the Rewards Vault' => (int) $rewards->spent,
+            'Achievements unlocked' => DB::table('user_achievements')->count(),
+            'Daily challenges claimed' => DB::table('reward_transactions')->where('kind', 'quest')->count(),
+        ];
     }
 
     /** Submissions in each of the last six months, months in Malaysian time. */

@@ -1,4 +1,4 @@
-{{-- One error page for both sides. It uses no database, session or script, so it also works when one of these is the problem. --}}
+{{-- One error page for both sides. It uses no database or session, so it also works when one of these is the problem. --}}
 @php($admin = request()->is('admin', 'admin/*'))
 <!DOCTYPE html>
 <html lang="en">
@@ -8,8 +8,10 @@
 <meta name="robots" content="noindex">
 <title>{{ $heading }} | PlaySphere</title>
 <link rel="icon" href="{{ asset('assets/icons/logo.svg') }}">
+<link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
 <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-<script>try{var s=(JSON.parse(localStorage.getItem('ps_state2')||'{}').set||{}).theme;if({{ $admin ? 'true' : 'false' }}||s==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<script src="{{ asset('js/theme.js') }}"></script>
+<script>PSTheme.apply(PSTheme.take(PSTheme.guest()))</script>
 </head>
 <body>
 <main style="min-height:90vh;display:flex;align-items:center"><div class="wrap" style="text-align:center">

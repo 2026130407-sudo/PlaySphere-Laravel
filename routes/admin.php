@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SubmissionController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 /** The admin side. Every address starts with /admin and every route name with admin. */
@@ -91,6 +92,12 @@ Route::prefix('admin')->name('admin.')->middleware('private')->group(function ()
                     Route::delete('/{version}', 'destroy')->name('destroy');
                 });
             });
+        });
+
+        // registered players, read-only: there is no address that changes a player, their XP or their points
+        Route::middleware('can:view-players')->controller(UserController::class)->group(function () {
+            Route::get('/users', 'index')->name('users.index');
+            Route::get('/users/{player}', 'show')->whereNumber('player')->name('users.show');
         });
 
         // accounts: only for Super Admins; which account may be changed is checked by AdminPolicy

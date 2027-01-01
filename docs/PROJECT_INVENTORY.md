@@ -20,7 +20,7 @@
 | `database/migrations` | 20 migrations for 36 tables |
 | `database/seeders`, `database/data` | Games, heroes, challenges, achievements, badges, roles and nine articles |
 | `resources/views/player`, `resources/views/admin` | Pages |
-| `public/js`, `public/css` | Scripts and styles of the player side |
+| `public/js`, `public/css` | Scripts and styles of the player side; the colours and the theme are also used by the admin side |
 | `public/arcade` | The 24 games |
 | `public/assets`, `resources/artwork-archive` | Pictures, see [ASSET_INVENTORY.md](ASSET_INVENTORY.md) |
 | `routes` | `player.php` and `admin.php` with every address; `apple.php` for the answer of Apple, `game-files.php` for the files of uploaded games |
@@ -28,4 +28,4 @@
 | `tests` | Automatic tests |
 | `docs` | These documents |
 
-Size on 29 December 2026: 135 files with about 8,800 lines in `app`, 84 views, 141 routes, and 428 tests in about 5,500 lines.
+Size on 1 January 2027: 139 files with about 9,100 lines in `app`, 87 views, 143 routes, and 457 tests in about 6,000 lines.

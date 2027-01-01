@@ -75,10 +75,12 @@ const psNorm=d=>{const o=d.set||{};d.set={...SET_DEF,...o,notif:{...SET_DEF.noti
 PS.base=JSON.parse(JSON.stringify(psNorm(PS.d)));
 Object.assign(PS,{clearHistory(){this.sync();const d=this.d;d.sessions=[];d.moods=[];d.posts=[];d.liked=[];d.cm={};d.log=[];d.acts={hero:[],social:[]};const ok=this.save();this.fire();return ok},resetAll(){if(!this.clearHistory())return false;this.d.ledger=[];this.d.seen=[];this.d.achAt={};this.d.plays=[];this.d.avAnn=[];delete this.d.lvlSeen;this.d.reminded='';const ok=this.save();this.fire();return ok}});
 if(PSA.on)PSA.attach(PS);
-const mq=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){const t=PS.d.set.theme,h=document.documentElement;h.dataset.theme=t==='system'?(mq.matches?'dark':'light'):t;h.dataset.motion=PS.d.set.reduce?'reduce':'';themeIcon()}
+/* the theme is shared with the admin side through js/theme.js; the account or the guest record follows it */
+function keepTheme(t){PS.d.set.theme=t;if(PSA.on){PS.save();PSTheme.sent(t,PSA.user.key)}}
+function applyTheme(chosen){const s=PS.d.set;if(chosen){PSTheme.choose(s.theme);if(PSA.on)PSTheme.sent(s.theme,PSA.user.key)}else{const t=PSTheme.take(s.theme,PSA.on&&PSA.user.key);if(t!==s.theme)keepTheme(t);PSTheme.apply(t)}document.documentElement.dataset.motion=s.reduce?'reduce':''}
 function themeIcon(){const b=document.getElementById('themeBtn');if(!b)return;const dk=document.documentElement.dataset.theme==='dark',a='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';b.innerHTML=dk?a+'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':a+'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>';b.setAttribute('aria-label',dk?'Switch to light mode':'Switch to dark mode');b.title=dk?'Switch to light mode':'Switch to dark mode'}
-mq.addEventListener('change',applyTheme);applyTheme();
+applyTheme();themeIcon();
+document.addEventListener('themeshown',e=>{if(e.detail!==PS.d.set.theme){keepTheme(e.detail);PS.fire()}themeIcon()});
 function sfx(){if(!PS.d.set.sound)return;try{const c=sfx.c||(sfx.c=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.3);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.3)}catch(e){}}
 const uname=()=>PSA.on?PSA.user.name:String(ls.get('ps_name','Voyager'));
 function toast(m,k){if(k&&(PS.d.set.notif[k]===false||!PS.saveOk))return; // no good news about something that could not be saved
@@ -177,7 +179,7 @@ document.addEventListener('click',async e=>{const t=e.target,c=s=>t.closest(s);l
  else if(t.id==='postBtn'){const v=$('#newPost').value.trim();if(v){PS.d.posts.unshift({id:PS.now(),t:v,ts:PS.now()});PS.mark('social');const r=PS.award('post:'+PS.today,'First community post of the day',30,0);PS.save();$('#newPost').value='';toast(r?'+30 Community XP':'Posted. Community XP is limited to your first post each day.',r?'xp':'comm');PS.fire();renderAll()}}
  else if(plainClick(e)&&(x=c('a[href]'))&&!x.target&&!x.hasAttribute('download')&&x.origin===location.origin&&x.pathname!==location.pathname&&!x.hash){e.preventDefault();document.body.classList.add('out');setTimeout(()=>location=x.href,230)}});
 const cf=$('#contactForm');if(cf)cf.onsubmit=e=>{e.preventDefault();cf.reset();toast('Demo form: messages are not sent anywhere yet.')};
-$('#themeBtn').onclick=()=>{PS.d.set.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';PS.save();applyTheme();PS.fire()};
+$('#themeBtn').onclick=()=>{PS.d.set.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';PS.save();applyTheme(true);PS.fire()};
 const menu=$('#menu'),mov=$('#menuOv'),bg=$('.burger');
 function menuActive(){const f=location.pathname.slice(PSB.length)||'home',L=[...menu.querySelectorAll('a')];L.forEach(a=>a.classList.remove('on'));const mine=L.filter(a=>a.dataset.f===f),hit=mine.find(a=>{if(a.dataset.sec==='vault-s'&&document.body.dataset.view==='achievements')return true;const e=a.dataset.sec&&document.getElementById(a.dataset.sec);if(!e)return false;const r=e.getBoundingClientRect();return r.top<=170&&r.bottom>170});(hit||mine.find(a=>!a.dataset.sec)||mine[0])?.classList.add('on')}
 function menuOpen(o){menu.classList.toggle('open',o);mov.classList.toggle('open',o);menu.setAttribute('aria-hidden',!o);
@@ -203,7 +205,7 @@ let shownDay=PS.today;
 function remindTick(){if(PS.today!==shownDay){shownDay=PS.today;PS.sync();PS.fire()}const n=new Date(PS.now()),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),D=PS.d;if(hm<D.set.remind||D.reminded===PS.today)return;D.reminded=PS.today;PS.save();const o=QUESTS.filter(q=>!PS.has(`quest:${q[0]}:${PS.today}`)).length;if(o)toast(`Daily challenges: ${o} reward${o>1?'s':''} still to earn today.`,'daily');if(!D.moods.some(m=>m.day===PS.today))toast('Wellness reminder: log how you feel today.','well')}
 document.addEventListener('psupdate',()=>{badgeCheck();renderAll()});document.addEventListener('psachange',()=>{for(const k in LB)LB[k].at=0;renderAll()});document.addEventListener('visibilitychange',()=>{PS.sync();renderAll()});
 /* another tab changed the shared record (sent by avatar.js): show it here without announcing it a second time */
-document.addEventListener('avatarremote',()=>{if(PS.sync())applyTheme();renderAll()});
+document.addEventListener('avatarremote',()=>{PS.sync();applyTheme();renderAll()});
 renderAll();
 badgeCheck();setInterval(remindTick,30000);remindTick();
 /* a link to a section lands on it, also when the leaderboard or posts above it arrive a moment later; stops as soon as the visitor scrolls */

@@ -19,6 +19,7 @@ PlaySphere is **one** Laravel application. There is no second PHP server and no 
 | `database/migrations`, `seeders`, `data` | Tables and first content |
 | `resources/views/player`, `admin` | Pages (Blade) |
 | `resources/js`, `resources/css` | Scripts and styles of the admin side, built with Vite |
+| `public/css/tokens.css`, `public/js/theme.js` | Colours and the light or dark setting of both sides |
 | `public/js`, `public/css` | Scripts and styles of the player side |
 | `public/arcade` | The 24 games and `ps-bridge.js`, which reports a win to the page |
 | `public/assets` | Pictures; the covers of the games are in `images/games` |
@@ -36,7 +37,7 @@ PlaySphere is **one** Laravel application. There is no second PHP server and no 
 
 ## Addresses
 
-Read from the running program on 29 December 2026: **141 routes, none twice**: the 96 of the tables for player side, admin side and Laravel, 36 of Game Management, and 9 of the login with Google, Facebook and Apple.
+Read from the running program on 1 January 2027: **143 routes, none twice**: the 98 of the tables for player side, admin side and Laravel, 36 of Game Management, and 9 of the login with Google, Facebook and Apple.
 
 - `/admin` and `/dashboard` only lead to another page. `/{page}.html` leads old addresses to the new ones.
 - `/profile` is open for everyone: a guest sees the progress of their own browser, never data of an account.
@@ -151,6 +152,8 @@ Read from the running program on 29 December 2026: **141 routes, none twice**: t
 | POST | `/admin/reviews/{article}/approve` | `ReviewController@approve` | Super Admin |
 | POST | `/admin/reviews/{article}/return` | `ReviewController@sendBack` | Super Admin |
 | GET | `/admin/submissions` | `SubmissionController` | Super Admin, Admin |
+| GET | `/admin/users` | `UserController@index` | Super Admin, Admin |
+| GET | `/admin/users/{player}` | `UserController@show` | Super Admin, Admin |
 
 ### Game Management (36)
 

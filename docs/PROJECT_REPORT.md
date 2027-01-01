@@ -103,11 +103,11 @@ The browser sends a request to Laravel. A route leads it through checks (login, 
 
 ## 5. User interface
 
-The player side keeps the design of the original website: a dark theme with purple, blue and cyan, and Soft Lavender as light theme. The menu is the same on every page and folds together on small screens. The admin side uses Bootstrap with the same purple: the menu on the left, the content on the right, and one clear main button on each page.
+The player side keeps the design of the original website: a dark theme with purple, blue and cyan, and Soft Lavender as light theme. The menu is the same on every page and folds together on small screens. The admin side uses Bootstrap with the same colours, letters and both themes: the menu on the left, the content on the right, and one clear main button on each page. The light or dark setting is shared, so a change on one side also changes the other.
 
 ![Home page](screenshots/01-home.png)
 ![Light theme](screenshots/14-light-theme.png)
-![Dashboard of the Super Admin](evidence/E28-dashboard-super-admin.png)
+![Dashboard of the Super Admin](screenshots/21-dashboard-super-admin.png)
 
 The pages were checked at 320, 375, 414, 768, 1024 and 1440 pixels.
 
@@ -166,7 +166,7 @@ Four reports can be filtered by date, status, category and author. The PDF conta
 - Roles are checked on the server for every request. A forbidden page answers 403.
 - Uploaded games are not trusted: the ZIP file is checked, the game runs in a closed frame and gives no rewards.
 - A game only reports a result. The server checks it and books each reward once.
-- 428 automatic tests with 4,555 checks passed on 29 December 2026. 18 of the 24 games were also played to a win.
+- 457 automatic tests with 4,826 checks passed on 1 January 2027. 18 of the 24 games were also played to a win.
 - Not tested: real phones, other browsers than Chrome, a public server. Emails to a real mailbox need a mail account.
 
 Details: `docs/SECURITY_REPORT.md`, `docs/TESTING_REPORT.md`, `docs/PROJECT_LIMITATIONS.md`.

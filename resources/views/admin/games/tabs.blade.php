@@ -10,10 +10,8 @@
         ['admin.games.activity', ['admin.games.activity'], 'Game activity', 'view-games'],
     ], fn (array $tab) => auth()->user()->can($tab[3]));
 @endphp
-<nav class="mb-3" aria-label="Game Management">
-    <ul class="nav nav-pills status-tabs gap-2">
-        @foreach ($tabs as [$route, $patterns, $text])
-            <li class="nav-item"><a class="nav-link {{ request()->routeIs($patterns) ? 'active' : '' }}" href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif>{{ $text }}</a></li>
-        @endforeach
-    </ul>
+<nav class="app-tabs app-tabs-inner" aria-label="Game Management">
+    @foreach ($tabs as [$route, $patterns, $text])
+        <a class="{{ request()->routeIs($patterns) ? 'active' : '' }}" href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif>{{ $text }}</a>
+    @endforeach
 </nav>

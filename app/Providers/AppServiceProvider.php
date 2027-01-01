@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\RoleName;
 use App\Models\Admin;
 use App\Models\Player;
+use App\View\AdminLayout;
 use App\View\PlayerLayout;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -48,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(fn (SocialiteWasCalled $event) => $event->extendSocialite('apple', AppleProvider::class));
 
         View::composer('player.layout', PlayerLayout::class);
+        View::composer('admin.layouts.app', AdminLayout::class);
         Model::shouldBeStrict(! $this->app->isProduction());
         Paginator::useBootstrapFive();
     }

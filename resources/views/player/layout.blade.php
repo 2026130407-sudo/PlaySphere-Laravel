@@ -8,13 +8,15 @@
 <meta name="description" content="@yield('description')">
 <link rel="icon" href="{{ asset('assets/icons/logo.svg') }}">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ App\Support\Page::file('css/tokens.css') }}">
 <link rel="stylesheet" href="{{ App\Support\Page::file('css/style.css') }}">
 @yield('styles')
+<script src="{{ App\Support\Page::file('js/theme.js') }}"></script>
 <script>
 window.PSB={{ Js::from(App\Support\Page::base()) }};window.PS_BOOT={{ Js::from($boot) }};window.PS_ADMIN={{ Js::from(route('admin.home')) }};
-/* the chosen theme, before the first paint: from the account, or for a guest from this browser */
-(function(){var h=document.documentElement,b=window.PS_BOOT.state,s={};try{s=(b?b:JSON.parse(localStorage.getItem('ps_state2')||'{}')).set||{}}catch(e){}
-var t=s.theme||'dark';h.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(s.reduce)h.dataset.motion='reduce'})();
+/* the chosen theme, before the first paint, see js/theme.js */
+(function(){var b=window.PS_BOOT,s={};try{s=(b.state?b.state:JSON.parse(localStorage.getItem('ps_state2')||'{}')).set||{}}catch(e){}
+PSTheme.apply(PSTheme.take(s.theme,b.user&&b.user.key));if(s.reduce)document.documentElement.dataset.motion='reduce'})();
 </script>
 </head>
 <body>

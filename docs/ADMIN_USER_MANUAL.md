@@ -5,11 +5,15 @@
 ## 1. For everyone
 
 - **Log in** with email and password. There is no registration: a Super Admin creates accounts. You are logged out after 60 minutes without use or when you close the browser, unless you chose **Keep me logged in on this computer**. After five wrong passwords you have to wait 15 minutes.
+- **Back to the website:** the button **Back to PlaySphere** at the top. You stay logged in. On the login page it is **Back to Main Website**.
+- **Light or dark:** the sun or moon at the top. The main website changes too, and the other way round.
+- **Menu:** Dashboard, Articles, Game Management, Users, Activity Log & Reports, Administrators. You see only what your role may open. Articles, Game Management and Activity Log & Reports have tabs below the title. On a phone the menu opens with ☰.
 - **Notifications:** the bell at the top right. **Open article** marks a message as read.
 - **Change your password:** at the bottom of the menu. Your other devices are logged out.
-- **PDF:** **Export list to PDF** in Articles, **Export to PDF** on an article, **Export report to PDF** in Reports. A PDF contains everything your filters show, from all pages.
+- **PDF:** **Export list to PDF** in Articles, **Export to PDF** on an article, **Export report to PDF** in Activity Log & Reports > Reports. A PDF contains everything your filters show, from all pages.
 
 ![Login](screenshots/20-admin-login.png)
+![The dashboard in the dark theme](screenshots/52-dashboard-dark.png)
 
 ## 2. Admin
 
@@ -25,15 +29,20 @@
 
 ![Article form](screenshots/23-article-form.png)
 
-**Correct a returned article:** My submissions > open it and read the comment > **Edit** > **Save and submit again**.
+**Correct a returned article:** Articles > **My Submissions** > open it and read the comment > **Edit** > **Save and submit again**.
 
 ![My submissions](screenshots/31-my-submissions.png)
 
 **Delete or restore a draft:** open it > **Move to bin** > confirm. To restore: Articles > **Bin** > **Restore**.
 
-**Categories:** Categories > **New category**, or edit and delete one. A category that has articles cannot be deleted.
+**Categories:** Articles > **Categories** > **New category**, or edit and delete one. A category that has articles cannot be deleted.
 
 **Add a game:** Game Management > **Add new game** > choose the ZIP file and fill in the form > **Save game** > **Preview game**. A Super Admin publishes it. Everything about it: [Game Management Guide](GAME_MANAGEMENT_GUIDE.md).
+
+**Look up a player:** Users > type a name or an email, or choose a status and an order > **Search** > **View details**. You see XP, points, level, games, achievements and the reward history. Nothing can be changed there.
+
+![Users](screenshots/50-users.png)
+![Details of a player](screenshots/51-user-details.png)
 
 ## 3. Super Admin
 
@@ -41,7 +50,7 @@
 
 **Review an article**
 
-1. Open **Review queue**. The article that has waited longest is first.
+1. Open Articles > **Review Queue**. The number beside it shows how many articles wait. The article that has waited longest is first.
 2. Choose **Review article**. Read the text, open the sources, check earlier comments.
 3. Choose **Approve and publish**: the article appears on the player side at once. Or write a comment and choose **Return for revision**.
 
@@ -50,7 +59,7 @@
 
 **Published article:** open it to edit it, move it back to draft or move it to the bin. Players no longer see it after the last two, and its author gets a notification when it goes back to draft.
 
-**Reports:** choose a report > set dates, status, category or author > **Filter** > **Export report to PDF**.
+**Reports:** Activity Log & Reports > **Reports** > choose a report > set dates, status, category or author > **Filter** > **Export report to PDF**.
 
 ![Reports](screenshots/26-reports.png)
 
@@ -58,11 +67,13 @@
 
 ![Game Management](screenshots/40-game-management.png)
 
+**Players:** as for an Admin. You also see how often a player chose each mood. This is personal, so look only when there is a reason.
+
 **Accounts:** Administrators > **New account**. Give the first password to its owner privately. You can edit an account, reset its password (your own password is needed) or block it. After a reset, the person is logged out everywhere. A blocked person is logged out at once. You cannot block yourself.
 
 ![Administrators](screenshots/27-administrators.png)
 
-**Activity log:** filter by action, administrator or date. Entries cannot be changed.
+**Activity log:** Activity Log & Reports > **Activity Log** > filter by action, administrator or date. Entries cannot be changed.
 
 ![Activity log](screenshots/28-activity-log.png)
 

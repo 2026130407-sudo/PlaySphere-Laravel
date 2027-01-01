@@ -1,38 +1,204 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'bootstrap-icons/font/bootstrap-icons.min.css';
 
-/* PlaySphere colours on top of Bootstrap */
-:root {
-    --bs-body-bg: #f3effb;
-    --bs-body-color: #1c1442;
-    --bs-secondary-color: #4a4075;
-    --bs-secondary-rgb: 74, 64, 117;
+/* The look of the admin side. The colours (--bg, --card, --p, --gb ...) are those of the player side: public/css/tokens.css.
+   Here Bootstrap is told to use them, for both themes. */
+:root,
+[data-bs-theme] {
+    --bs-body-font-family: Rajdhani, 'Segoe UI', sans-serif;
+    --bs-body-font-size: 1.0625rem;
+    --bs-body-font-weight: 500;
+    --bs-body-bg: var(--bg);
+    --bs-body-color: var(--t);
+    --bs-secondary-color: var(--m);
+    --bs-border-color: var(--line);
+    --bs-border-color-translucent: var(--line);
+    --bs-border-radius: .5rem;
+    --bs-heading-color: var(--t);
+    --bs-code-color: var(--ps-link);
+}
+
+[data-bs-theme=dark] {
+    --bs-link-color-rgb: 208, 170, 255;
+    --bs-link-hover-color-rgb: 255, 255, 255;
+    --bs-secondary-rgb: 169, 177, 218;
+    --bs-danger-rgb: 255, 138, 149;
+    --bs-success-rgb: 74, 222, 128;
+    --ps-link: #d0aaff;
+    --ps-danger: #ff8a95;
+    --ps-field-line: #a855f7;
+    --ps-hover: #ffffff0d;
+    --ps-menu: #0a0e25;
+    --ps-shadow: 0 10px 30px #00000059;
+    --ps-accent: var(--c);
+}
+
+[data-bs-theme=light] {
     --bs-link-color-rgb: 107, 33, 168;
     --bs-link-hover-color-rgb: 76, 20, 125;
-    --bs-border-color: #cfc3e8;
-    --ps-purple: #7e22ce;
-    --ps-purple-dark: #6b21a8;
-    --ps-night: #1c1442;
+    --bs-secondary-rgb: 74, 64, 117;
+    --bs-danger-rgb: 163, 30, 45;
+    --bs-success-rgb: 17, 94, 52;
+    --ps-link: #6b21a8;
+    --ps-danger: #a31e2d;
+    --ps-field-line: #8362c2;
+    --ps-hover: #7e22ce14;
+    --ps-menu: #e4dcf4;
+    --ps-shadow: 0 8px 24px #4a40752e;
+    --ps-accent: var(--p);
+}
+
+body {
+    background: radial-gradient(1200px 600px at 80% -10%, var(--glow), transparent) no-repeat, var(--bg);
+    min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+.h4,
+.h5 {
+    font-family: Orbitron, Rajdhani, sans-serif;
+    letter-spacing: .04em;
+}
+
+h1,
+h2 {
+    text-transform: uppercase;
+}
+
+h2.h5 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: .85rem;
+}
+
+dt {
+    color: var(--m);
+    font-weight: 500;
+}
+
+dd {
+    font-weight: 700;
+}
+
+.grad {
+    background: var(--g);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.number {
+    font-variant-numeric: tabular-nums;
+}
+
+[data-theme=dark] .only-light,
+[data-theme=light] .only-dark {
+    display: none;
+}
+
+/* buttons of the player side */
+.btn {
+    --bs-btn-font-weight: 700;
+    --bs-btn-border-radius: 10px;
+    --bs-btn-focus-box-shadow: none;
+}
+
+.btn-sm {
+    --bs-btn-border-radius: 8px;
 }
 
 .btn-primary {
-    --bs-btn-bg: var(--ps-purple);
-    --bs-btn-border-color: var(--ps-purple);
-    --bs-btn-hover-bg: var(--ps-purple-dark);
-    --bs-btn-hover-border-color: var(--ps-purple-dark);
-    --bs-btn-active-bg: var(--ps-purple-dark);
-    --bs-btn-active-border-color: var(--ps-purple-dark);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: #fff;
+    border: 0;
+    padding: calc(var(--bs-btn-padding-y) + 1px) calc(var(--bs-btn-padding-x) + 1px);
+    background: var(--gb);
+    box-shadow: 0 0 14px #a855f74d;
 }
 
-.form-control:focus,
-.form-check-input:focus {
-    border-color: var(--ps-purple);
-    box-shadow: 0 0 0 .25rem rgba(126, 34, 206, .25);
+.btn-primary:hover,
+.btn-primary:active {
+    background: var(--gb) !important;
+    box-shadow: 0 0 20px #a855f78c;
 }
 
-.form-check-input:checked {
-    background-color: var(--ps-purple);
-    border-color: var(--ps-purple);
+.btn-outline-primary {
+    --bs-btn-color: var(--ps-link);
+    --bs-btn-border-color: var(--p);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #7e22ce;
+    --bs-btn-hover-border-color: #7e22ce;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #6b21a8;
+    --bs-btn-active-border-color: #6b21a8;
+    --bs-btn-disabled-color: var(--ps-link);
+    --bs-btn-disabled-border-color: var(--p);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--t);
+    --bs-btn-border-color: var(--m);
+    --bs-btn-hover-color: var(--t);
+    --bs-btn-hover-bg: var(--inset2);
+    --bs-btn-hover-border-color: var(--t);
+    --bs-btn-active-color: var(--t);
+    --bs-btn-active-bg: var(--inset2);
+    --bs-btn-active-border-color: var(--t);
+    --bs-btn-disabled-color: var(--m);
+    --bs-btn-disabled-border-color: var(--m);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--ps-danger);
+    --bs-btn-border-color: var(--ps-danger);
+}
+
+.round-button {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--inset2);
+    color: var(--t);
+    font-size: 1.15rem;
+    transition: border-color .2s;
+}
+
+.round-button:hover {
+    border-color: var(--ps-accent);
+    color: var(--t);
+}
+
+.count-badge {
+    position: absolute;
+    top: -.3rem;
+    right: -.3rem;
+    min-width: 1.3rem;
+    padding: 0 .3rem;
+    border-radius: 1rem;
+    background: #b4232f;
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 700;
+    line-height: 1.3rem;
+    text-align: center;
+}
+
+:focus-visible {
+    outline: 3px solid var(--ps-accent);
+    outline-offset: 2px;
+}
+
+.skip-link:not(:focus) {
+    position: absolute;
+    left: -999px;
 }
 
 /* page frame: menu beside the content on large screens, slide-in menu on small ones */
@@ -41,9 +207,10 @@
 }
 
 .app-menu {
-    --bs-offcanvas-width: 17rem;
-    background: var(--ps-night);
-    color: #fff;
+    --bs-offcanvas-width: min(17rem, 88vw);
+    --bs-offcanvas-bg: var(--ps-menu);
+    --bs-offcanvas-color: var(--t);
+    border-right: 1px solid var(--line);
 }
 
 @media (min-width: 992px) {
@@ -54,141 +221,511 @@
 
     .app-menu {
         /* Bootstrap makes this menu transparent on large screens */
-        background: var(--ps-night) !important;
+        background: var(--ps-menu) !important;
         position: sticky;
         top: 0;
         height: 100vh;
     }
 }
 
-.app-menu .nav-link {
-    color: #ddd3f5;
-    border-radius: .5rem;
-    padding: .65rem .9rem;
+.brand {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    text-decoration: none;
+    line-height: 1.15;
 }
 
-.app-menu .nav-link:hover,
-.app-menu .nav-link:focus-visible {
-    color: #fff;
-    background: rgba(255, 255, 255, .1);
+.brand b {
+    display: block;
+    font: 800 1.1rem Orbitron, sans-serif;
+    letter-spacing: .05em;
+}
+
+.brand small {
+    color: var(--m);
+    font-weight: 700;
+}
+
+.app-menu .nav-link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--t);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: .65rem .9rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.app-menu .nav-link .bi {
+    color: var(--ps-accent);
+    font-size: 1.1rem;
+}
+
+.app-menu .nav-link:hover {
+    background: var(--ps-hover);
+    border-color: var(--line);
 }
 
 .app-menu .nav-link.active {
+    background: var(--gb);
     color: #fff;
-    background: var(--ps-purple);
 }
 
-.skip-link:not(:focus) {
+.app-menu .nav-link.active .bi {
+    color: #fff;
+}
+
+.app-user {
+    border-top: 1px solid var(--line);
+}
+
+.app-page {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.app-top {
+    position: sticky;
+    top: 0;
+    z-index: 1010;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    background: var(--nav);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+}
+
+.app-title {
+    min-width: 0;
+    margin-right: auto;
+}
+
+.app-title h1 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 0;
+    /* a title can be the name of a player or a game */
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+.app-section {
+    color: var(--m);
+    font-size: .9rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.app-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex: none;
+}
+
+.app-home .bi {
+    margin-right: .4rem;
+}
+
+.app-content {
+    padding: 1rem;
+    flex: 1;
+}
+
+.app-menu:focus,
+.app-content:focus {
+    outline: 0;
+}
+
+/* tabs of a section, like the tabs of the player's profile */
+.app-tabs {
+    position: relative;
+    display: flex;
+    gap: .25rem;
+    padding: 0 1rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--p) transparent;
+    border-bottom: 1px solid var(--line);
+}
+
+.app-tabs a {
+    padding: .8rem .7rem .65rem;
+    color: var(--m);
+    font: 600 .8rem Orbitron, sans-serif;
+    letter-spacing: .02em;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+}
+
+.app-tabs a:hover {
+    color: var(--t);
+}
+
+.app-tabs a.active {
+    color: var(--t);
+    border-bottom-color: var(--ps-accent);
+}
+
+.app-tabs a:focus-visible {
+    outline-offset: -3px;
+}
+
+.app-tabs-inner {
+    margin: -1rem -1rem 1rem;
+}
+
+.tab-count {
+    margin-left: .25rem;
+    padding: .1rem .45rem;
+    border-radius: 1rem;
+    background: var(--gb);
+    color: #fff;
+}
+
+@media (min-width: 992px) {
+    .app-top,
+    .app-content {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+
+    .app-tabs {
+        padding: 0 1.5rem;
+    }
+
+    .app-tabs-inner {
+        margin: -1rem -1.5rem 1.25rem;
+    }
+
+    .app-title h1 {
+        font-size: 1.4rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    /* only the house is left, the text is its label */
+    .app-home {
+        display: inline-grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        border-radius: 50%;
+    }
+
+    .app-home span {
+        display: none;
+    }
+
+    .app-home .bi {
+        margin: 0;
+    }
+}
+
+@media (max-width: 479.98px) {
+    .app-top {
+        gap: .5rem;
+        padding: .6rem .75rem;
+    }
+
+    .app-actions {
+        gap: .35rem;
+    }
+
+    .app-top .round-button,
+    .app-home {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .app-title h1 {
+        font-size: .9rem;
+    }
+
+    .app-section {
+        font-size: .8rem;
+    }
+}
+
+/* login */
+.login {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 4.5rem 1rem 2rem;
+}
+
+.login .card {
+    width: 100%;
+    max-width: 26rem;
+}
+
+.login-brand {
+    margin: .75rem 0 .25rem;
+    font: 800 1.5rem Orbitron, sans-serif;
+    letter-spacing: .05em;
+}
+
+.login-theme {
     position: absolute;
-    left: -999px;
+    top: 1rem;
+    right: 1rem;
 }
 
-:focus-visible {
-    outline: 3px solid #a855f7;
-    outline-offset: 2px;
-}
-
-/* white panels and fields stand out from the lavender page */
+/* panels, fields, tables and windows */
 .card {
-    --bs-card-bg: #fff;
+    --bs-card-bg: transparent;
+    --bs-card-border-color: var(--line);
+    --bs-card-border-radius: 16px;
+    --bs-card-inner-border-radius: 15px;
+    --bs-card-color: var(--t);
+    background: var(--card);
+    box-shadow: var(--ps-shadow);
+}
+
+.form-label {
+    font-weight: 700;
+}
+
+.form-text {
+    color: var(--m);
 }
 
 .form-control,
 .form-select,
-.form-check-input:not(:checked) {
-    background-color: #fff;
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--field);
+    color: var(--t);
 }
 
 .form-control,
 .form-select,
 .form-check-input {
-    border-color: #8362c2;
+    border-color: var(--ps-field-line);
 }
 
-.form-control.is-invalid {
-    border-color: var(--bs-form-invalid-border-color);
+.form-check-input:not(:checked) {
+    background-color: var(--field);
+}
+
+.form-control::placeholder {
+    color: var(--m);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--ps-accent);
+    box-shadow: 0 0 0 .2rem #a855f740;
+}
+
+.form-check-input:checked {
+    background-color: #7e22ce;
+    border-color: #7e22ce;
+}
+
+.form-control::file-selector-button {
+    background: var(--inset2);
+    color: var(--t);
+}
+
+.form-control:disabled,
+.form-control[readonly] {
+    background-color: var(--inset2);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--ps-danger);
+}
+
+.invalid-feedback {
+    color: var(--ps-danger);
+}
+
+.table,
+.list-group {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--t);
+    --bs-table-hover-bg: var(--ps-hover);
+    --bs-table-hover-color: var(--t);
+    --bs-table-border-color: var(--line);
+    --bs-list-group-bg: transparent;
+    --bs-list-group-color: var(--t);
+    --bs-list-group-border-color: var(--line);
+}
+
+.table > thead th {
+    color: var(--m);
+    background: var(--inset);
+    font-weight: 700;
+}
+
+.table > :not(caption) > * > * {
+    padding: .65rem .75rem;
+}
+
+.pagination {
+    --bs-pagination-bg: var(--field);
+    --bs-pagination-color: var(--ps-link);
+    --bs-pagination-border-color: var(--line);
+    --bs-pagination-hover-bg: var(--inset2);
+    --bs-pagination-hover-color: var(--t);
+    --bs-pagination-hover-border-color: var(--line);
+    --bs-pagination-focus-bg: var(--inset2);
+    --bs-pagination-focus-color: var(--t);
+    --bs-pagination-active-bg: #7e22ce;
+    --bs-pagination-active-border-color: #7e22ce;
+    --bs-pagination-disabled-bg: transparent;
+    --bs-pagination-disabled-color: var(--m);
+    --bs-pagination-disabled-border-color: var(--line);
+    flex-wrap: wrap;
+}
+
+.modal {
+    --bs-modal-bg: var(--dlg);
+    --bs-modal-color: var(--t);
+    --bs-modal-border-color: var(--line);
+    --bs-modal-border-radius: 16px;
+    --bs-modal-header-border-color: var(--line);
+    --bs-modal-footer-border-color: var(--line);
+}
+
+.badge {
+    font-size: .85em;
+    font-weight: 700;
+}
+
+.text-bg-primary {
+    background-color: #7e22ce !important;
+}
+
+.text-bg-success {
+    background-color: #146c43 !important;
+}
+
+.text-bg-danger {
+    background-color: #b02a37 !important;
+}
+
+.text-bg-secondary {
+    background-color: #565e77 !important;
+}
+
+.text-bg-dark {
+    background-color: #2b1d63 !important;
+}
+
+.progress {
+    --bs-progress-bg: var(--track);
+    --bs-progress-bar-bg: var(--p);
+}
+
+code {
+    font-weight: 700;
 }
 
 .article-tip {
-    background: var(--bs-body-bg);
-    border-left: 4px solid var(--ps-purple);
+    background: var(--inset2);
+    border-left: 4px solid var(--p);
     border-radius: .25rem;
     padding: .75rem 1rem;
 }
 
-/* outline buttons and page numbers in the site's purple */
-.btn-outline-primary {
-    --bs-btn-color: var(--ps-purple-dark);
-    --bs-btn-border-color: var(--ps-purple);
-    --bs-btn-hover-bg: var(--ps-purple);
-    --bs-btn-hover-border-color: var(--ps-purple);
-    --bs-btn-active-bg: var(--ps-purple-dark);
-    --bs-btn-active-border-color: var(--ps-purple-dark);
-    --bs-btn-disabled-color: var(--ps-purple-dark);
-    --bs-btn-disabled-border-color: var(--ps-purple);
+/* filled filter tabs, for example in "My submissions" and the reports */
+.status-tabs .nav-link {
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--inset2);
+    color: var(--t);
+    padding: .4rem 1rem;
 }
 
-.pagination {
-    --bs-pagination-active-bg: var(--ps-purple);
-    --bs-pagination-active-border-color: var(--ps-purple);
-    --bs-pagination-bg: #fff;
-    --bs-pagination-color: var(--ps-purple-dark);
-    --bs-pagination-hover-color: var(--ps-purple-dark);
-    --bs-pagination-focus-color: var(--ps-purple-dark);
+.status-tabs .nav-link:hover {
+    border-color: var(--ps-accent);
 }
 
-.form-select:focus {
-    border-color: var(--ps-purple);
-    box-shadow: 0 0 0 .25rem rgba(126, 34, 206, .25);
+.status-tabs .nav-link.active {
+    background: var(--gb);
+    border-color: transparent;
+    color: #fff;
 }
 
-/* white tables like the other panels, and outline buttons dark enough to read on lavender */
-.table,
-.list-group {
-    --bs-table-bg: #fff;
-    --bs-table-hover-bg: #f8f5fd;
-    --bs-list-group-bg: #fff;
+/* dashboard and player pages */
+.figure-value {
+    font: 800 1.6rem/1.3 Orbitron, sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
-.btn-outline-secondary {
-    --bs-btn-color: #4a4075;
-    --bs-btn-border-color: #4a4075;
-    --bs-btn-hover-bg: #4a4075;
-    --bs-btn-hover-border-color: #4a4075;
-    --bs-btn-active-bg: #4a4075;
-    --bs-btn-active-border-color: #4a4075;
+.figure-icon {
+    color: var(--ps-accent);
+    font-size: 1.15rem;
 }
 
-.btn-outline-danger {
-    --bs-btn-color: #b02a37;
-    --bs-btn-border-color: #b02a37;
-}
-
-.modal {
-    --bs-modal-bg: #fff;
-}
-
-code {
-    color: var(--ps-purple-dark);
-    font-weight: 700;
-}
-
-/* dashboard: one colour, the length shows the number of articles */
+/* one colour, the length shows the number of articles */
 .category-bar {
     height: .5rem;
-    background: var(--ps-purple);
+    background: var(--p);
     border-radius: 0 4px 4px 0;
 }
 
-/* filled filter tabs, for example in "My submissions" and the reports */
-.status-tabs {
-    --bs-nav-pills-link-active-bg: var(--ps-purple);
-    --bs-nav-link-color: var(--ps-purple-dark);
-    --bs-nav-link-hover-color: var(--ps-purple-dark);
+.summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .55rem 1rem;
 }
 
-.status-tabs .nav-link:not(.active) {
-    background: #fff;
+.summary dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.player-avatar {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    object-fit: cover;
+    background: var(--inset2);
+}
+
+.achievements {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: .75rem;
+}
+
+.achievements li {
+    display: flex;
+    gap: .75rem;
+    padding: .75rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.achievements .bi {
+    color: var(--m);
+    font-size: 1.3rem;
+}
+
+.achievements .earned {
+    background: var(--inset2);
+}
+
+.achievements .earned .bi {
+    color: var(--ps-accent);
 }
 
 .article-picture {
@@ -202,7 +739,7 @@ code {
 
 /* comments keep the line breaks of the reviewer */
 .review-note {
-    border-left: 4px solid #b02a37;
+    border-left: 4px solid var(--ps-danger);
     padding-left: .75rem;
 }
 
@@ -213,15 +750,11 @@ code {
 }
 
 .notification-new {
-    border-left: 4px solid var(--ps-purple);
+    border-left: 4px solid var(--p);
 }
 
 .notification-text {
     flex: 1 1 16rem;
-}
-
-.text-bg-primary {
-    background-color: var(--ps-purple) !important;
 }
 
 .report-small {
@@ -229,7 +762,11 @@ code {
 }
 
 /* wide tables become one block per row on small screens, each value with the name of its column */
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
+    .table-stack {
+        position: relative;
+    }
+
     .table-stack thead {
         position: absolute;
         width: 1px;
@@ -262,6 +799,12 @@ code {
     }
 }
 
+@media (max-width: 399.98px) {
+    .table-stack td[data-label]::before {
+        flex-basis: 6.25rem;
+    }
+}
+
 /* dashboard: columns that stand on one line, with the number above and the day or month below */
 .columns {
     display: flex;
@@ -290,12 +833,12 @@ code {
     /* the number above and the label below keep 3.25rem of the height */
     height: calc((100% - 3.25rem) * var(--share));
     width: min(1.5rem, 80%);
-    background: var(--ps-purple);
+    background: var(--p);
     border-radius: 4px 4px 0 0;
 }
 
 .columns li:hover .columns-bar {
-    background: #a855f7;
+    background: var(--ps-accent);
 }
 
 .columns-label {
@@ -322,18 +865,14 @@ code {
 }
 
 .game-drop {
-    border: 2px dashed #8362c2;
+    border: 2px dashed var(--ps-field-line);
     border-radius: .5rem;
     padding: 1rem;
 }
 
 .game-drop-over {
-    background: var(--bs-body-bg);
-    border-color: var(--ps-purple);
-}
-
-.progress {
-    --bs-progress-bar-bg: var(--ps-purple);
+    background: var(--inset2);
+    border-color: var(--p);
 }
 
 .game-frame {

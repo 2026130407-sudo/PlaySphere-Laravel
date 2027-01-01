@@ -2,12 +2,14 @@
 @section('title', 'Log in')
 
 @section('page')
-<main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
-    <div class="card shadow-sm w-100" style="max-width: 26rem">
+<main class="login">
+    <x-theme-button class="login-theme" />
+    <div class="card">
         <div class="card-body p-4">
             <div class="text-center mb-4">
                 <img src="{{ asset('images/logo.svg') }}" width="64" height="64" alt="">
-                <h1 class="h4 mt-3 mb-1">PlaySphere Admin</h1>
+                <p class="login-brand grad">PLAYSPHERE</p>
+                <h1 class="h5 mb-1">Admin Login</h1>
                 <p class="text-secondary mb-0">For administrators only</p>
             </div>
             @if (session('status'))
@@ -33,5 +35,7 @@
             </form>
         </div>
     </div>
+    <a class="btn btn-outline-primary" href="{{ route('home') }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to Main Website</a>
+    <p class="text-secondary mb-0">Relax. Play. Recharge.</p>
 </main>
 @endsection

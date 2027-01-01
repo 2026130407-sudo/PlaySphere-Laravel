@@ -1,6 +1,6 @@
 # Final Handover
 
-**29 December 2026**
+**1 January 2027**
 
 ## A. Project status
 
@@ -59,11 +59,11 @@ Every step and all commands: [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md), [DA
 | First Super Admin | `php artisan admin:create-super`. You choose email and password; nothing is included in the project |
 | Other administrators | Super Admin > Administrators > **New account** |
 | Players | **Register** on the website. The two old accounts keep their passwords |
-| Roles | Super Admin: everything. Admin: own articles, categories, preparing games. Moderator: reads only. See [ROLE_AND_PERMISSION_MATRIX.md](ROLE_AND_PERMISSION_MATRIX.md) |
+| Roles | Super Admin: everything. Admin: own articles, categories, preparing games, looking up players. Moderator: reads only. See [ROLE_AND_PERMISSION_MATRIX.md](ROLE_AND_PERMISSION_MATRIX.md) |
 
 ## E. Tests
 
-- 428 automatic tests with 4,555 checks: all passed.
+- 457 automatic tests with 4,826 checks: all passed.
 - 18 of 24 games played to a win with a stored reward; 5 opened but not won; 1 gives no reward by design.
 - Not tested: real phones, screen reader, other browsers, online games for two, public server.
 - The setup in the owner's MySQL was checked: 32 tables, 2 old accounts with 278 equal values, limited rights, original database unchanged. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md).

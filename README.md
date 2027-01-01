@@ -5,7 +5,8 @@
 ![Home page](docs/screenshots/01-home.png)
 
 - **Players:** 24 games with guides, accounts, XP and daily challenges, 40 characters, mood check-in, wellness articles, community and leaderboard
-- **Administrators:** Game Management with upload, check, preview and publication of HTML5 games; articles with submission and approval, three roles, notifications, reports, PDF export and activity log
+- **Administrators:** Game Management with upload, check, preview and publication of HTML5 games; articles with submission and approval, three roles, notifications, reports, PDF export and activity log; a read-only list of the players with their XP, points and rewards
+- **One look:** both sides share the same design and one light or dark setting
 
 A student project for a local computer. It has not had a professional security test.
 
@@ -27,7 +28,7 @@ PHP 8.3, Laravel 13, MySQL 8 (36 tables), Blade, Bootstrap 5.3 on the admin side
 
 | Player side | Admin side |
 |---|---|
-| ![Profile](docs/evidence/E05-profile-after-the-game.png) | ![Dashboard](docs/evidence/E28-dashboard-super-admin.png) |
+| ![Profile](docs/evidence/E05-profile-after-the-game.png) | ![Dashboard](docs/screenshots/52-dashboard-dark.png) |
 
 **The covers of the 24 games** were made for this project; ten of them use free 3D models or map data. Sources and licences: [artwork credits](docs/ARTWORK_ATTRIBUTION.md).
 
@@ -35,7 +36,7 @@ PHP 8.3, Laravel 13, MySQL 8 (36 tables), Blade, Bootstrap 5.3 on the admin side
 
 ## Tests
 
-`php artisan test` runs 428 automatic tests on a temporary MySQL server, which it starts and deletes itself. Results: [testing report](docs/TESTING_REPORT.md), pictures: [evidence](docs/TESTING_EVIDENCE_INDEX.md).
+`php artisan test` runs 457 automatic tests on a temporary MySQL server, which it starts and deletes itself. Results: [testing report](docs/TESTING_REPORT.md), pictures: [evidence](docs/TESTING_EVIDENCE_INDEX.md).
 
 ## Good to know
 
