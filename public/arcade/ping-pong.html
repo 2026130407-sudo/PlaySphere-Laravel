@@ -687,7 +687,7 @@
         <div class="game-action-bar">
           <div class="game-title-meta">
             <h2>Ping Pong 3D WebGL</h2>
-            <span>Move mouse/touch to aim paddle • Space to serve • Point-loss switches server</span>
+            <span>Mouse, touch or arrow keys move the paddle • Space to serve • Point-loss switches server</span>
           </div>
           <div class="action-buttons">
             <button type="button" class="tool-btn" id="btnResetMatch">↻ Reset Match</button>
@@ -1683,12 +1683,35 @@
       /* ==========================================
          MAIN LOOP
          ========================================== */
+      // Arrow keys or W A S D move the paddle as well
+      const held = new Set();
+      const PADDLE_KEYS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1] };
+      window.addEventListener('keydown', (e) => {
+        if (!PADDLE_KEYS[e.code] || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+        e.preventDefault();
+        held.add(e.code);
+      });
+      window.addEventListener('keyup', (e) => held.delete(e.code));
+      window.addEventListener('blur', () => held.clear());
+      function movePaddleByKeys(dt) {
+        if (!held.size) return;
+        let dx = 0, dy = 0;
+        held.forEach((code) => { dx += PADDLE_KEYS[code][0]; dy += PADDLE_KEYS[code][1]; });
+        const second = state.mode === 'online' && state.online.phase === 'connected' && state.online.myPlayer === 2;
+        const me = second ? state.p2 : state.p1;
+        me.x = Math.max(-TABLE_W * 0.44, Math.min(TABLE_W * 0.44, me.x + (second ? -dx : dx) * 9 * dt));
+        me.y = Math.max(0.32, Math.min(1.45, me.y + dy * 2.2 * dt));
+      }
+
       let lastTime = performance.now();
       function animate(now) {
         const dt = Math.min(0.033, (now - lastTime) / 1000);
         lastTime = now;
 
-        stepSimulation(dt);
+        movePaddleByKeys(dt);
+        // Small steps, so a fast ball cannot jump over a paddle on a slow device
+        const parts = Math.max(1, Math.ceil(dt / 0.009));
+        for (let i = 0; i < parts; i++) stepSimulation(dt / parts);
 
         paddle1Mesh.position.set(state.p1.x, state.p1.y, state.p1.z);
         paddle2Mesh.position.set(state.p2.x, state.p2.y, state.p2.z);
