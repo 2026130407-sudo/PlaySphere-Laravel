@@ -10,6 +10,8 @@ use App\Support\Limits;
 use App\Support\Login;
 use App\Support\SocialIdentity;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\BadResponseException;
+use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -87,10 +89,14 @@ class SocialLogin
             $identity = SocialIdentity::from($provider, $this->driver($provider)->user());
         } catch (Throwable $e) {
             // the message can contain an access token, so only the kind of fault is written down
-            Log::warning('Sign-in with a provider failed', ['provider' => $provider->value, 'fault' => $e::class, 'status' => $e->getCode()]);
-            throw new ApiException('provider', $e instanceof InvalidStateException
-                ? 'This sign-in could not be confirmed. Please try again.'
-                : "{$provider->label()} could not confirm the sign-in right now. Please try again, or use your email and password.");
+            $wrong = $this->wrongSetting($e);
+            Log::warning('Sign-in with a provider failed', ['provider' => $provider->value, 'fault' => $e::class, 'status' => $e->getCode(), 'setting' => $wrong]);
+            throw new ApiException('provider', match (true) {
+                $e instanceof InvalidStateException => 'This sign-in could not be confirmed. Please try again.',
+                $e instanceof ConnectException => "{$provider->label()} cannot be reached at the moment. Please try again later, or use your email and password.",
+                $wrong !== null => "Sign-in with {$provider->label()} is not set up correctly on this website. Please use your email and password.",
+                default => "{$provider->label()} could not confirm the sign-in right now. Please try again, or use your email and password.",
+            });
         } finally {
             session()->forget(['state', 'code_verifier', 'nonce']);
         }
@@ -236,6 +242,15 @@ class SocialLogin
     {
         $this->drop();
         Login::start('player', $player);
+    }
+
+    /** The code of a fault that only the owner of the website can repair, see docs/SOCIAL_LOGIN_SETUP_GUIDE.md. Never other text of the answer. */
+    private function wrongSetting(Throwable $e): ?string
+    {
+        $answer = $e instanceof BadResponseException ? json_decode((string) $e->getResponse()->getBody(), true) : null;
+        $code = is_array($answer) ? ($answer['error'] ?? null) : null;
+
+        return in_array($code, ['invalid_client', 'unauthorized_client', 'redirect_uri_mismatch'], true) ? $code : null;
     }
 
     private function driver(SocialProvider $provider): AbstractProvider

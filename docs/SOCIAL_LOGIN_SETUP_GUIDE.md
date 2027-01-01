@@ -24,32 +24,51 @@ php artisan migrate
 
 It adds the table `social_accounts` and allows `users.email` and `users.password` to be empty. No player, XP, points or saved game changes.
 
-## Step 2: One address for everything
+## Step 2: The address
 
-Open the website at **http://localhost:8001** while you use these logins. `localhost` and `127.0.0.1` are the same computer, but a browser keeps a separate login for each. Set in `.env`:
+Google accepts the normal address of PlaySphere on this computer, `http://127.0.0.1:8001`, so nothing has to be changed for Google. Facebook prefers `http://localhost:8001`, see step 4.
 
-```
-APP_URL=http://localhost:8001
-```
-
-If somebody starts at `127.0.0.1`, PlaySphere moves them to the address of the callback before the login.
+`localhost` and `127.0.0.1` are the same computer, but a browser keeps a separate login for each. If somebody starts the login at the other one, PlaySphere first moves them to the address of the callback.
 
 ## Step 3: Google
 
-1. Open the [Google Cloud console](https://console.cloud.google.com/) and make a project, for example "PlaySphere".
-2. Open **Google Auth Platform** ([direct link](https://console.cloud.google.com/auth/overview)). Fill in the app name and your contact address. Audience: **External**.
-3. **Clients > Create client > Web application.**
-4. Under **Authorized redirect URIs** add exactly:
-   `http://localhost:8001/auth/google/callback`
-5. Copy the client ID and the secret into `.env`:
+**Show the two addresses you need.** In the project folder:
+
+```powershell
+php artisan google:check
+```
+
+**At Google**
+
+1. Open the [Google Auth Platform](https://console.cloud.google.com/auth/overview) and make a project, for example "PlaySphere".
+2. Choose **Get started**. App name: `PlaySphere`. User support email and contact address: your own. Audience: **External**.
+3. Open **Clients > Create client**. Application type: **Web application**.
+4. **Authorized JavaScript origins:** `http://127.0.0.1:8001` (optional, PlaySphere does not use it)
+5. **Authorized redirect URIs:** exactly `http://127.0.0.1:8001/auth/google/callback`
+6. Choose **Create**. Google shows the client ID and the client secret. Copy the secret now; later it may not be shown again.
+7. Under **Audience > Test users**, add the Google addresses that will try the login while the app is in the status **Testing**.
+
+Under **Data Access** nothing has to be added. PlaySphere asks only for `openid`, `email` and `profile`.
+
+**In `.env`**, without spaces or quotation marks:
 
 ```
 GOOGLE_CLIENT_ID=your-google-client-id
 GOOGLE_CLIENT_SECRET=your-google-client-secret
-GOOGLE_REDIRECT_URI=http://localhost:8001/auth/google/callback
+GOOGLE_REDIRECT_URI=
 ```
 
-PlaySphere asks only for name, email and profile. In the status **Testing**, Google allows up to 100 listed test users. For these three basic permissions its help page says people need not be on the list; if one is refused, add them under **Audience > Test users**. For the public website choose **Publish app**.
+`GOOGLE_REDIRECT_URI` stays empty. PlaySphere then uses `APP_URL` followed by `/auth/google/callback`.
+
+**Test the values.** Save `.env` and run the command again. It asks Google about the client ID, the callback address and the secret, and says which one is wrong. It never shows the values.
+
+```powershell
+php artisan google:check
+```
+
+Then open http://127.0.0.1:8001/login and choose **Continue with Google**.
+
+For the public website choose **Publish app** under **Audience**.
 
 ## Step 4: Facebook
 
@@ -64,6 +83,8 @@ FACEBOOK_CLIENT_ID=your-facebook-app-id
 FACEBOOK_CLIENT_SECRET=your-facebook-app-secret
 FACEBOOK_REDIRECT_URI=http://localhost:8001/auth/facebook/callback
 ```
+
+The button for Facebook appears below the one for Google as soon as both values are there. The same is true for Apple.
 
 In **development mode** only people with a role in the app (administrator, developer, tester) can log in. For everybody else the app must be switched to **Live**; Meta then asks for a privacy policy and possibly more. On the public website add the https callback under **Valid OAuth Redirect URIs**.
 
@@ -116,10 +137,13 @@ Set `APP_URL=https://your-domain`, the three callback addresses with `https://yo
 
 | Message | Reason |
 |---|---|
-| "Not set up on this copy of PlaySphere yet" | Values missing in `.env`, table missing (step 1), or old settings in the cache (step 6). Apple: callback without https, or the key file is not found |
+| The button for Google is grey, "not set up on this copy of PlaySphere yet" | Values missing in `.env`, table missing (step 1), or old settings in the cache (step 6). Apple: callback without https, or the key file is not found |
 | `redirect_uri_mismatch` (Google), "URL blocked" (Facebook), `invalid_redirect_uri` (Apple) | The callback address is not the same on both sides. `http` or `https`, host, port and every letter count |
 | "This sign-in has expired or was started in another window" | More than 15 minutes, the Back button, or a change between `localhost` and `127.0.0.1` |
-| "… could not confirm the sign-in right now" | Wrong secret, or no internet connection. The kind of fault is in `storage/logs/laravel.log` |
+| "… could not confirm the sign-in right now" | A fault at the provider. The kind of fault is in `storage/logs/laravel.log` |
+| "… is not set up correctly on this website" | The provider does not accept the client ID or the secret. For Google: `php artisan google:check` |
+| "… cannot be reached at the moment" | No internet connection, or the provider does not answer |
+| "Access blocked" on the page of Google | Error 401 `invalid_client`: wrong client ID. Error 403 `access_denied`: add the person under **Audience > Test users** |
 | `invalid_client` (Apple) | Team ID, key ID, Services ID and key file do not belong together |
 
 ## Sources

@@ -11,6 +11,7 @@ Every picture of the original website was copied. A comparison of the contents (
 | `public/assets/avatars/characters` | webp | 40 | 6 MB |
 | `public/assets/icons` | svg | 8 | 3 KB |
 | `public/assets/images/articles` | svg | 9 | 9 KB |
+| `public/assets/images/articles` | jpg | 3 | 417 KB |
 | `public/assets/images` | svg | 13 | 21 KB |
 | `resources/artwork-archive/avatar-layers/aurelia/clothdye` | png | 4 | 709 KB |
 | `resources/artwork-archive/avatar-layers/aurelia/hairdye` | png | 10 | 727 KB |
@@ -111,6 +112,7 @@ The 25 files of the games (24 games and one shared script) are in `public/arcade
 
 - `public/assets/icons/shield-check.svg`: icon of the menu entry Admin Login, made for this project.
 - `public/assets/images/games`: the covers of the 24 games, WebP, together 1.1 MB. Before, the cards showed a symbol on a coloured area. Creators, sources and licences: [ARTWORK_ATTRIBUTION.md](ARTWORK_ATTRIBUTION.md).
+- `public/assets/images/articles/game.jpg`, `healthy.jpg` and `mentalHealth.jpg`: three photos supplied by the project owner, 1536 × 1024 pixels. They are shown with the articles "Balancing Gaming with Study, Work and Home", "Why Good Sleep Matters" and "Mindfulness in Everyday Moments". The drawn pictures of these articles stay in the same folder. The list is in `app/View/ArticlePage.php`.
 - `public/images/logo.svg`: the logo for the admin side, from the admin project.
 - `docs/screenshots`: pictures of the running application, taken with Google Chrome on 29 December 2026 with made-up accounts. `17-game-covers.webp` is an overview made from the 24 cover files.
 - Pictures uploaded for articles are stored in `storage/app/private/article-images`, outside the public folder and outside Git.

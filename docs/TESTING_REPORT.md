@@ -8,7 +8,7 @@
 
 ## 1. Automatic tests
 
-**457 tests with 4,826 checks: all passed** on 1 January 2027. They run on a temporary MySQL server (`php artisan test`).
+**460 tests with 4,928 checks: all passed** on 1 January 2027. They run on a temporary MySQL server (`php artisan test`).
 
 | Player side | Tests | Admin side | Tests |
 |---|---|---|---|
@@ -17,11 +17,11 @@
 | GameRewardTest, DailyRewardTest | 11 + 7 | ArticleImageTest, ArticleSearchTest | 4 + 3 |
 | SaveAndImportTest, LegacyImportTest | 8 + 4 | WorkflowTest, NotificationTest | 18 + 4 |
 | CommunityTest, LeaderboardTest | 8 + 5 | ActivityLogTest, CategoryTest | 6 + 6 |
-| PageTest, CatalogueTest | 13 + 7 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
-| SocialLoginTest | 41 | GameTest, GamePackageTest | 18 + 14 |
+| PageTest, CatalogueTest | 14 + 7 | ArticlePdfTest, ReportTest, DashboardTest, DatabaseTest | 8 + 5 + 6 + 11 |
+| SocialLoginTest | 43 | GameTest, GamePackageTest | 18 + 14 |
 | GameLibraryTest | 13 | UserTest, LayoutTest | 10 + 5 |
 
-The numbers count test functions. Some run several times with different data, which gives 457.
+The numbers count test functions. Some run several times with different data, which gives 460.
 
 ## 2. Games
 
@@ -150,11 +150,13 @@ Made on 29 December 2026 in temporary databases. The providers were **played by 
 
 | Level | What | Result |
 |---|---|---|
-| Automatic tests | 41 functions: new, returning and cancelled logins, false and used states, missing settings, missing or unconfirmed email, hidden Apple address, false Apple answers, connecting, no admin rights, no foreign addresses | **Passed** |
+| Automatic tests | 43 functions: new, returning and cancelled logins, false and used states, missing settings, missing or unconfirmed email, hidden Apple address, false Apple answers, connecting, no admin rights, no foreign addresses | **Passed** |
 | Real browser, pretended providers | 25 steps in Chrome, among them the answer of Apple as a form from another website, first password, connecting and disconnecting | **Passed** |
 | Design | Login and register at 320, 375, 414, 768, 1024 and 1440 pixels, dark and light; finish page and settings at 3 widths. Browser windows, not real phones | **Passed**, 36 checks |
 | Migration | On a database with players: all values equal before and after. Also with the limited rights of the MySQL user | **Passed** |
 | Older functions | Admin side 44 checks, player side 30 checks | **Passed** |
+| New arrangement, 1 January 2027 | The button for Google below the normal form, one button on each page, both themes, six widths (24 views), switched on and off. Also repeated: all automatic tests, 44 checks of articles and admin side, 30 of a new player, 39 of the shared theme, all 24 games started | **Passed** |
+| Connection to the real Google, 1 January 2027 | With invented values: the button opens the page of Google, Google refuses the invented client ID, PlaySphere explains a refused answer, `google:check` names the wrong value | **Passed** |
 | **Real login at Google, Facebook and Apple** | Needs the owner's settings | **Blocked, not tested** |
 
 Repaired during these tests: a writing error in `profile.js`, the link to the connected accounts on an open profile page, and the height of one button at 320 pixels.

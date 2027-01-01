@@ -8,14 +8,19 @@ use App\Models\Player;
 use App\Models\SocialAccount;
 use Firebase\JWT\JWT;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -47,7 +52,7 @@ class SocialLoginTest extends PlayerTestCase
 
     /* ---------- the pretended providers ---------- */
 
-    private function provider(Response ...$answers): void
+    private function provider(Response|ConnectException ...$answers): void
     {
         $this->sent = [];
         $stack = HandlerStack::create(new MockHandler($answers));
@@ -302,6 +307,48 @@ class SocialLoginTest extends PlayerTestCase
         $this->assertGuest('player');
     }
 
+    public function test_wrong_settings_and_a_missing_connection_are_explained_without_details(): void
+    {
+        $faults = ['is not set up correctly on this website' => $this->reply(['error' => 'invalid_client', 'error_description' => 'hidden-detail'], 401),
+            'Google could not confirm the sign-in right now' => $this->reply(['error' => 'hidden-detail'], 400),
+            'Google cannot be reached at the moment' => new ConnectException('hidden-detail', new Request('POST', 'https://example.test'))];
+
+        Log::spy();
+
+        foreach ($faults as $message => $answer) {
+            $state = $this->press('google')['state'];
+            $this->provider($answer);
+            $this->get("/auth/google/callback?code=abc&state=$state")->assertRedirect('/login');
+            $this->get('/login')->assertOk()->assertSee($message)->assertDontSee('hidden-detail')->assertSee('name="password"', false);
+        }
+
+        Log::shouldHaveReceived('warning')->times(3)->withArgs(fn ($text, $context) => ! str_contains($text.json_encode($context), 'hidden-detail'));
+
+        $this->assertGuest('player');
+    }
+
+    public function test_the_check_command_finds_the_wrong_setting_and_never_shows_a_value(): void
+    {
+        $page = fn (string $fault) => Http::response('', 302, ['Location' => 'https://accounts.google.com/signin/oauth/'.($fault ? 'error?authError='.base64_encode("\n$fault") : 'identifier?x=1')]);
+        $check = function (string $fault, string $error, string $expected, int $code) use ($page) {
+            Http::swap(new Factory);
+            Http::preventStrayRequests();
+            Http::fake(['accounts.google.com/*' => $page($fault), 'oauth2.googleapis.com/*' => Http::response(['error' => $error], 400)]);
+            $this->assertSame($code, Artisan::call('google:check'));
+            $text = Artisan::output();
+            $this->assertStringContainsString($expected, $text);
+            $this->assertStringContainsString('http://localhost/auth/google/callback', $text);
+            $this->assertStringNotContainsString('test-google', $text);
+        };
+
+        $check('', 'invalid_grant', 'Google accepts', 0);
+        $check('redirect_uri_mismatch', '', 'does not know the callback address', 1);
+        $check('invalid_client', '', 'does not know this client ID', 1);
+        $check('', 'invalid_client', 'does not accept the client secret', 1);
+        config(['services.google.client_secret' => null]);
+        $check('', '', 'GOOGLE_CLIENT_SECRET: missing', 1);
+    }
+
     public function test_an_answer_that_names_nobody_is_refused(): void
     {
         $this->google(['sub' => ''])->assertRedirect('/login');
@@ -317,7 +364,12 @@ class SocialLoginTest extends PlayerTestCase
             config(["services.$name.client_id" => $value]);
             $this->get("/auth/$name")->assertRedirect('/login');
             $this->get('/login')->assertOk()->assertSee('is not set up on this copy of PlaySphere yet')->assertDontSee("/auth/$name\"", false);
-            $this->get('/register')->assertOk()->assertSee('Not set up on this copy of PlaySphere yet: '.ucfirst($name));
+            // Google stays visible but switched off, the others only appear once they are set up
+            foreach (['/login', '/register'] as $page) {
+                $page = $this->get($page)->assertOk()->assertDontSee("/auth/$name\"", false);
+                $name === 'google' ? $page->assertSee('<button class="soc google" type="button" disabled', false)->assertSee('Sign-in with Google is not set up')
+                    : $page->assertDontSee('with '.ucfirst($name));
+            }
         }
 
         $this->player();
@@ -341,9 +393,11 @@ class SocialLoginTest extends PlayerTestCase
 
     public function test_the_pages_show_the_buttons_and_no_secret(): void
     {
-        foreach (['/login' => ['Welcome Back to PlaySphere', 'Continue with Google', 'Continue with Facebook', 'Continue with Apple', 'Or continue with email', 'Forgot your password?'],
-            '/register' => ['Create Your PlaySphere Account', 'Sign up with Google', 'Sign up with Facebook', 'Sign up with Apple', 'Create an account using email and password.', 'Repeat password']] as $page => $texts) {
-            $response = $this->get($page.'?next=games')->assertOk()->assertSeeInOrder($texts)->assertDontSee('-secret');
+        // the normal form comes first, the providers below it
+        foreach (['/login' => ['Email address or username', 'name="password"', 'Forgot your password?', 'type="submit">Sign in<', '<span>Or</span>', 'Continue with Google', 'New here?'],
+            '/register' => ['name="email"', 'name="confirm"', 'type="submit">Create account<', '<span>Or</span>', 'Sign up with Google', 'Already registered?']] as $page => $texts) {
+            $response = $this->get($page.'?next=games')->assertOk()->assertSeeInOrder($texts, false)->assertDontSee('-secret');
+            $this->assertSame(1, substr_count($response->getContent(), 'with Google</span>'));
             $response->assertSee('/auth/google?next=games', false);
         }
 

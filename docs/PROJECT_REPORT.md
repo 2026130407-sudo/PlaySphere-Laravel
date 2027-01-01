@@ -166,7 +166,7 @@ Four reports can be filtered by date, status, category and author. The PDF conta
 - Roles are checked on the server for every request. A forbidden page answers 403.
 - Uploaded games are not trusted: the ZIP file is checked, the game runs in a closed frame and gives no rewards.
 - A game only reports a result. The server checks it and books each reward once.
-- 457 automatic tests with 4,826 checks passed on 1 January 2027. 18 of the 24 games were also played to a win.
+- 460 automatic tests with 4,928 checks passed on 1 January 2027. 18 of the 24 games were also played to a win.
 - Not tested: real phones, other browsers than Chrome, a public server. Emails to a real mailbox need a mail account.
 
 Details: `docs/SECURITY_REPORT.md`, `docs/TESTING_REPORT.md`, `docs/PROJECT_LIMITATIONS.md`.

@@ -14,7 +14,7 @@ PlaySphere is **one** Laravel application. There is no second PHP server and no 
 | `app/Services/Games` | Game Management: checking ZIP files, versions, statuses, closed frame |
 | `app/Policies`, `app/Enums` | Who may do what; fixed lists such as roles and article states |
 | `app/Models` | 27 classes for the tables |
-| `app/Console/Commands` | `admin:create-super` and `players:import` |
+| `app/Console/Commands` | `admin:create-super`, `players:import` and `google:check` |
 | `config/playsphere.php`, `config/games.php` | Numbers and rules of the game world; limits of uploaded games |
 | `database/migrations`, `seeders`, `data` | Tables and first content |
 | `resources/views/player`, `admin` | Pages (Blade) |

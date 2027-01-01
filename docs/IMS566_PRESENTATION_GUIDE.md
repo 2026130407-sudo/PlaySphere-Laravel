@@ -13,7 +13,7 @@ Step by step, with preparation and help: [DEMONSTRATION_GUIDE.md](DEMONSTRATION_
 | 2 | Architecture: one Laravel application, two sides, one database (E44) | |
 | 1 | ERD: players, games and rewards; administrators and articles (E41 to E43) | |
 | 10 | Demonstration | |
-| 2 | Security and tests: roles on the server, ledger, 457 tests | |
+| 2 | Security and tests: roles on the server, ledger, 460 tests | |
 | 1 | Limitations and next steps, honestly | |
 | 1 | What the group learned | |
 

@@ -55,6 +55,10 @@ The licence was read on the page of each source and in the licence file inside e
 
 CC0 and public domain allow copying, changing and publishing, also in a public repository. The models themselves are not in the repository, only the finished pictures.
 
+## Photos of three articles
+
+`game.jpg`, `healthy.jpg` and `mentalHealth.jpg` in `public/assets/images/articles` were supplied by the project owner. Creator, source and licence: [GROUP: write where these three pictures come from].
+
 ## Good to know
 
 - Some games carry the name of a well-known game, for example Pac-Man, Candy Crush, Connect Four and 2048. These names belong to their owners. PlaySphere is a student project and has no connection with them. The covers use none of their artwork.

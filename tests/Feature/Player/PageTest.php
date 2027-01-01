@@ -107,6 +107,18 @@ class PageTest extends PlayerTestCase
         $this->get('/articles/why-good-sleep-matters')->assertNotFound();
     }
 
+    public function test_the_photos_of_the_project_owner_are_shown_with_their_articles(): void
+    {
+        $this->seed(ArticleSeeder::class);
+
+        foreach (['balance-gaming-and-life' => 'game.jpg', 'why-good-sleep-matters' => 'healthy.jpg', 'everyday-mindfulness' => 'mentalHealth.jpg'] as $slug => $file) {
+            $path = "assets/images/articles/$file";
+            $this->assertSame('image/jpeg', getimagesize(public_path($path))['mime']);
+            $this->get("/articles/$slug")->assertOk()->assertSee(asset($path), false);
+            $this->get('/articles')->assertOk()->assertSee(asset($path), false);
+        }
+    }
+
     public function test_a_new_article_appears_after_its_approval_and_its_text_stays_text(): void
     {
         $boss = Admin::factory()->withRole(RoleName::SuperAdmin)->create();

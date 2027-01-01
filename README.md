@@ -36,7 +36,7 @@ PHP 8.3, Laravel 13, MySQL 8 (36 tables), Blade, Bootstrap 5.3 on the admin side
 
 ## Tests
 
-`php artisan test` runs 457 automatic tests on a temporary MySQL server, which it starts and deletes itself. Results: [testing report](docs/TESTING_REPORT.md), pictures: [evidence](docs/TESTING_EVIDENCE_INDEX.md).
+`php artisan test` runs 460 automatic tests on a temporary MySQL server, which it starts and deletes itself. Results: [testing report](docs/TESTING_REPORT.md), pictures: [evidence](docs/TESTING_EVIDENCE_INDEX.md).
 
 ## Good to know
 

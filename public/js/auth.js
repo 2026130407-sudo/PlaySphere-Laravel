@@ -19,7 +19,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(btn.disabled)return;
  if(show(local(d))){say('Please check the marked fields.');return}
  /* a browser may fill in a password saved for another site on the same address, e.g. another project on localhost */
  let auto=false;try{auto=!join&&f.elements.password.matches(':autofill')}catch(x){}
- btn.disabled=true;btn.textContent=join?'Creating your account…':'Logging in…';say('');
+ btn.disabled=true;btn.textContent=join?'Creating your account…':'Signing in…';say('');
  try{await PSA.enter(join?'auth.register':'auth.login',d);say(join?'Welcome to PlaySphere! Opening your dashboard…':'Welcome back! One moment…',true);location.replace(PSA.next())}
  catch(x){btn.disabled=false;btn.textContent=label;if(x.fields)show(x.fields);else f.elements.password.value='';say(x.message+(auto&&x.code==='bad_login'?' Your browser filled in these details. Please type the ones of your PlaySphere account.':''))}});
 f.addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const i=f.elements[b.dataset.eye],on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',on)});
