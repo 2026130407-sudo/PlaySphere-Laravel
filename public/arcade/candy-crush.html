@@ -974,7 +974,43 @@
         return new Promise(resolve => setTimeout(resolve, ms));
       }
 
+      // Counts up with every new board, so an animation of the old board never touches the new one.
+      let boardNo = 0;
+
+      function hasMove() {
+        const swap = (r1, c1, r2, c2) => { const t = board[r1][c1]; board[r1][c1] = board[r2][c2]; board[r2][c2] = t; };
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            for (const [r2, c2] of [[r, c + 1], [r + 1, c]]) {
+              if (r2 >= GRID_SIZE || c2 >= GRID_SIZE) continue;
+              swap(r, c, r2, c2);
+              const ok = findMatches().length > 0;
+              swap(r, c, r2, c2);
+              if (ok) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      // Mixes the same candies until no line is complete and at least one swap is possible.
+      function shuffleIfStuck() {
+        if (hasMove()) return false;
+        const all = board.flat();
+        for (let n = 0; n < 300; n++) {
+          for (let i = all.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [all[i], all[j]] = [all[j], all[i]];
+          }
+          board = Array.from({ length: GRID_SIZE }, (_, r) => all.slice(r * GRID_SIZE, (r + 1) * GRID_SIZE));
+          if (findMatches().length === 0 && hasMove()) return true;
+        }
+        do initBoard(); while (!hasMove());
+        return true;
+      }
+
       async function resolveMatches(swapOrigin = null) {
+        const mine = boardNo;
         comboChain = 0;
         let totalCleared = 0;
 
@@ -1009,6 +1045,7 @@
           renderBoard(expanded);
           syncStatsUI();
           await sleep(220);
+          if (mine !== boardNo) return -1;
 
           expanded.forEach(key => {
             const [r, c] = key.split(",").map(Number);
@@ -1036,6 +1073,7 @@
 
           renderBoard();
           await sleep(160);
+          if (mine !== boardNo) return -1;
         }
 
         return totalCleared;
@@ -1044,6 +1082,7 @@
       async function swapAndResolve(r1, c1, r2, c2) {
         if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
         isBusy = true;
+        const mine = boardNo;
         sound.swap();
 
         const temp = board[r1][c1];
@@ -1051,8 +1090,10 @@
         board[r2][c2] = temp;
         renderBoard();
         await sleep(120);
+        if (mine !== boardNo) return;
 
         const cleared = await resolveMatches({ r: r2, c: c2 });
+        if (cleared < 0) return;
         if (cleared === 0) {
           // Revert invalid swap
           sound.invalid();
@@ -1067,6 +1108,10 @@
         movesLeft = Math.max(0, movesLeft - 1);
         syncStatsUI();
         checkEndConditions();
+        if (!overlayEl.classList.contains("active") && shuffleIfStuck()) {
+          renderBoard();
+          showToast("No swap was possible, so the candies were mixed.");
+        }
         isBusy = false;
       }
 
@@ -1138,7 +1183,10 @@
         selected = null;
         comboChain = 0;
         overlayEl.classList.remove("active");
+        boardNo += 1;
+        isBusy = false;
         initBoard();
+        shuffleIfStuck();
         renderBoard();
         syncStatsUI();
       }
