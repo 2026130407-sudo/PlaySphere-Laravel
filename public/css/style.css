@@ -289,3 +289,36 @@ html[data-theme=light] .skip{background:#6b21a8}html[data-theme=light] ::placeho
 .orline{display:flex;align-items:center;gap:12px;margin:20px 0 6px;color:var(--m);font-weight:700;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}.orline:before,.orline:after{content:'';flex:1;height:1px;background:var(--line)}.forgot{margin:8px 0 0;text-align:right}
 .authcard+.authcard{margin-top:22px}.authstop{text-align:center;margin-top:22px}
 .conn{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.conn>div{flex:1;min-width:0;overflow-wrap:anywhere}.conn form{margin:0}.conn .btn{white-space:nowrap}
+
+/* ===== every screen size: phones, tablets, laptops, large displays ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}nav{-webkit-backdrop-filter:blur(14px)}a,button,select,summary,label{-webkit-tap-highlight-color:#a855f733}button,a,.chip,.like{touch-action:manipulation}
+/* a touch leaves :hover behind: nothing stays lifted after a tap */
+.hero .wrap{width:100%}
+@media(hover:none){.card:hover,.btn:hover,.row:hover,.menu a:hover{transform:none}}
+.mbars.dense div{font-size:.75rem}.pid-lvl small{font-size:.75rem;letter-spacing:.1em}.acct .btn.s{font-size:.74rem}.tag.dt{font-size:.75rem}
+.empty p,.view .note{max-width:68ch}.empty p{margin-left:auto;margin-right:auto}
+/* fingers: everything that can be tapped is about 40 px high or more */
+@media(max-width:1180px){
+ footer a:not(.logo){display:flex;align-items:center;min-height:40px}footer b{display:block;margin-bottom:4px}footer .logo{min-height:44px}
+ .burger,.mx{min-width:44px;min-height:44px;padding:0;line-height:1}.mx{top:12px;right:10px}.tbtn,#navAvatar{width:44px;height:44px}
+ .acct .btn.s{padding-top:12px;padding-bottom:12px}.btn.s:not(.acct .btn),.mg .btn.s{display:inline-flex;align-items:center;justify-content:center;min-height:42px;text-align:center}.like,.chip,.moods button{min-height:42px}
+ .logo{min-height:44px}.forgot a,.lnk,.crumb a:not(.btn),h3>a:not(.btn){display:inline-block;padding:9px 0;margin:-4px 0}
+ label.tg{min-height:46px}label:has(>input[type=checkbox]){min-height:42px}.ngoal input,.goal input[type=number]{min-height:42px}.dl{min-height:42px;padding:6px 10px}
+ .eye{min-height:42px}
+}
+/* phones: readable small print, less empty space */
+@media(max-width:700px){
+ section{padding:38px 0}.page{padding:30px 0 6px}footer{margin-top:34px;padding:28px 0 16px}
+ .mh,.menu .mg,.pstats .stat small{font-size:.76rem}.ptabs a{font-size:.76rem;padding:13px 12px}.tag,.tl .tag{font-size:.78rem}
+}
+@media(max-width:700px),(max-height:500px){.pbar .btn.s{min-height:42px;padding:4px 6px;font:700 .92rem Rajdhani,'Segoe UI',sans-serif;letter-spacing:.02em}}
+@media(max-width:340px){.pbar{gap:4px;padding-left:5px;padding-right:5px}.pbar .btn.s{padding:4px 2px;font-size:.84rem;letter-spacing:0}}
+/* the footer: two lists beside each other on a phone, everything in one row on a tablet */
+@media(max-width:900px){footer .wrap{grid-template-columns:1fr 1fr;gap:18px 24px}footer .wrap>div:first-child{grid-column:1/-1}}
+@media(min-width:640px) and (max-width:900px){footer .wrap{grid-template-columns:2fr 1fr 1fr}footer .wrap>div:first-child{grid-column:auto}}
+/* tablets in portrait: three cards in a row, so that no card is left alone */
+@media(min-width:740px) and (max-width:900px){.g3,.pstats.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.g3 .card.gm .in{padding:14px}}
+/* phones held sideways */
+@media(max-height:500px) and (orientation:landscape){nav .wrap{height:56px}.hero{min-height:0}section{padding:32px 0}.menu{padding-top:16px}dialog{max-height:calc(100dvh - 16px)}}
+/* large displays: a little wider, the text keeps its comfortable width */
+@media(min-width:1700px){.wrap:not(.awrap){max-width:1360px}.libgrid{grid-template-columns:repeat(4,1fr)}}
