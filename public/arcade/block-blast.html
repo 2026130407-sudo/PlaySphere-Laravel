@@ -1042,6 +1042,7 @@
         }
 
         const clearedLines = fullRows.length + fullCols.length;
+        const leaving = [];
         let lineBonus = 0;
         if (clearedLines > 0) {
           state.combo++;
@@ -1054,21 +1055,12 @@
             for (let r = 0; r < GRID_SIZE; r++) toClear.add(`${r},${c}`);
           });
 
-          // Animate before clearing
+          // Empty the board at once, so the check for remaining moves below sees the freed cells. Only the picture fades out later.
           toClear.forEach(key => {
             const [r, c] = key.split(',').map(Number);
-            const idx = r * GRID_SIZE + c;
-            const cellEl = els.boardGrid.children[idx];
-            if (cellEl) cellEl.classList.add('clearing');
+            leaving.push({ idx: r * GRID_SIZE + c, color: state.board[r][c] });
+            state.board[r][c] = null;
           });
-
-          setTimeout(() => {
-            toClear.forEach(key => {
-              const [r, c] = key.split(',').map(Number);
-              state.board[r][c] = null;
-            });
-            renderBoard();
-          }, 260);
 
           lineBonus = clearedLines * 100 * state.combo;
           playTone(580 + state.combo * 90, 0.18, 'triangle', 0.1);
@@ -1087,6 +1079,7 @@
 
         refillTrayIfNeeded();
         renderBoard();
+        fadeOut(leaving);
         renderTray();
         updateStatsAndLeaderboard();
 
@@ -1101,6 +1094,20 @@
         }
 
         return true;
+      }
+
+      // Shows the cells of a completed line for a moment. They are already free in state.board.
+      function fadeOut(cells) {
+        const shown = cells.map(({ idx, color }) => {
+          const el = els.boardGrid.children[idx];
+          el.style.background = color;
+          el.classList.add('clearing');
+          return el;
+        });
+        setTimeout(() => shown.forEach(el => {
+          el.style.background = '';
+          el.classList.remove('clearing');
+        }), 260);
       }
 
       function clearPreview() {
